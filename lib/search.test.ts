@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { search, groupSearchResults, SEARCH_KIND_LABEL, type SearchEntry } from "./search.ts";
+import { search, searchGrouped, groupSearchResults, SEARCH_KIND_LABEL, type SearchEntry } from "./search.ts";
 import { buildSearchIndex } from "./search-index.ts";
 
 const fixture: readonly SearchEntry[] = [
@@ -124,11 +124,73 @@ test("真实索引里能搜到真实条目", () => {
     "python 应命中编程语言榜",
   );
   assert.ok(search(index, "vue").some((entry) => entry.kind === "note"), "vue 应命中笔记");
-  // 默认 limit 会被大量精选挤满；分类展示时每组单独查询，这里放开上限验证覆盖
+  // 分组展示时每类各留名额，精选命中再多也挤不掉测验
   assert.ok(
-    search(index, "Agent", index.length).some((entry) => entry.kind === "quiz"),
+    searchGrouped(index, "Agent", 24).some((group) => group.kind === "quiz"),
     "Agent 应命中测验",
   );
+});
+
+test("中文类型词能命中对应类型：架构、源码、测验、笔记", () => {
+  const index = buildSearchIndex();
+  const kindsFor = (query: string) =>
+    new Set(search(index, query, index.length).map((entry) => entry.kind));
+
+  assert.ok(kindsFor("架构").has("note"), "搜「架构」应命中笔记");
+  assert.ok(kindsFor("源码").has("note"), "搜「源码」应命中笔记");
+  assert.ok(kindsFor("测验").has("quiz"), "搜「测验」应命中测验题");
+  assert.ok(kindsFor("笔记").has("note"), "搜「笔记」应命中笔记");
+});
+
+test("先分组再限量：某一类命中远超 limit，也不挤掉其它类型", () => {
+  const manyRepos: SearchEntry[] = Array.from({ length: 40 }, (_, i) => ({
+    id: `repo:${i}`,
+    kind: "repo" as const,
+    title: `Agent 项目 ${i}`,
+    subtitle: "",
+    href: `/picks/${i}`,
+    keywords: "",
+  }));
+  const oneQuiz: SearchEntry = {
+    id: "quiz:agent",
+    kind: "quiz",
+    title: "Agent 步数",
+    subtitle: "",
+    href: "/quiz",
+    keywords: "",
+  };
+  const entries = [...manyRepos, oneQuiz];
+
+  const groups = searchGrouped(entries, "agent", 5);
+  const quiz = groups.find((group) => group.kind === "quiz");
+  assert.ok(quiz, "精选命中 40 条时测验组被挤掉了");
+  assert.equal(quiz.entries[0]?.id, "quiz:agent");
+
+  // 每类最多 limit 条
+  const repo = groups.find((group) => group.kind === "repo");
+  assert.equal(repo?.entries.length, 5);
+  // 全局 search 仍然按整体 limit 截断
+  assert.equal(search(entries, "agent", 5).length, 5);
+});
+
+test("searchGrouped 的默认上限按类生效", () => {
+  const entries: SearchEntry[] = [
+    ...Array.from({ length: 3 }, (_, i) => ({
+      id: `repo:${i}`,
+      kind: "repo" as const,
+      title: "Agent",
+      subtitle: "",
+      href: `/picks/${i}`,
+      keywords: "",
+    })),
+    { id: "note:a", kind: "note" as const, title: "Agent", subtitle: "", href: "/notes/a", keywords: "" },
+  ];
+  const groups = searchGrouped(entries, "agent");
+  assert.deepEqual(
+    groups.map((group) => group.kind),
+    ["repo", "note"],
+  );
+  assert.equal(groups[0]?.entries.length, 3);
 });
 
 test("结果数量受 limit 约束", () => {

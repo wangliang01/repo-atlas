@@ -5,12 +5,18 @@
  * 纯匹配逻辑在 search.ts，那边不碰 fs。
  */
 import { getAllNotes } from "./content.ts";
+import { NOTE_KIND_LABEL } from "./labels.ts";
 import { QUIZ_QUESTIONS } from "./quiz.ts";
 import { RANK_BOARDS, type RankBoard } from "./rankings.ts";
 import { getAllRepoDetails } from "./repo-detail.ts";
 import type { SearchEntry } from "./search.ts";
 
+// 每个静态页都会调一次；内容在构建期不变，缓存一份避免重复解析 77 篇 MDX
+let cachedIndex: SearchEntry[] | undefined;
+
 export function buildSearchIndex(): SearchEntry[] {
+  if (cachedIndex) return cachedIndex;
+
   const repos: SearchEntry[] = getAllRepoDetails().map((detail) => ({
     id: `repo:${detail.slug}`,
     kind: "repo",
@@ -33,7 +39,8 @@ export function buildSearchIndex(): SearchEntry[] {
     title: note.data.title,
     subtitle: note.data.summary,
     href: `/notes/${note.slug}`,
-    keywords: note.data.kind,
+    // 内部枚举（source / architecture…）搜不到，补上页面展示的中文标签与「笔记」
+    keywords: [note.data.kind, NOTE_KIND_LABEL[note.data.kind], "笔记"].join(" "),
   }));
 
   // 榜单按整榜索引：条目在页内，搜索结果落到榜单页即可
@@ -58,8 +65,9 @@ export function buildSearchIndex(): SearchEntry[] {
     subtitle: `${question.topic} · ${question.difficulty}`,
     // 题目没有独立路由，统一落到测验页
     href: "/quiz",
-    keywords: [question.topic, question.difficulty, ...question.options].join(" "),
+    keywords: ["测验", question.topic, question.difficulty, ...question.options].join(" "),
   }));
 
-  return [...repos, ...notes, ...rankings, ...quizzes];
+  cachedIndex = [...repos, ...notes, ...rankings, ...quizzes];
+  return cachedIndex;
 }

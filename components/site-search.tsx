@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { groupSearchResults, search, type SearchEntry } from "@/lib/search";
+import { searchGrouped, type SearchEntry } from "@/lib/search";
 
 /**
  * 顶栏搜索：触发器 + 居中模态框。
@@ -14,10 +14,12 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
   const [active, setActive] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const listId = useId();
 
-  const groups = open ? groupSearchResults(search(entries, query, 24)) : [];
+  const groups = open ? searchGrouped(entries, query, 6) : [];
   const flat = groups.flatMap((group) => group.entries);
 
   function close() {
@@ -31,37 +33,70 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
     function onKey(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setOpen((value) => {
-          if (!value) {
-            setQuery("");
-            setActive(0);
-          }
-          return !value;
-        });
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    inputRef.current?.focus();
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setOpen(false);
-        triggerRef.current?.focus();
+        if (open) {
+          // ⌘K 再按一次也是关闭，同样要把焦点还给触发器
+          setOpen(false);
+          triggerRef.current?.focus();
+        } else {
+          setQuery("");
+          setActive(0);
+          setOpen(true);
+        }
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+
+    // 模态期间锁住页面滚动，关闭时还原原值而不是硬写 ""，避免覆盖别处的样式
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      // 焦点陷阱：Tab / Shift+Tab 在 dialog 内循环，不逃到背后的页面
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable || focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
   // 结果变了以后把高亮拉回第一条，避免停在已经不存在的行号上
   useEffect(() => {
     setActive(0);
   }, [query]);
+
+  // 方向键移动高亮时让当前项滚进可视区，列表长了也能看见选到哪
+  useEffect(() => {
+    if (!open) return;
+    const option = listRef.current?.querySelector<HTMLElement>(`[data-option-index="${active}"]`);
+    option?.scrollIntoView({ block: "nearest" });
+  }, [active, open, flat.length]);
 
   function go(entry: SearchEntry | undefined) {
     if (!entry) return;
@@ -122,6 +157,7 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
           }}
         >
           <div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="全站搜索"
@@ -146,7 +182,7 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
               {query.trim() ? `找到 ${flat.length} 条结果` : ""}
             </p>
 
-            <div id={listId} role="listbox" aria-label="搜索结果" className="max-h-[56vh] overflow-y-auto py-1">
+            <div ref={listRef} id={listId} role="listbox" aria-label="搜索结果" className="max-h-[56vh] overflow-y-auto py-1">
               {!query.trim() ? (
                 <p className="px-4 py-6 text-small text-muted">
                   输入关键词，检索精选项目、笔记、榜单与测验题。
@@ -167,6 +203,7 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
                         <div
                           key={entry.id}
                           id={`${listId}-opt-${index}`}
+                          data-option-index={index}
                           role="option"
                           aria-selected={selected}
                           onMouseEnter={() => setActive(index)}

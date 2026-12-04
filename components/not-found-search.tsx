@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { groupSearchResults, search, type SearchEntry } from "@/lib/search";
+import { searchGrouped, type SearchEntry } from "@/lib/search";
 
 /** 404 页的内联检索：复用全站索引与匹配纯函数，输入即出结果，点击直达 */
 export function NotFoundSearch({ entries }: { entries: readonly SearchEntry[] }) {
   const [query, setQuery] = useState("");
   const router = useRouter();
-  const groups = groupSearchResults(search(entries, query, 12));
+  const groups = searchGrouped(entries, query, 4);
   const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
 
   return (

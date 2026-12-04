@@ -39,19 +39,30 @@ function scoreEntry(entry: SearchEntry, terms: readonly string[]): number {
   return score;
 }
 
+/** 打分并过滤，同分保持索引顺序，避免同一查询每次结果顺序漂移 */
+function rankEntries(
+  entries: readonly SearchEntry[],
+  terms: readonly string[],
+): { entry: SearchEntry; score: number }[] {
+  return entries
+    .map((entry) => ({ entry, score: scoreEntry(entry, terms) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score);
+}
+
+function parseTerms(query: string): string[] {
+  return query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+}
+
 export function search(
   entries: readonly SearchEntry[],
   query: string,
   limit = 20,
 ): SearchEntry[] {
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = parseTerms(query);
   if (terms.length === 0 || limit <= 0) return [];
 
-  return entries
-    .map((entry) => ({ entry, score: scoreEntry(entry, terms) }))
-    .filter(({ score }) => score > 0)
-    // 稳定排序：同分保持索引顺序，避免同一查询每次结果顺序漂移
-    .sort((a, b) => b.score - a.score)
+  return rankEntries(entries, terms)
     .slice(0, limit)
     .map(({ entry }) => entry);
 }
@@ -70,5 +81,28 @@ export function groupSearchResults(entries: readonly SearchEntry[]): SearchGroup
     kind,
     label: SEARCH_KIND_LABEL[kind],
     entries: entries.filter((entry) => entry.kind === kind),
+  })).filter((group) => group.entries.length > 0);
+}
+
+/**
+ * 先按类型分组、再按组限量。全局截断会让命中多的类型把其它类型整组挤掉
+ * （搜 Agent 时精选几百条，测验题一条不剩），所以每个 kind 单独留名额。
+ */
+export function searchGrouped(
+  entries: readonly SearchEntry[],
+  query: string,
+  perKindLimit = 6,
+): SearchGroup[] {
+  const terms = parseTerms(query);
+  if (terms.length === 0 || perKindLimit <= 0) return [];
+
+  const ranked = rankEntries(entries, terms);
+  return KIND_ORDER.map((kind) => ({
+    kind,
+    label: SEARCH_KIND_LABEL[kind],
+    entries: ranked
+      .filter(({ entry }) => entry.kind === kind)
+      .slice(0, perKindLimit)
+      .map(({ entry }) => entry),
   })).filter((group) => group.entries.length > 0);
 }
