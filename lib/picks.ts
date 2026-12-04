@@ -1,5 +1,5 @@
 import type { PickEntry } from "./schema.ts";
-import { ALL_DOMAINS, DOMAINS, IDENTITIES } from "./categories.ts";
+import { ALL_DOMAINS, DOMAINS } from "./categories.ts";
 
 // 「涨得快」= 这一批里 stars/天 最高的前 10 个。
 // 不设固定阈值：这批仓库动辄几百上千星/天，阈值要么全中要么全不中。
@@ -54,11 +54,6 @@ export function pickDomains(entries: PickLike[], details: DetailSource): PickDom
   return pickFacet(entries, details, domainsOf, DOMAINS);
 }
 
-// 身份同样按全集算；没人认领的身份不出现，不留一个空壳类目
-export function pickIdentities(entries: PickLike[], details: DetailSource): PickDomain[] {
-  return pickFacet(entries, details, identitiesOf, IDENTITIES);
-}
-
 function pickFacet(
   entries: PickLike[],
   details: DetailSource,
@@ -77,17 +72,15 @@ function pickFacet(
   ];
 }
 
-// 三个轴正交：用途与身份各自筛选，涨得快和最早优先是叠加在上面的排序开关
+// 首页只按「用途」单轴筛选（ADR-0002）；涨得快和最早优先是叠加在上面的排序开关
 export type PickFilter = {
   domain: string;
-  identity: string;
   risingOnly?: boolean;
   ascending?: boolean;
 };
 
 export const DEFAULT_FILTER: PickFilter = {
   domain: ALL_DOMAINS,
-  identity: ALL_DOMAINS,
   risingOnly: false,
   ascending: false,
 };
@@ -97,11 +90,10 @@ export function filterPicks<T extends PickLike>(
   filter: PickFilter,
   details: DetailSource,
 ): T[] {
-  const { domain, identity } = filter;
+  const { domain } = filter;
 
   return entries.filter((entry) => {
     if (domain !== ALL_DOMAINS && !domainsOf(entry, details).includes(domain)) return false;
-    if (identity !== ALL_DOMAINS && !identitiesOf(entry, details).includes(identity)) return false;
     return true;
   });
 }

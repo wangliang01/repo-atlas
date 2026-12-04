@@ -55,12 +55,16 @@ test("移动端有可展开的导航，不是只能看到 logo", () => {
   assert.ok(/sm:hidden/.test(header), "移动端导航面板没有 sm:hidden 限定");
 });
 
-test("导航三项：首页 / 榜单 / 笔记，精选已并入首页", () => {
+// 变更理由：Ticket 01 解除了「导航只能三项」的上限，允许四项（首页 / 榜单 / 笔记 / 测验）。
+// /quiz 属 Ticket 08，尚未接入，所以当前仍是三项；这里锁住「不超过四项」与「没有已删入口」。
+test("主导航最多四项，当前三项：首页 / 榜单 / 笔记", () => {
   const header = read("components/site-header.tsx");
   const start = header.indexOf("const NAV");
   const block = header.slice(start, header.indexOf("];", start));
 
-  assert.equal((block.match(/href:/g) ?? []).length, 3, "导航不是三项");
+  const count = (block.match(/href:/g) ?? []).length;
+  assert.ok(count <= 4, `导航超过四项上限（${count}）`);
+  assert.equal(count, 3, "导航当前应是三项（/quiz 尚未接入）");
   for (const href of ['"/"', '"/rankings"', '"/notes"']) {
     assert.ok(block.includes(href), `导航缺 ${href}`);
   }

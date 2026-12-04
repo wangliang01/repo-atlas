@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { PickRow } from "@/components/pick-row";
 import { RailList } from "@/components/rail-list";
 import { SiteShell } from "@/components/site-shell";
-import { ALL_DOMAINS } from "@/lib/categories";
 import { formatDate } from "@/lib/date";
 import {
   DEFAULT_FILTER,
@@ -13,7 +12,6 @@ import {
   formsOf,
   identitiesOf,
   pickDomains,
-  pickIdentities,
   risingRepos,
   sameDay,
   type PickDetailInfo,
@@ -51,7 +49,6 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const domains = pickDomains(entries, details);
-  const identities = pickIdentities(entries, details);
   const rising = risingRepos(entries);
   const risingCount = entries.filter((entry) => rising.has(entry.repo)).length;
 
@@ -80,21 +77,17 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
   // 换筛选条件就回到第一屏，否则会带着上一次翻的页数
   useEffect(() => {
     setLimit(visible.length);
-  }, [filter.domain, filter.identity, filter.risingOnly, filter.ascending, visible.length]);
+  }, [filter.domain, filter.risingOnly, filter.ascending, visible.length]);
 
-  // 单一高亮：两组分类互斥，选身份就清掉用途——同时按两层筛会把「全部」里的
-  // 数字组合成读者脑补不出来的交集，数据也常常少到像出了错
-  const setDomain = (domain: string) =>
-    setFilter((current) => ({ ...current, domain, identity: ALL_DOMAINS }));
-  const setIdentity = (identity: string) =>
-    setFilter((current) => ({ ...current, identity, domain: ALL_DOMAINS }));
+  // 首页只保留「用途」单轴筛选（ADR-0002）：身份留在行内徽章，不再参与过滤
+  const setDomain = (domain: string) => setFilter((current) => ({ ...current, domain }));
 
   // 换任何筛选都把页面滚回列表顶。不能用 scrollIntoView(筛选行)：筛选行是 sticky，
   // 吸顶时它「已经在视口里」，scrollIntoView 会判定无需滚动而什么都不做。
   // 列表就是首页最顶部的内容，滚到 0 即列表顶。
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [filter.domain, filter.identity, filter.risingOnly, filter.ascending]);
+  }, [filter.domain, filter.risingOnly, filter.ascending]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -118,27 +111,15 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
   return (
     <SiteShell
       left={
-        <div>
-          <RailList
-            title="用途"
-            items={domains.map((domain) => ({
-              label: domain.label,
-              count: domain.count,
-              pressed: filter.domain === domain.label,
-              onSelect: () => setDomain(domain.label),
-            }))}
-          />
-          <RailList
-            title="身份"
-            className="mt-2 border-t border-line pt-2"
-            items={identities.map((identity) => ({
-              label: identity.label,
-              count: identity.count,
-              pressed: filter.identity === identity.label,
-              onSelect: () => setIdentity(identity.label),
-            }))}
-          />
-        </div>
+        <RailList
+          title="用途"
+          items={domains.map((domain) => ({
+            label: domain.label,
+            count: domain.count,
+            pressed: filter.domain === domain.label,
+            onSelect: () => setDomain(domain.label),
+          }))}
+        />
       }
     >
       {/* 掘金把排序/筛选放在白卡顶部当标签行，滚动时吸附在 header 下面 */}
