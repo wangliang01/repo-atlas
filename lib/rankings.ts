@@ -66,7 +66,7 @@ export const RANK_BOARDS = [
       { rank: 27, votes: 5842, name: "Claude Fable 5.2 (Max)", logo: "/logos/claude.svg", vendor: "Anthropic", score: 1477.22 },
       { rank: 28, votes: 45111, name: "Kimi K3 (Max)", logo: "/logos/kimi.svg", vendor: "Moonshot AI", score: 1474.78 },
       { rank: 29, votes: 3888, name: "Qwen3.7-Max-Preview", logo: "/logos/qwen.svg", vendor: "Qwen", score: 1474.75 },
-      { rank: 30, votes: 35486, name: "GLM-5.3 (Max)", logo: "/logos/qwen.svg", vendor: "Z.ai", score: 1474.57 },
+      { rank: 30, votes: 35486, name: "GLM-5.3 (Max)", logo: "/logos/glm.svg", vendor: "Z.ai", score: 1474.57 },
     ],
   },
   {
