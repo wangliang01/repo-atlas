@@ -20,6 +20,13 @@ test("老链接 /projects 有 308 兜底，不是 404", () => {
   assert.match(caddy, /^\s*redir \/projects \/ 308$/m, "Caddy 里缺 /projects → / 的 308");
 });
 
+test("榜单索引 /rankings 有 308 兜底，不靠客户端跳转", () => {
+  // app/rankings/page.tsx 只有 redirect()，静态导出后产出的是 __next_error__ 壳，
+  // 浏览器里靠 flight payload 跳转，禁 JS 就是空白页。Caddy 直接 308 才是真兜底
+  const caddy = read("deploy/Caddyfile");
+  assert.match(caddy, /^\s*redir \/rankings \/rankings\/models 308$/m, "Caddy 里缺 /rankings → /rankings/models 的 308");
+});
+
 test("旧的精选列表组件已删除，没有两套行渲染", () => {
   assert.equal(has("components/pick-list.tsx"), false, "pick-list 应该拆成 pick-row + picks-view");
   assert.ok(has("components/pick-row.tsx"), "缺 pick-row");
