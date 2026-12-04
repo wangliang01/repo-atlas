@@ -10,7 +10,6 @@ import {
   formsOf,
   identitiesOf,
   pickDomains,
-  pickIdentities,
   RISING_TOP,
   risingRepos,
   type PickDetailInfo,
@@ -98,8 +97,9 @@ test("涨得快只排序、不裁剪：用途筛选仍正常", () => {
   const details: Record<string, PickDetailInfo> = {};
   for (const entry of entries) details[entry.repo] = detail([entry.repo.startsWith("agent/") ? "编码与开发" : "办公与效率"]);
 
+  // 变更理由：筛选模型收敛为「用途」单轴（ADR-0002），filterPicks 不再接受 identity 字段。
   const count = (domain: string, risingOnly: boolean) =>
-    filterPicks(entries, { domain, identity: ALL_DOMAINS, risingOnly }, details).length;
+    filterPicks(entries, { domain, risingOnly }, details).length;
 
   assert.equal(count(ALL_DOMAINS, false), 12);
   assert.equal(count(ALL_DOMAINS, true), 12);
@@ -112,29 +112,36 @@ test("涨得快只排序、不裁剪：用途筛选仍正常", () => {
 test("不认识的领域返回空，不会退化成全部", () => {
   const entries = [like({ repo: "a/b" })];
   assert.equal(
-    filterPicks(entries, { domain: "不存在的领域", identity: ALL_DOMAINS, risingOnly: false }, {}).length,
+    filterPicks(entries, { domain: "不存在的领域", risingOnly: false }, {}).length,
     0,
   );
 });
 
-test("用途与身份同时生效，身份计数按全集算", () => {
+// 变更理由：原断言「用途与身份同时生效、身份计数按全集算」测的是被 ADR-0002 删除的双轴互斥；
+// 现改为断言首页只按「用途」单轴筛选，身份不再参与过滤（仍作为行内徽章展示）。
+test("首页只按用途单轴筛选：身份不参与过滤", () => {
   const entries = [like({ repo: "a/one" }), like({ repo: "b/two" }), like({ repo: "c/three" })];
   const details = {
     "a/one": detail(["编码与开发"], ["Skill"], ["前端"]),
     "b/two": detail(["编码与开发"], ["CLI"], ["后端"]),
     "c/three": detail(["逆向工程"], ["CLI"], ["安全"]),
   };
-  const identities = pickIdentities(entries, details);
-  assert.deepEqual(
-    identities.map((identity) => identity.label),
-    [ALL_DOMAINS, "前端", "后端", "安全"],
-  );
-  assert.equal(identities[0].count, 3, "全部应按全集计数");
-  const filter = (domain: string, identity: string) =>
-    filterPicks(entries, { domain, identity, risingOnly: false }, details).map((entry) => entry.repo);
-  assert.deepEqual(filter("编码与开发", ALL_DOMAINS), ["a/one", "b/two"]);
-  assert.deepEqual(filter("编码与开发", "前端"), ["a/one"]);
-  assert.deepEqual(filter(ALL_DOMAINS, "安全"), ["c/three"]);
+  const filter = (domain: string) =>
+    filterPicks(entries, { domain, risingOnly: false }, details).map((entry) => entry.repo);
+  assert.deepEqual(filter("编码与开发"), ["a/one", "b/two"]);
+  assert.deepEqual(filter("逆向工程"), ["c/three"]);
+  assert.deepEqual(filter(ALL_DOMAINS), ["a/one", "b/two", "c/three"]);
+});
+
+test("首页左栏只剩用途单轴：没有身份分组，也没有跨轴互斥", () => {
+  const view = read("components/picks-view.tsx");
+  assert.ok(view.includes('title="用途"'), "左栏丢了用途列表");
+  assert.equal(view.includes('title="身份"'), false, "左栏还留着身份分组");
+  assert.equal(view.includes("pickIdentities"), false, "还在算身份计数");
+  assert.equal(view.includes("setIdentity"), false, "还留着身份筛选回调");
+  assert.equal(view.includes("filter.identity"), false, "筛选状态里还留着身份轴");
+  // 行内三枚徽章不受影响：身份仍作为展示信息传给每一行
+  assert.ok(view.includes("identities={"), "行内身份徽章被误删");
 });
 
 test("涨速格式：整数不拖小数，小数保留一位", () => {
