@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Noto_Sans_SC } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { themeScript } from "@/components/theme-script";
+import { buildSearchIndex } from "@/lib/search-index";
 import "./globals.css";
 import "./ranking-colors.css";
 
@@ -35,6 +36,8 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // 索引在构建期生成一次，随每页 HTML 下发；客户端只做匹配，不读 fs
+  const searchIndex = buildSearchIndex();
   return (
     <html
       lang="zh-CN"
@@ -45,7 +48,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <SiteHeader />
+        <SiteHeader searchIndex={searchIndex} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>
