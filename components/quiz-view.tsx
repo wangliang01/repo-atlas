@@ -132,6 +132,9 @@ export function QuizView() {
   const questions = filterQuizQuestions(QUIZ_QUESTIONS, topic);
   const counts = topicCounts(QUIZ_QUESTIONS);
   const stats = quizStats(questions, answers);
+  // 按钮清空的是全部答案，禁用态也必须按全局已答数判断，否则切到没答过的专题时
+  // 明明有答案却点不动，切到答过的专题又看不出影响
+  const answeredTotal = quizStats(QUIZ_QUESTIONS, answers).answered;
 
   const pick = (questionId: string, optionIndex: number) => {
     setAnswers((current) => ({ ...current, [questionId]: optionIndex }));
@@ -190,11 +193,11 @@ export function QuizView() {
         </p>
         <button
           type="button"
-          disabled={stats.answered === 0}
+          disabled={answeredTotal === 0}
           onClick={() => setAnswers({})}
           className="text-micro text-muted transition-colors duration-150 enabled:hover:text-accent-ink disabled:opacity-50"
         >
-          重新开始
+          清空全部
         </button>
         <p className="ml-auto text-micro text-muted tabular-nums">{questions.length} 题</p>
       </div>

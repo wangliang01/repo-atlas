@@ -350,8 +350,46 @@ const RAW_QUESTIONS = [
   },
 ] as const;
 
+/**
+ * 按题目 id 确定性洗牌：同一份题库每次构建得到同样的选项顺序，避免静态导出时
+ * 服务端与客户端各洗一次导致 hydration mismatch；也避免答案永远落在 A。
+ */
+function shuffleQuestionOptions(question: QuizQuestion): QuizQuestion {
+  const count = question.options.length;
+  // FNV-1a 取 id 的稳定种子，再跑 xorshift32 + Fisher-Yates；不用 Math.random
+  let seed = 2166136261;
+  for (let i = 0; i < question.id.length; i += 1) {
+    seed ^= question.id.charCodeAt(i);
+    seed = Math.imul(seed, 16777619) >>> 0;
+  }
+  if (seed === 0) seed = 1;
+  const next = () => {
+    seed ^= seed << 13;
+    seed >>>= 0;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    seed >>>= 0;
+    return seed;
+  };
+
+  const order = Array.from({ length: count }, (_, index) => index);
+  for (let i = count - 1; i > 0; i -= 1) {
+    const j = next() % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+
+  return {
+    ...question,
+    options: order.map((index) => question.options[index]),
+    answerIndex: order.indexOf(question.answerIndex),
+  };
+}
+
+/** 校验后的原始顺序；导出只为让测试能核对洗牌前后正确项一致，业务代码只用 QUIZ_QUESTIONS */
+export const QUIZ_QUESTIONS_SOURCE: readonly QuizQuestion[] = quizBankSchema.parse(RAW_QUESTIONS);
+
 /** 模块加载时就校验：题库写错时构建直接失败，而不是把坏题发到线上 */
-export const QUIZ_QUESTIONS: readonly QuizQuestion[] = quizBankSchema.parse(RAW_QUESTIONS);
+export const QUIZ_QUESTIONS: readonly QuizQuestion[] = QUIZ_QUESTIONS_SOURCE.map(shuffleQuestionOptions);
 
 export function filterQuizQuestions(
   questions: readonly QuizQuestion[],

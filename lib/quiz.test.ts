@@ -1,9 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
+import { z } from "zod";
 import {
   ALL_TOPICS,
   QUIZ_QUESTIONS,
+  QUIZ_QUESTIONS_SOURCE,
   QUIZ_TOPICS,
   filterQuizQuestions,
   isCorrect,
@@ -47,14 +49,65 @@ test("至少 4 道题带模型翻车实录", () => {
   }
 });
 
+test("答案不集中在同一个位置：确定性洗牌后正确项分散在多个选项", () => {
+  const positions = new Set(QUIZ_QUESTIONS.map((question) => question.answerIndex));
+  assert.ok(
+    positions.size >= 3,
+    `正确项只出现在 ${positions.size} 个位置，答案仍集中在 A 附近`,
+  );
+});
+
+test("洗牌只重排选项，正确项文本保持不变", () => {
+  const byId = new Map(QUIZ_QUESTIONS_SOURCE.map((question) => [question.id, question]));
+  let reordered = 0;
+
+  for (const question of QUIZ_QUESTIONS) {
+    const source = byId.get(question.id);
+    assert.ok(source, `${question.id} 在洗牌前题库里找不到`);
+
+    // 选项集合不变
+    assert.deepEqual(
+      [...question.options].sort(),
+      [...source.options].sort(),
+      `${question.id} 洗牌后选项内容变了`,
+    );
+    // 正确项文本不变
+    assert.equal(
+      question.options[question.answerIndex],
+      source.options[source.answerIndex],
+      `${question.id} 洗牌后答案指向的文本变了`,
+    );
+    if (question.options.some((option, index) => option !== source.options[index])) reordered += 1;
+  }
+
+  assert.ok(reordered > 0, "所有题目的选项顺序都没变，洗牌没生效");
+});
+
 test("Schema 真的在拦：答案越界、题目数越界、id 重复都过不去", () => {
-  const valid = QUIZ_QUESTIONS[0];
+  const valid = QUIZ_QUESTIONS_SOURCE[0];
   assert.ok(valid);
 
   assert.throws(() => quizQuestionSchema.parse({ ...valid, answerIndex: valid.options.length }), "答案越界没拦住");
   assert.throws(() => quizQuestionSchema.parse({ ...valid, options: [] }), "空选项没拦住");
   assert.throws(() => quizBankSchema.parse([valid]), "题目数不足 12 道没拦住");
-  assert.throws(() => quizBankSchema.parse([valid, valid]), "重复 id 没拦住");
+
+  // 12 道合法题里只放一个重复 id：错误信息要能指出是哪个 id 重复，而不是只报「校验失败」
+  const twelve = Array.from({ length: 12 }, (_, index) => ({
+    ...valid,
+    id: `question-${index}`,
+  }));
+  twelve[5] = { ...twelve[5], id: twelve[0].id };
+
+  assert.throws(
+    () => quizBankSchema.parse(twelve),
+    (error: unknown) => {
+      assert.ok(error instanceof z.ZodError, "重复 id 没抛 ZodError");
+      const messages = error.issues.map((issue) => issue.message).join("\n");
+      assert.match(messages, /id 重复/);
+      assert.ok(messages.includes(twelve[0].id), `错误信息里没有重复的 id：${twelve[0].id}`);
+      return true;
+    },
+  );
 });
 
 test("专题筛选：全部 / 单专题 / 不存在的专题", () => {
