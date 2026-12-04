@@ -11,6 +11,33 @@ const readLogo = (logo: string) => readFileSync(logoPath(logo), "utf8");
 const HEX_COLOR = /#[0-9a-f]{3,8}\b/gi;
 const isBlack = (color: string) => /^#(?:0{3}|0{6}|0{8})$/i.test(color);
 
+// 暗色 surface 从 globals.css 读，避免 token 调整后测试还在盯旧的 #232324。
+function readDarkSurface(): string {
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  const darkBlock = css.match(/\.dark\s*\{([\s\S]*?)\}/)?.[1] ?? "";
+  const surface = darkBlock.match(/--surface:\s*(#[0-9a-f]{3,8})/i)?.[1];
+  assert.ok(surface, "globals.css 的 .dark 里找不到 --surface");
+  return surface;
+}
+
+function relativeLuminance(color: string): number {
+  const hex = color.replace("#", "");
+  const full =
+    hex.length === 3
+      ? [...hex].map((char) => char + char).join("")
+      : hex.slice(0, 6);
+  const [r, g, b] = [0, 2, 4].map((offset) => {
+    const channel = parseInt(full.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(a: string, b: string): number {
+  const [lighter, darker] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 // 厂商与图标的对应关系来自品牌归属，不是从数据里反推。
 const MODEL_VENDOR_LOGOS: Record<string, string> = {
   Google: "/logos/gemini.svg",
@@ -98,6 +125,18 @@ test("所有被引用的图标都不是纯黑、也不依赖 currentColor 之类
     assert.ok(colors.length > 0, `${logo} 没有写死任何颜色，暗色主题下会隐身`);
     const visible = colors.some((color) => !isBlack(color));
     assert.ok(visible, `${logo} 只有纯黑颜色，暗色主题下会隐身`);
+  }
+});
+
+test("图标在暗色 surface 上至少有一种颜色达到 3:1，不会整块糊进背景", () => {
+  const darkSurface = readDarkSurface();
+  const logos = [...new Set(RANK_BOARDS.flatMap((board) => board.items.map((item) => item.logo)))];
+  for (const logo of logos) {
+    if (!logo) continue;
+    const colors = readLogo(logo).match(HEX_COLOR) ?? [];
+    // 多色图标只要主色可见即可，所以取对比度最高的那一种
+    const best = Math.max(...colors.map((color) => contrastRatio(color, darkSurface)));
+    assert.ok(best >= 3, `${logo} 在暗色 ${darkSurface} 上最高只有 ${best.toFixed(2)}:1，低于 3:1`);
   }
 });
 

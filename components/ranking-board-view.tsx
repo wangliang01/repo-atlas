@@ -312,7 +312,7 @@ export function RankingBoardView({ board }: RankingBoardViewProps) {
                       onClick={() => toggle(item.name)}
                       className={`inline-flex size-7 items-center justify-center rounded-[2px] border text-micro transition-colors duration-150 ${
                         on
-                          ? "border-accent bg-accent text-white"
+                          ? "border-accent bg-accent-fill text-white"
                           : "border-line text-muted hover:border-accent hover:text-accent-ink"
                       }`}
                     >
