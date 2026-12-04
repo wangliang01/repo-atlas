@@ -4,7 +4,7 @@
 
 **Blocked by:** 01-rules-and-home-single-axis, 04-rankings-overhaul-and-aside, 06-notes-ui-redesign-and-aside, 07-rewrite-six-notes-with-skill, 08-ai-engineering-quiz-tab
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] 构建期/静态生成层能统一索引精选项目、笔记、榜单与测验题四类资源，匹配纯函数测试覆盖关键词/大小写/空查询/多类型命中与目标链接正确性。
 - [ ] 点击顶栏搜索触发器或按下 `⌘K` / `Ctrl+K` 弹出可访问的全站搜索模态框（支持 `Esc` 关闭、上下方向键切换与回车直达），在暗色和浅色模式下均具备足够对比度。

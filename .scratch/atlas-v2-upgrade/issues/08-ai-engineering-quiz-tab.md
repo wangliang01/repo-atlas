@@ -4,7 +4,7 @@
 
 **Blocked by:** 01-rules-and-home-single-axis
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] 顶部主导航（桌面与手机汉堡菜单）均展示「首页 / 榜单 / 笔记 / 测验」4 项，访问 `/quiz` 时对应导航激活高亮。
 - [ ] 测验题库 Schema 校验所有题目合法性，首批至少收录 12 道且不超过 15 道真实 AI 工程场景题（含 Prompt、Agent、RAG、上下文缓存、结构化输出、评测等主题，带原理解析与模型失误记录）。

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] 抽样纯函数每次从精选项目池稳定抽取最多 5 条不重复项目；在候选总数足够时点击“换一换”不会连续两批返回完全相同的项目集合。
 - [ ] 客户端渲染未完成或水合阶段不产生 Next.js hydration mismatch 警告，保持纯静态导出兼容。

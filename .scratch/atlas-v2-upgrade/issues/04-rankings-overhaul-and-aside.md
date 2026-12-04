@@ -4,7 +4,7 @@
 
 **Blocked by:** 02-brand-logo-cleanup-and-fixes, 03-recommended-picks-component
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] 榜单页顶部展示前三名领奖台与当前榜单关键指标概览（如榜首、区间极差或样本总量），整体层级鲜明且适配浅色/深色与移动端响应式排版。
 - [ ] 分值进度条按真实比例尺渲染（不再强行将区间首尾拉伸成 8%–100% 误导视听），表格精简重复比例信息。

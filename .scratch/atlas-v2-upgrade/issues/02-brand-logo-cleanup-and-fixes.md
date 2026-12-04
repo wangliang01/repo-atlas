@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] 品牌图标资源目录中不再留存未引用的冗余旧位图（如历史残留 `.png` 文件）。
 - [ ] Gemini、Kimi、GLM-5.3 及所有大模型、编程语言、数据库榜单条目的 `logo` 字段均指向真实存在的规范矢量文件，无厂商错配（如 GLM 不再指向 Qwen）。

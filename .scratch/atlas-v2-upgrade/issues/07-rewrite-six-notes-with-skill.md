@@ -4,7 +4,7 @@
 
 **Blocked by:** 05-juejin-human-voice-skill
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] 全站现有 6 篇笔记的标题、摘要和正文全部按真人技术博主的口语短句、反问引入与剥茧逻辑完成重写，读起来无明显 AI 模板味。
 - [ ] 全部 6 篇笔记均严格保留 `## 我还没搞懂的部分` 诚实未知小节与合法 frontmatter，且不在任何 `source` 类型读书笔记中杜撰未发生的动手实测或伪造数据。

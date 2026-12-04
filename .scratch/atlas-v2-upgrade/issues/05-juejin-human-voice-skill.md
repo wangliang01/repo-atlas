@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [ ] 实际检索并通读“魔术师卡颂”的 10 篇以上掘金代表作原文，记录每篇的真实篇名、切入手法与行文特点于研究笔记中。
 - [ ] 提炼出一套可执行的个人技术文章写作 Skill（明确标题模板反例与正例、开篇钩子、叙事结构、短句与口语节奏、诚实留白要求、以及禁止使用的 AI 高频套话清单）。
