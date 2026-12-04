@@ -1,19 +1,17 @@
 ---
-title: Vue3 的 ref 为什么非要加 .value？
-summary: reactive 能直接改，ref 却要 .value——差别不在 API 习惯，在 Proxy 拦不住基本类型。
+title: Vue3 的 ref，为什么非要加 .value？
+summary: reactive 能直接改，ref 却要 .value。差别不在 API 习惯，在 Proxy 拦不住一个数字。
 kind: source
 publishedAt: 2026-11-22
 ---
-
-## 前言
 
 整理 my-vue3 的笔记时，我卡在一个最基础的问题上。
 
 `reactive({ count: 0 })` 直接改就行，`ref(0)` 非得写 `.value`。
 
-一开始以为这只是 API 设计上的习惯，翻到 `RefImpl` 才发现不是。
+一开始以为只是 API 设计上的习惯。翻到 `RefImpl` 才发现，不是。
 
-## ref 和 reactive，差的真的只是一个 .value 吗
+## 差的真的只是一个 .value 吗
 
 先看用法。
 
@@ -38,7 +36,7 @@ count.value++
 
 Proxy 的第一个参数必须是对象。数字、字符串、布尔值不是对象，包不住。
 
-所以基本类型只能换一条路：装进一个盒子，盒子是对象，值挂在盒子的 `value` 属性上。
+所以基本类型只能换一条路：装进一个盒子。盒子是对象，值挂在盒子的 `value` 属性上。
 
 这个盒子就是 `RefImpl`。简化过的样子：
 
