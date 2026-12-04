@@ -1,0 +1,21 @@
+@layer components {
+  .rank-medal-1 {
+    background-color: var(--accent);
+  }
+
+  .rank-medal-2 {
+    background-color: #0d9488;
+  }
+
+  .rank-medal-3 {
+    background-color: #b45309;
+  }
+
+  .dark .rank-medal-2 {
+    background-color: #0d9488;
+  }
+
+  .dark .rank-medal-3 {
+    background-color: #b45309;
+  }
+}

@@ -37,6 +37,7 @@
   --surface-2: #f7f8fa;
   --ink: #252933;
   --muted: #6b7280;
+  --muted-weak: #707784;
   --line: #e5e6eb;
   --accent: #1e80ff;
   /* #1e80ff 当 12–16px 文字只有 3.76:1，达不到 AA；文字统一用深一档的 #1668c9（4.83:1） */
@@ -68,6 +69,7 @@
   --surface-2: #2a2b2e;
   --ink: #e5e6eb;
   --muted: #9aa1ad;
+  --muted-weak: #949ba7;
   --line: #2f3033;
   --accent: #4098ff;
   --accent-ink: #6db2ff;
@@ -90,6 +92,7 @@
   --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-muted-weak: var(--muted-weak);
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);

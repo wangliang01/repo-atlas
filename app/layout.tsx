@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { themeScript } from "@/components/theme-script";
 import "./globals.css";
+import "./ranking-colors.css";
 
 const inter = Inter({
   subsets: ["latin"],
