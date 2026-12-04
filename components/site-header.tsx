@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { SiteSearch } from "@/components/site-search";
 import { ThemeToggle } from "@/components/theme-toggle";
+import type { SearchEntry } from "@/lib/search";
 
 const NAV = [
   { href: "/", label: "首页" },
@@ -18,7 +20,7 @@ function isCurrent(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function SiteHeader() {
+export function SiteHeader({ searchIndex }: { searchIndex: readonly SearchEntry[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -62,10 +64,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
-          {/* 搜索面板在 P2 接 Pagefind，这里只留键盘提示，不做假按钮 */}
-          <span aria-hidden="true" className="hidden font-mono text-micro text-muted sm:inline">
-            ⌘K
-          </span>
+          <SiteSearch entries={searchIndex} />
           <button
             type="button"
             aria-label={menuOpen ? "收起导航菜单" : "展开导航菜单"}
