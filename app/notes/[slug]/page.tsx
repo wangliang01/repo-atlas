@@ -123,7 +123,9 @@ export default async function NotePage({ params }: PageProps) {
           </div>
 
           <aside className="hidden min-w-0 xl:block">
-            <div className="sticky top-20 space-y-4">
+            {/* 目录本身也 sticky，两处同时吸顶会把推荐卡夹在中间看不见；
+                改为整栏限高、栏内滚动，目录跟着一起滚，推荐卡始终可达 */}
+            <div className="sticky top-20 max-h-[calc(100vh-5rem)] space-y-4 overflow-y-auto [&>nav]:static">
               <Toc items={headings} />
               <RecommendedPicks variant="rail" pool={pool} />
             </div>
