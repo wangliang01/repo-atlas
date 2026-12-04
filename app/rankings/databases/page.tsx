@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { RankingBoardView } from "@/components/ranking-board-view";
 import { RankingPageShell } from "@/components/ranking-page-shell";
-import { RankingTable } from "@/components/ranking-table";
 import { RANK_BOARDS } from "@/lib/rankings";
 
 const key = "databases";
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function DatabasesRankingPage() {
   return (
     <RankingPageShell activeKey={key}>
-      <RankingTable board={board} />
+      <RankingBoardView board={board} />
     </RankingPageShell>
   );
 }
