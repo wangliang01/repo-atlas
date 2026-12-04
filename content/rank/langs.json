@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "fetchedAt": "2026-11-25",
+  "source": "https://www.tiobe.com/tiobe-index/",
+  "list": [
+    {
+      "rank": 1,
+      "rankYearAgo": 1,
+      "name": "Python",
+      "rating": "20.86%",
+      "change": "-2.51%"
+    },
+    {
+      "rank": 2,
+      "rankYearAgo": 2,
+      "name": "C",
+      "rating": "11.48%",
+      "change": "+1.80%"
+    },
+    {
+      "rank": 3,
+      "rankYearAgo": 4,
+      "name": "Java",
+      "rating": "8.89%",
+      "change": "+0.34%"
+    },
+    {
+      "rank": 4,
+      "rankYearAgo": 3,
+      "name": "C++",
+      "rating": "8.35%",
+      "change": "-0.60%"
+    },
+    {
+      "rank": 5,
+      "rankYearAgo": 5,
+      "name": "C#",
+      "rating": "3.39%",
+      "change": "-4.26%"
+    },
+    {
+      "rank": 6,
+      "rankYearAgo": 6,
+      "name": "JavaScript",
+      "rating": "2.42%",
+      "change": "-1.00%"
+    },
+    {
+      "rank": 7,
+      "rankYearAgo": 12,
+      "name": "R",
+      "rating": "2.27%",
+      "change": "+0.60%"
+    },
+    {
+      "rank": 8,
+      "rankYearAgo": 10,
+      "name": "SQL",
+      "rating": "1.91%",
+      "change": "+0.11%"
+    },
+    {
+      "rank": 9,
+      "rankYearAgo": 7,
+      "name": "Visual Basic",
+      "rating": "1.88%",
+      "change": "-1.43%"
+    },
+    {
+      "rank": 10,
+      "rankYearAgo": 11,
+      "name": "Go",
+      "rating": "1.69%",
+      "change": "-0.03%"
+    },
+    {
+      "rank": 11,
+      "rankYearAgo": 14,
+      "name": "Rust",
+      "rating": "1.63%",
+      "change": "+0.25%"
+    },
+    {
+      "rank": 12,
+      "rankYearAgo": 16,
+      "name": "PHP",
+      "rating": "1.58%",
+      "change": "+0.27%"
+    },
+    {
+      "rank": 13,
+      "rankYearAgo": 13,
+      "name": "Fortran",
+      "rating": "1.21%",
+      "change": "-0.34%"
+    },
+    {
+      "rank": 14,
+      "rankYearAgo": 19,
+      "name": "Scratch",
+      "rating": "1.15%",
+      "change": "+0.13%"
+    },
+    {
+      "rank": 15,
+      "rankYearAgo": 9,
+      "name": "Perl",
+      "rating": "1.14%",
+      "change": "-0.69%"
+    },
+    {
+      "rank": 16,
+      "rankYearAgo": 15,
+      "name": "MATLAB",
+      "rating": "1.08%",
+      "change": "-0.30%"
+    },
+    {
+      "rank": 17,
+      "rankYearAgo": 18,
+      "name": "Assembly language",
+      "rating": "0.92%",
+      "change": "-0.24%"
+    },
+    {
+      "rank": 18,
+      "rankYearAgo": 21,
+      "name": "Swift",
+      "rating": "0.89%",
+      "change": "+0.03%"
+    },
+    {
+      "rank": 19,
+      "rankYearAgo": 8,
+      "name": "Delphi/Object Pascal",
+      "rating": "0.78%",
+      "change": "-1.28%"
+    },
+    {
+      "rank": 20,
+      "rankYearAgo": 26,
+      "name": "Dart",
+      "rating": "0.74%",
+      "change": "+0.05%"
+    }
+  ]
+}

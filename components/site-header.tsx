@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV = [
   { href: "/", label: "首页" },
+  { href: "/rank", label: "榜单" },
   { href: "/notes", label: "笔记" },
 ];
 
