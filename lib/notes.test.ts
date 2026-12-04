@@ -136,6 +136,49 @@ test("笔记页：列表与详情都存在，且都是静态预渲染", () => {
   assert.ok(detail.includes("dynamicParams = false"), "未知 slug 必须 404 而不是运行时渲染");
 });
 
+test("笔记列表页：没有顶部大横幅，首屏直接进笔记流，推荐卡 rail + strip 各一处", () => {
+  const list = read("app/notes/page.tsx");
+
+  // 顶部大横幅是 <header className="panel ...">；删掉后列表页不应再有页面级 header
+  assert.equal(/<header/.test(list), false, "列表页还留着顶部大横幅 header");
+
+  // 语义 h1 必须保留，不能为了排版把标题也删掉
+  assert.match(list, /<h1[\s>]/, "列表页缺语义 h1");
+
+  // 推荐池在服务端准备，客户端组件消费
+  assert.ok(list.includes("getRecommendationPool"), "列表页没准备推荐池");
+  const picks = (list.match(/<RecommendedPicks/g) ?? []).length;
+  assert.equal(picks, 2, `列表页应有 rail 与 strip 两处推荐卡，实际 ${picks}`);
+  assert.match(list, /variant="rail"/, "列表页缺右栏 rail 推荐卡");
+  assert.match(list, /variant="strip"/, "列表页缺窄屏 strip 推荐卡");
+});
+
+test("笔记详情页：头部由面包屑、类型徽章、元信息条与导语块组成", () => {
+  const detail = read("app/notes/[slug]/page.tsx");
+
+  assert.match(detail, /<header[\s>]/, "详情页缺头部块");
+  assert.match(detail, /<nav[^>]*aria-label="面包屑"/, "详情页缺面包屑");
+  assert.ok(detail.includes("NOTE_KIND_LABEL[data.kind]"), "详情页头部缺类型徽章");
+  assert.match(detail, /<Image[\s\S]*?alt=/, "详情页元信息条缺带 alt 的头像");
+  assert.match(detail, /<time[\s>]/, "详情页元信息条缺发布日期");
+  assert.ok(detail.includes("readingTimeOf(body)"), "详情页元信息条缺阅读时长");
+  // 摘要升级成导语块：左强调条 + 柔底色
+  assert.match(detail, /border-l-4/, "详情页摘要缺左侧强调条");
+  assert.match(detail, /bg-accent-soft/, "详情页摘要缺柔底色");
+});
+
+test("笔记详情页：目录之后接入推荐卡，且窄屏不溢出", () => {
+  const detail = read("app/notes/[slug]/page.tsx");
+
+  assert.ok(detail.includes("getRecommendationPool"), "详情页没准备推荐池");
+  const toc = detail.indexOf("<Toc");
+  const picks = detail.indexOf("<RecommendedPicks");
+  assert.ok(toc >= 0, "详情页缺目录");
+  assert.ok(picks >= 0, "详情页缺推荐卡");
+  assert.ok(picks > toc, "推荐卡应放在目录之后");
+  assert.match(detail, /variant="rail"/, "详情页右栏推荐卡应使用 rail 版式");
+});
+
 test("笔记内容：至少一个带文件名的代码块，且有小标题供目录使用", () => {
   const body = read("content/notes/why-mdx.mdx");
   const fences = findFences(body);
