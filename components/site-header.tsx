@@ -9,6 +9,7 @@ const NAV = [
   { href: "/", label: "首页" },
   { href: "/rankings", label: "榜单" },
   { href: "/notes", label: "笔记" },
+  { href: "/quiz", label: "测验" },
 ];
 
 /** 首页现在同时是精选；详情页也要让「首页」保持高亮 */
