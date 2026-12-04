@@ -18,4 +18,36 @@
   .dark .rank-medal-3 {
     background-color: #b45309;
   }
+
+  /*
+    三甲领奖台：金 / 银 / 铜只在榜单频道出现，不写进全局 token。
+    底色仍沿用 bg-surface-2，这里只叠一条顶部色带和一层极淡的渐变，
+    浅色下不刺眼，暗色下把透明度调高才看得出层次。
+  */
+  .rank-podium-1 {
+    border-top: 3px solid #d4a017;
+    background-image: linear-gradient(180deg, rgb(212 160 23 / 0.14), transparent 72%);
+  }
+
+  .rank-podium-2 {
+    border-top: 3px solid #8f9bab;
+    background-image: linear-gradient(180deg, rgb(143 155 171 / 0.16), transparent 72%);
+  }
+
+  .rank-podium-3 {
+    border-top: 3px solid #b87333;
+    background-image: linear-gradient(180deg, rgb(184 115 51 / 0.16), transparent 72%);
+  }
+
+  .dark .rank-podium-1 {
+    background-image: linear-gradient(180deg, rgb(212 160 23 / 0.26), transparent 72%);
+  }
+
+  .dark .rank-podium-2 {
+    background-image: linear-gradient(180deg, rgb(143 155 171 / 0.28), transparent 72%);
+  }
+
+  .dark .rank-podium-3 {
+    background-image: linear-gradient(180deg, rgb(184 115 51 / 0.28), transparent 72%);
+  }
 }
