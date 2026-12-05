@@ -1,9 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CONTAINER, MD, PADDING, XL, feedWidth } from "./layout.ts";
+import {
+  CONTAINER,
+  CONTAINER_NARROW,
+  MD,
+  PADDING,
+  XL,
+  feedWidth,
+} from "./layout.ts";
 
 const shell = readFileSync(new URL("../components/site-shell.tsx", import.meta.url), "utf8");
+const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 
 test("栅格：className 里的字面量和 lib/layout.ts 的数字一致", () => {
   assert.ok(
@@ -20,17 +28,34 @@ test("栅格：className 里的字面量和 lib/layout.ts 的数字一致", () =
   assert.ok(shell.includes("md:gap-5"), "md 间距类和常量对不上");
 });
 
-test("feed 宽度：xl 672、md 776/520、sm 335", () => {
-  assert.equal(feedWidth(1440, "xl"), 672);
-  assert.equal(feedWidth(1280, "xl"), 672);
-  assert.equal(feedWidth(1024, "md"), 776);
+test("容器两档：有右栏 1248、无右栏 968，都写进样式表", () => {
+  assert.equal(CONTAINER, 1248);
+  assert.equal(CONTAINER_NARROW, 968);
+  assert.match(css, /--container:\s*1248px/, "缺少 --container: 1248px");
+  assert.match(css, /--container-narrow:\s*968px/, "缺少 --container-narrow: 968px");
+});
+
+// 旧断言是「xl 672、md 776」：那时容器单一 1200、中栏随视口伸缩。
+// 新设计把中栏定死 720，于是 672→720、776→720；768 的 520 与 375 的 335 不变。
+test("中栏恒 720：xl 有/无右栏、md 都是 720，768 仍是 520，375 仍是 335", () => {
+  assert.equal(feedWidth(1440, "xl", true), 720);
+  assert.equal(feedWidth(1280, "xl", true), 720);
+  assert.equal(feedWidth(1440, "xl", false), 720);
+  assert.equal(feedWidth(1280, "xl", false), 720);
+  assert.equal(feedWidth(1024, "md"), 720);
   assert.equal(feedWidth(768, "md"), 520);
   assert.equal(feedWidth(375, "sm"), 335);
 });
 
-test("三栏之和等于容器内容宽，不多不少", () => {
-  const content = CONTAINER - PADDING * 2;
-  assert.equal(XL.left + XL.right + XL.gap * 2 + feedWidth(1280, "xl"), content);
+test("三栏之和等于 1248 内容宽，两栏之和等于 968 内容宽", () => {
+  assert.equal(
+    XL.left + XL.right + XL.gap * 2 + feedWidth(1280, "xl", true),
+    CONTAINER - PADDING * 2,
+  );
+  assert.equal(
+    XL.left + XL.gap + feedWidth(1280, "xl", false),
+    CONTAINER_NARROW - PADDING * 2,
+  );
 });
 
 test("两栏档 feed 不低于 520：再窄精选行就会溢出", () => {
@@ -63,4 +88,12 @@ test("feed 面板不能 overflow-hidden：它会变成 sticky 的包含块", () 
   const tag = shell.match(/<div data-shell-feed[^>]*>/)?.[0] ?? "";
   assert.ok(tag.length > 0, "找不到 feed 面板的开标签");
   assert.equal(tag.includes("overflow-hidden"), false, "feed 面板又加了 overflow-hidden");
+});
+
+test("窄容器页用 data-container 标记，页头页脚靠 :has() 一起收窄", () => {
+  assert.match(css, /body:has\(\[data-container="narrow"\]\)\s+\.wrap/, "缺窄容器收窄规则");
+  const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const quiz = readFileSync(new URL("../app/quiz/page.tsx", import.meta.url), "utf8");
+  assert.ok(home.includes('data-container="narrow"'), "首页没标窄容器");
+  assert.ok(quiz.includes('data-container="narrow"'), "测验页没标窄容器");
 });

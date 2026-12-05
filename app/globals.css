@@ -2,8 +2,11 @@
 
 /*
   视觉语言：掘金式信息流。
-  实测 juejin.cn（1440）：画布 #f2f3f5、卡片纯白 4px 圆角、三栏 180/720/270、
-  列间距 20、行高 99px、正文系统无衬线、主色 #1e80ff。
+  实测 juejin.cn（改版后）：画布 #f2f3f5、卡片纯白 4px 圆角、中栏 720、右栏 260、
+  行高约 99px、摘要单行、每行独立白卡、正文系统无衬线、主色 #1e80ff。
+  本项目多保留一条 180 左栏，于是外层容器分两档：有右栏 1248、无右栏 968，
+  中栏恒 720。两档都是按「24 + 180 + 20 + 720 [+ 20 + 260] + 24」算出来的，
+  不是照抄掘金的 1000。
 */
 
 /* 字号刻度：只有这六行，禁止新增第七档 */
@@ -55,7 +58,9 @@
   --table-head-bg: #dff0ff;
   --table-head-ink: #005bb7;
 
-  --container: 1200px;
+  /* 有右栏页的容器宽；无右栏页用 --container-narrow，由页面根节点的 data 标记切换 */
+  --container: 1248px;
+  --container-narrow: 968px;
   --measure: 720px;
   --radius: 4px;
   --shadow-header: 0 2px 8px rgb(0 0 0 / 0.04);
@@ -136,11 +141,19 @@
 }
 
 @layer components {
-  /* 页面容器：1200px，移动端 20px 侧边距 */
+  /* 页面容器：有右栏 1248、无右栏 968，移动端 20px 侧边距 */
   .wrap {
     max-width: var(--container);
     margin-inline: auto;
     padding-inline: 20px;
+  }
+
+  /*
+    窄容器页（首页、测验）在根节点打 data-container="narrow"，页头、页脚、内容
+    三处共用的 .wrap 一起收窄，四频道左缘才对齐。用 :has() 让页头自己不必知道路由。
+  */
+  body:has([data-container="narrow"]) .wrap {
+    max-width: var(--container-narrow);
   }
 
   @media (min-width: 768px) {

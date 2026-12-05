@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function QuizPage() {
   return (
-    <div className="wrap py-4 md:py-5">
+    <div data-container="narrow" className="wrap py-4 md:py-5">
       <h1 className="sr-only">AI 工程测验</h1>
       <QuizView />
     </div>

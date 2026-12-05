@@ -76,7 +76,7 @@ test("globals.css 声明了 light 与 dark 两套颜色 token", () => {
   }
 });
 
-test("UI 字号六档，正文另有两档（22 / 20），容器宽度 1200px", () => {
+test("UI 字号六档，正文另有两档（22 / 20），容器宽度 1248px（无右栏 968px）", () => {
   const css = read("app/globals.css");
   for (const [name, value] of Object.entries(SIZES)) {
     assert.ok(css.includes(`${name}: ${value}`), `缺少字号 token ${name}: ${value}`);
@@ -85,7 +85,9 @@ test("UI 字号六档，正文另有两档（22 / 20），容器宽度 1200px", 
   for (const [name, value] of Object.entries({ "--text-prose-h2": "22px", "--text-prose-h3": "20px" })) {
     assert.ok(css.includes(`${name}: ${value}`), `缺少正文字号 ${name}: ${value}`);
   }
-  assert.match(css, /--container:\s*1200px/, "缺少 --container: 1200px");
+  // 旧值是单一 1200；中栏定宽 720 后拆成两档，见 .scratch/juejin-card-flow/spec.md
+  assert.match(css, /--container:\s*1248px/, "缺少 --container: 1248px");
+  assert.match(css, /--container-narrow:\s*968px/, "缺少 --container-narrow: 968px");
 });
 
 test("换成掘金蓝之后仍然过 AA：正文、次要文字、蓝字、蓝底白字", () => {
