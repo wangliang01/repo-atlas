@@ -1,0 +1,4427 @@
+{
+  "version": 1,
+  "fetchedAt": "2026-11-25",
+  "source": "https://db-engines.com/en/ranking",
+  "list": [
+    {
+      "rank": 1,
+      "rankMonthAgo": 1,
+      "rankYearAgo": 1,
+      "name": "Oracle",
+      "models": "Relational, Multi-model",
+      "score": 1096.15,
+      "changeMonth": "-23.64",
+      "changeYear": "-143.63"
+    },
+    {
+      "rank": 2,
+      "rankMonthAgo": 2,
+      "rankYearAgo": 2,
+      "name": "MySQL",
+      "models": "Relational, Multi-model",
+      "score": 823.23,
+      "changeMonth": "-14.73",
+      "changeYear": "-42.59"
+    },
+    {
+      "rank": 3,
+      "rankMonthAgo": 3,
+      "rankYearAgo": 3,
+      "name": "Microsoft SQL Server",
+      "models": "Relational, Multi-model",
+      "score": 693.53,
+      "changeMonth": "-0.94",
+      "changeYear": "-25.34"
+    },
+    {
+      "rank": 4,
+      "rankMonthAgo": 4,
+      "rankYearAgo": 4,
+      "name": "PostgreSQL",
+      "models": "Relational, Multi-model",
+      "score": 689.69,
+      "changeMonth": "+0.93",
+      "changeYear": "+38.32"
+    },
+    {
+      "rank": 5,
+      "rankMonthAgo": 5,
+      "rankYearAgo": 5,
+      "name": "MongoDB",
+      "models": "Document, Multi-model",
+      "score": 366.14,
+      "changeMonth": "-8.50",
+      "changeYear": "-5.53"
+    },
+    {
+      "rank": 6,
+      "rankMonthAgo": 6,
+      "rankYearAgo": 6,
+      "name": "Snowflake",
+      "models": "Relational",
+      "score": 218.29,
+      "changeMonth": "-3.01",
+      "changeYear": "+20.45"
+    },
+    {
+      "rank": 7,
+      "rankMonthAgo": 7,
+      "rankYearAgo": 8,
+      "name": "Databricks",
+      "models": "Multi-model",
+      "score": 176.76,
+      "changeMonth": "+5.52",
+      "changeYear": "+45.26"
+    },
+    {
+      "rank": 8,
+      "rankMonthAgo": 8,
+      "rankYearAgo": 7,
+      "name": "Redis",
+      "models": "Key-value, Multi-model",
+      "score": 163.29,
+      "changeMonth": "+7.20",
+      "changeYear": "+18.20"
+    },
+    {
+      "rank": 9,
+      "rankMonthAgo": 9,
+      "rankYearAgo": 9,
+      "name": "IBM Db2",
+      "models": "Relational, Multi-model",
+      "score": 102.1,
+      "changeMonth": "-4.19",
+      "changeYear": "-17.17"
+    },
+    {
+      "rank": 10,
+      "rankMonthAgo": 10,
+      "rankYearAgo": 12,
+      "name": "Apache Cassandra",
+      "models": "Wide column, Multi-model",
+      "score": 98.41,
+      "changeMonth": "-0.45",
+      "changeYear": "-4.30"
+    },
+    {
+      "rank": 11,
+      "rankMonthAgo": 11,
+      "rankYearAgo": 11,
+      "name": "SQLite",
+      "models": "Relational",
+      "score": 94.68,
+      "changeMonth": "-1.06",
+      "changeYear": "-9.52"
+    },
+    {
+      "rank": 12,
+      "rankMonthAgo": 12,
+      "rankYearAgo": 10,
+      "name": "Elasticsearch",
+      "models": "Multi-model",
+      "score": 91.92,
+      "changeMonth": "-2.19",
+      "changeYear": "-22.05"
+    },
+    {
+      "rank": 13,
+      "rankMonthAgo": 13,
+      "rankYearAgo": 13,
+      "name": "MariaDB",
+      "models": "Relational, Multi-model",
+      "score": 75.07,
+      "changeMonth": "-0.53",
+      "changeYear": "-12.29"
+    },
+    {
+      "rank": 14,
+      "rankMonthAgo": 15,
+      "rankYearAgo": 16,
+      "name": "Splunk",
+      "models": "Search engine",
+      "score": 72.92,
+      "changeMonth": "+3.66",
+      "changeYear": "-3.18"
+    },
+    {
+      "rank": 15,
+      "rankMonthAgo": 16,
+      "rankYearAgo": 15,
+      "name": "Microsoft Azure SQL Database",
+      "models": "Relational, Multi-model",
+      "score": 68.64,
+      "changeMonth": "+0.09",
+      "changeYear": "-7.74"
+    },
+    {
+      "rank": 16,
+      "rankMonthAgo": 14,
+      "rankYearAgo": 18,
+      "name": "Apache Hive",
+      "models": "Relational",
+      "score": 66.98,
+      "changeMonth": "-2.60",
+      "changeYear": "-5.89"
+    },
+    {
+      "rank": 17,
+      "rankMonthAgo": 17,
+      "rankYearAgo": 14,
+      "name": "Microsoft Access",
+      "models": "Relational",
+      "score": 64.62,
+      "changeMonth": "+1.30",
+      "changeYear": "-13.67"
+    },
+    {
+      "rank": 18,
+      "rankMonthAgo": 18,
+      "rankYearAgo": 17,
+      "name": "Amazon DynamoDB",
+      "models": "Multi-model",
+      "score": 52.08,
+      "changeMonth": "-1.34",
+      "changeYear": "-23.70"
+    },
+    {
+      "rank": 19,
+      "rankMonthAgo": 19,
+      "rankYearAgo": 19,
+      "name": "Google BigQuery",
+      "models": "Relational",
+      "score": 48.44,
+      "changeMonth": "-1.34",
+      "changeYear": "-14.35"
+    },
+    {
+      "rank": 20,
+      "rankMonthAgo": 20,
+      "rankYearAgo": 20,
+      "name": "Neo4j",
+      "models": "Graph",
+      "score": 47.55,
+      "changeMonth": "-1.33",
+      "changeYear": "-4.81"
+    },
+    {
+      "rank": 21,
+      "rankMonthAgo": 22,
+      "rankYearAgo": 24,
+      "name": "SAP HANA",
+      "models": "Relational, Multi-model",
+      "score": 32.81,
+      "changeMonth": "+0.42",
+      "changeYear": "+0.59"
+    },
+    {
+      "rank": 22,
+      "rankMonthAgo": 21,
+      "rankYearAgo": 21,
+      "name": "Apache Solr",
+      "models": "Search engine, Multi-model",
+      "score": 31.55,
+      "changeMonth": "-0.86",
+      "changeYear": "-3.40"
+    },
+    {
+      "rank": 23,
+      "rankMonthAgo": 23,
+      "rankYearAgo": 22,
+      "name": "Teradata",
+      "models": "Relational, Multi-model",
+      "score": 30.41,
+      "changeMonth": "-0.82",
+      "changeYear": "-2.92"
+    },
+    {
+      "rank": 24,
+      "rankMonthAgo": 24,
+      "rankYearAgo": 23,
+      "name": "FileMaker",
+      "models": "Relational",
+      "score": 30.11,
+      "changeMonth": "+0.31",
+      "changeYear": "-2.68"
+    },
+    {
+      "rank": 25,
+      "rankMonthAgo": 25,
+      "rankYearAgo": 30,
+      "name": "ClickHouse",
+      "models": "Columnar, Multi-model",
+      "score": 26.53,
+      "changeMonth": "+0.35",
+      "changeYear": "+5.40"
+    },
+    {
+      "rank": 26,
+      "rankMonthAgo": 27,
+      "rankYearAgo": 29,
+      "name": "PostGIS",
+      "models": "Spatial, Multi-model",
+      "score": 24.58,
+      "changeMonth": "+0.63",
+      "changeYear": "+3.11"
+    },
+    {
+      "rank": 27,
+      "rankMonthAgo": 26,
+      "rankYearAgo": 25,
+      "name": "SAP Adaptive Server",
+      "models": "Relational, Multi-model",
+      "score": 24.47,
+      "changeMonth": "-0.40",
+      "changeYear": "-2.60"
+    },
+    {
+      "rank": 28,
+      "rankMonthAgo": 28,
+      "rankYearAgo": 32,
+      "name": "OpenSearch",
+      "models": "Multi-model",
+      "score": 22.86,
+      "changeMonth": "+0.13",
+      "changeYear": "+3.73"
+    },
+    {
+      "rank": 29,
+      "rankMonthAgo": 29,
+      "rankYearAgo": 26,
+      "name": "Apache Spark (SQL)",
+      "models": "Relational",
+      "score": 21.33,
+      "changeMonth": "-1.04",
+      "changeYear": "-1.76"
+    },
+    {
+      "rank": 30,
+      "rankMonthAgo": 30,
+      "rankYearAgo": 27,
+      "name": "Microsoft Azure Cosmos DB",
+      "models": "Multi-model",
+      "score": 21.05,
+      "changeMonth": "-0.33",
+      "changeYear": "-1.50"
+    },
+    {
+      "rank": 31,
+      "rankMonthAgo": 31,
+      "rankYearAgo": 28,
+      "name": "InfluxDB",
+      "models": "Time Series, Multi-model",
+      "score": 20.45,
+      "changeMonth": "-0.77",
+      "changeYear": "-1.63"
+    },
+    {
+      "rank": 32,
+      "rankMonthAgo": 32,
+      "rankYearAgo": 68,
+      "name": "Microsoft Fabric",
+      "models": "Relational",
+      "score": 19.13,
+      "changeMonth": "+0.14",
+      "changeYear": "+14.98"
+    },
+    {
+      "rank": 33,
+      "rankMonthAgo": 33,
+      "rankYearAgo": 33,
+      "name": "Firebird",
+      "models": "Relational",
+      "score": 18.45,
+      "changeMonth": "+0.10",
+      "changeYear": "+1.41"
+    },
+    {
+      "rank": 34,
+      "rankMonthAgo": 34,
+      "rankYearAgo": 31,
+      "name": "Apache HBase",
+      "models": "Wide column",
+      "score": 17.68,
+      "changeMonth": "-0.54",
+      "changeYear": "-1.63"
+    },
+    {
+      "rank": 35,
+      "rankMonthAgo": 35,
+      "rankYearAgo": 37,
+      "name": "Amazon Redshift",
+      "models": "Relational",
+      "score": 15.93,
+      "changeMonth": "-1.16",
+      "changeYear": "+1.22"
+    },
+    {
+      "rank": 36,
+      "rankMonthAgo": 36,
+      "rankYearAgo": 35,
+      "name": "Microsoft Azure Synapse Analytics",
+      "models": "Relational",
+      "score": 15.16,
+      "changeMonth": "-0.74",
+      "changeYear": "-0.09"
+    },
+    {
+      "rank": 37,
+      "rankMonthAgo": 37,
+      "rankYearAgo": 36,
+      "name": "Firebase Realtime Database",
+      "models": "Document",
+      "score": 14.56,
+      "changeMonth": "-0.99",
+      "changeYear": "-0.21"
+    },
+    {
+      "rank": 38,
+      "rankMonthAgo": 38,
+      "rankYearAgo": 38,
+      "name": "Informix",
+      "models": "Relational, Multi-model",
+      "score": 13.47,
+      "changeMonth": "+0.19",
+      "changeYear": "-1.09"
+    },
+    {
+      "rank": 39,
+      "rankMonthAgo": 39,
+      "rankYearAgo": 34,
+      "name": "Memcached",
+      "models": "Key-value",
+      "score": 12.99,
+      "changeMonth": "+0.03",
+      "changeYear": "-2.36"
+    },
+    {
+      "rank": 40,
+      "rankMonthAgo": 41,
+      "rankYearAgo": 43,
+      "name": "DuckDB",
+      "models": "Relational",
+      "score": 12.18,
+      "changeMonth": "+0.75",
+      "changeYear": "+3.07"
+    },
+    {
+      "rank": 41,
+      "rankMonthAgo": 40,
+      "rankYearAgo": 40,
+      "name": "Apache Flink",
+      "models": "Relational",
+      "score": 11.8,
+      "changeMonth": "+0.23",
+      "changeYear": "-0.11"
+    },
+    {
+      "rank": 42,
+      "rankMonthAgo": 42,
+      "rankYearAgo": 39,
+      "name": "Apache Impala",
+      "models": "Relational, Multi-model",
+      "score": 10.62,
+      "changeMonth": "-0.41",
+      "changeYear": "-2.77"
+    },
+    {
+      "rank": 43,
+      "rankMonthAgo": 44,
+      "rankYearAgo": 41,
+      "name": "Couchbase",
+      "models": "Multi-model",
+      "score": 10.61,
+      "changeMonth": "+0.46",
+      "changeYear": "-0.92"
+    },
+    {
+      "rank": 44,
+      "rankMonthAgo": 45,
+      "rankYearAgo": 48,
+      "name": "Prometheus",
+      "models": "Time Series",
+      "score": 10.38,
+      "changeMonth": "+0.67",
+      "changeYear": "+2.46"
+    },
+    {
+      "rank": 45,
+      "rankMonthAgo": 43,
+      "rankYearAgo": 45,
+      "name": "Amazon Aurora",
+      "models": "Relational, Multi-model",
+      "score": 10.1,
+      "changeMonth": "-0.05",
+      "changeYear": "+1.86"
+    },
+    {
+      "rank": 46,
+      "rankMonthAgo": 46,
+      "rankYearAgo": 52,
+      "name": "Pinecone",
+      "models": "Vector",
+      "score": 9.33,
+      "changeMonth": "-0.29",
+      "changeYear": "+2.26"
+    },
+    {
+      "rank": 47,
+      "rankMonthAgo": 47,
+      "rankYearAgo": 49,
+      "name": "H2",
+      "models": "Relational, Multi-model",
+      "score": 8.76,
+      "changeMonth": "-0.39",
+      "changeYear": "+0.92"
+    },
+    {
+      "rank": 48,
+      "rankMonthAgo": 48,
+      "rankYearAgo": 42,
+      "name": "Google Cloud Firestore",
+      "models": "Document",
+      "score": 8.6,
+      "changeMonth": "-0.14",
+      "changeYear": "-0.86"
+    },
+    {
+      "rank": 49,
+      "rankMonthAgo": 49,
+      "rankYearAgo": 57,
+      "name": "Trino",
+      "models": "Relational, Multi-model",
+      "score": 8.1,
+      "changeMonth": "+0.11",
+      "changeYear": "+1.53"
+    },
+    {
+      "rank": 50,
+      "rankMonthAgo": 50,
+      "rankYearAgo": 44,
+      "name": "Vertica",
+      "models": "Relational, Multi-model",
+      "score": 7.98,
+      "changeMonth": "+0.06",
+      "changeYear": "-0.91"
+    },
+    {
+      "rank": 51,
+      "rankMonthAgo": 55,
+      "rankYearAgo": 46,
+      "name": "dBASE",
+      "models": "Relational",
+      "score": 7.63,
+      "changeMonth": "+0.59",
+      "changeYear": "-0.48"
+    },
+    {
+      "rank": 52,
+      "rankMonthAgo": 51,
+      "rankYearAgo": 47,
+      "name": "Kdb",
+      "models": "Multi-model",
+      "score": 7.62,
+      "changeMonth": "-0.22",
+      "changeYear": "-0.42"
+    },
+    {
+      "rank": 53,
+      "rankMonthAgo": 52,
+      "rankYearAgo": 50,
+      "name": "etcd",
+      "models": "Key-value",
+      "score": 7.59,
+      "changeMonth": "+0.23",
+      "changeYear": "-0.14"
+    },
+    {
+      "rank": 54,
+      "rankMonthAgo": 54,
+      "rankYearAgo": 71,
+      "name": "Qdrant",
+      "models": "Vector",
+      "score": 7.42,
+      "changeMonth": "+0.35",
+      "changeYear": "+3.33"
+    },
+    {
+      "rank": 55,
+      "rankMonthAgo": 53,
+      "rankYearAgo": 66,
+      "name": "Milvus",
+      "models": "Vector",
+      "score": 7.36,
+      "changeMonth": "+0.27",
+      "changeYear": "+2.66"
+    },
+    {
+      "rank": 56,
+      "rankMonthAgo": 56,
+      "rankYearAgo": 53,
+      "name": "Realm",
+      "models": "Document",
+      "score": 7.09,
+      "changeMonth": "+0.36",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 57,
+      "rankMonthAgo": 57,
+      "rankYearAgo": 54,
+      "name": "Algolia",
+      "models": "Search engine",
+      "score": 6.63,
+      "changeMonth": "+0.18",
+      "changeYear": "-0.31"
+    },
+    {
+      "rank": 58,
+      "rankMonthAgo": 60,
+      "rankYearAgo": 56,
+      "name": "CouchDB",
+      "models": "Document, Multi-model",
+      "score": 6.4,
+      "changeMonth": "+0.16",
+      "changeYear": "-0.27"
+    },
+    {
+      "rank": 59,
+      "rankMonthAgo": 59,
+      "rankYearAgo": 64,
+      "name": "TimescaleDB",
+      "models": "Time Series, Multi-model",
+      "score": 6.31,
+      "changeMonth": "-0.01",
+      "changeYear": "+1.55"
+    },
+    {
+      "rank": 60,
+      "rankMonthAgo": 61,
+      "rankYearAgo": 59,
+      "name": "Presto",
+      "models": "Relational",
+      "score": 6.19,
+      "changeMonth": "-0.04",
+      "changeYear": "+0.06"
+    },
+    {
+      "rank": 61,
+      "rankMonthAgo": 63,
+      "rankYearAgo": 60,
+      "name": "Sphinx",
+      "models": "Search engine",
+      "score": 5.92,
+      "changeMonth": "+0.08",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 62,
+      "rankMonthAgo": 58,
+      "rankYearAgo": 58,
+      "name": "Microsoft Azure AI Search",
+      "models": "Search engine, Multi-model",
+      "score": 5.81,
+      "changeMonth": "-0.53",
+      "changeYear": "-0.33"
+    },
+    {
+      "rank": 63,
+      "rankMonthAgo": 62,
+      "rankYearAgo": 51,
+      "name": "Netezza",
+      "models": "Relational",
+      "score": 5.73,
+      "changeMonth": "-0.15",
+      "changeYear": "-1.42"
+    },
+    {
+      "rank": 64,
+      "rankMonthAgo": 64,
+      "rankYearAgo": 55,
+      "name": "Greenplum",
+      "models": "Relational, Multi-model",
+      "score": 5.7,
+      "changeMonth": "-0.06",
+      "changeYear": "-1.10"
+    },
+    {
+      "rank": 65,
+      "rankMonthAgo": 68,
+      "rankYearAgo": 61,
+      "name": "Hazelcast",
+      "models": "Key-value, Multi-model",
+      "score": 5.39,
+      "changeMonth": "+0.81",
+      "changeYear": "+0.17"
+    },
+    {
+      "rank": 66,
+      "rankMonthAgo": 65,
+      "rankYearAgo": 73,
+      "name": "Weaviate",
+      "models": "Vector",
+      "score": 4.83,
+      "changeMonth": "-0.31",
+      "changeYear": "+1.11"
+    },
+    {
+      "rank": 67,
+      "rankMonthAgo": 73,
+      "rankYearAgo": 80,
+      "name": "RocksDB",
+      "models": "Key-value",
+      "score": 4.64,
+      "changeMonth": "+0.39",
+      "changeYear": "+1.21"
+    },
+    {
+      "rank": 68,
+      "rankMonthAgo": 66,
+      "rankYearAgo": 69,
+      "name": "ScyllaDB",
+      "models": "Wide column, Multi-model",
+      "score": 4.63,
+      "changeMonth": "-0.12",
+      "changeYear": "+0.50"
+    },
+    {
+      "rank": 69,
+      "rankMonthAgo": 70,
+      "rankYearAgo": 62,
+      "name": "CockroachDB",
+      "models": "Multi-model",
+      "score": 4.6,
+      "changeMonth": "+0.17",
+      "changeYear": "-0.45"
+    },
+    {
+      "rank": 70,
+      "rankMonthAgo": 67,
+      "rankYearAgo": 76,
+      "name": "Apache Druid",
+      "models": "Multi-model",
+      "score": 4.6,
+      "changeMonth": "-0.07",
+      "changeYear": "+1.01"
+    },
+    {
+      "rank": 71,
+      "rankMonthAgo": 75,
+      "rankYearAgo": 70,
+      "name": "MarkLogic",
+      "models": "Multi-model",
+      "score": 4.4,
+      "changeMonth": "+0.53",
+      "changeYear": "+0.29"
+    },
+    {
+      "rank": 72,
+      "rankMonthAgo": 71,
+      "rankYearAgo": 67,
+      "name": "Aerospike",
+      "models": "Multi-model",
+      "score": 4.37,
+      "changeMonth": "+0.07",
+      "changeYear": "+0.08"
+    },
+    {
+      "rank": 73,
+      "rankMonthAgo": 74,
+      "rankYearAgo": 63,
+      "name": "Graphite",
+      "models": "Time Series",
+      "score": 4.33,
+      "changeMonth": "+0.12",
+      "changeYear": "-0.45"
+    },
+    {
+      "rank": 74,
+      "rankMonthAgo": 69,
+      "rankYearAgo": 104,
+      "name": "DolphinDB",
+      "models": "Multi-model",
+      "score": 4.29,
+      "changeMonth": "-0.25",
+      "changeYear": "+1.85"
+    },
+    {
+      "rank": 75,
+      "rankMonthAgo": 72,
+      "rankYearAgo": 65,
+      "name": "Oracle Essbase",
+      "models": "Relational",
+      "score": 4.13,
+      "changeMonth": "-0.16",
+      "changeYear": "-0.58"
+    },
+    {
+      "rank": 76,
+      "rankMonthAgo": 80,
+      "rankYearAgo": 87,
+      "name": "TiDB",
+      "models": "Relational, Multi-model",
+      "score": 3.72,
+      "changeMonth": "+0.38",
+      "changeYear": "+0.56"
+    },
+    {
+      "rank": 77,
+      "rankMonthAgo": 76,
+      "rankYearAgo": 74,
+      "name": "Apache Jackrabbit",
+      "models": "Content",
+      "score": 3.69,
+      "changeMonth": "-0.08",
+      "changeYear": "+0.06"
+    },
+    {
+      "rank": 78,
+      "rankMonthAgo": 78,
+      "rankYearAgo": 83,
+      "name": "Oracle NoSQL",
+      "models": "Multi-model",
+      "score": 3.54,
+      "changeMonth": "0.00",
+      "changeYear": "+0.30"
+    },
+    {
+      "rank": 79,
+      "rankMonthAgo": 77,
+      "rankYearAgo": 79,
+      "name": "Interbase",
+      "models": "Relational",
+      "score": 3.35,
+      "changeMonth": "-0.40",
+      "changeYear": "-0.16"
+    },
+    {
+      "rank": 80,
+      "rankMonthAgo": 81,
+      "rankYearAgo": 85,
+      "name": "SAP SQL Anywhere",
+      "models": "Relational",
+      "score": 3.34,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.11"
+    },
+    {
+      "rank": 81,
+      "rankMonthAgo": 82,
+      "rankYearAgo": 77,
+      "name": "Google Cloud Datastore",
+      "models": "Document",
+      "score": 3.32,
+      "changeMonth": "0.00",
+      "changeYear": "-0.25"
+    },
+    {
+      "rank": 82,
+      "rankMonthAgo": 79,
+      "rankYearAgo": 72,
+      "name": "OpenEdge",
+      "models": "Relational",
+      "score": 3.23,
+      "changeMonth": "-0.22",
+      "changeYear": "-0.50"
+    },
+    {
+      "rank": 83,
+      "rankMonthAgo": 87,
+      "rankYearAgo": 84,
+      "name": "Riak KV",
+      "models": "Key-value",
+      "score": 3.23,
+      "changeMonth": "+0.16",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 84,
+      "rankMonthAgo": 83,
+      "rankYearAgo": 89,
+      "name": "Arango",
+      "models": "Multi-model",
+      "score": 3.22,
+      "changeMonth": "-0.06",
+      "changeYear": "+0.25"
+    },
+    {
+      "rank": 85,
+      "rankMonthAgo": 86,
+      "rankYearAgo": 88,
+      "name": "Microsoft Azure Data Explorer",
+      "models": "Relational, Multi-model",
+      "score": 3.19,
+      "changeMonth": "+0.07",
+      "changeYear": "+0.11"
+    },
+    {
+      "rank": 86,
+      "rankMonthAgo": 89,
+      "rankYearAgo": 78,
+      "name": "QuestDB",
+      "models": "Time Series, Multi-model",
+      "score": 3.16,
+      "changeMonth": "+0.11",
+      "changeYear": "-0.40"
+    },
+    {
+      "rank": 87,
+      "rankMonthAgo": 95,
+      "rankYearAgo": 126,
+      "name": "Valkey",
+      "models": "Key-value",
+      "score": 3.14,
+      "changeMonth": "+0.28",
+      "changeYear": "+1.22"
+    },
+    {
+      "rank": 88,
+      "rankMonthAgo": 84,
+      "rankYearAgo": 81,
+      "name": "Datastax Enterprise",
+      "models": "Wide column, Multi-model",
+      "score": 3.12,
+      "changeMonth": "-0.05",
+      "changeYear": "-0.23"
+    },
+    {
+      "rank": 89,
+      "rankMonthAgo": 88,
+      "rankYearAgo": 94,
+      "name": "SingleStore",
+      "models": "Relational, Multi-model",
+      "score": 3.09,
+      "changeMonth": "+0.03",
+      "changeYear": "+0.32"
+    },
+    {
+      "rank": 90,
+      "rankMonthAgo": 91,
+      "rankYearAgo": 75,
+      "name": "Ingres",
+      "models": "Relational",
+      "score": 3.06,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.55"
+    },
+    {
+      "rank": 91,
+      "rankMonthAgo": 92,
+      "rankYearAgo": 107,
+      "name": "Chroma",
+      "models": "Vector",
+      "score": 3.02,
+      "changeMonth": "-0.01",
+      "changeYear": "+0.61"
+    },
+    {
+      "rank": 92,
+      "rankMonthAgo": 93,
+      "rankYearAgo": 86,
+      "name": "Apache Derby",
+      "models": "Relational",
+      "score": 3,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.18"
+    },
+    {
+      "rank": 93,
+      "rankMonthAgo": 90,
+      "rankYearAgo": 139,
+      "name": "TDengine",
+      "models": "Time Series, Multi-model",
+      "score": 2.99,
+      "changeMonth": "-0.05",
+      "changeYear": "+1.26"
+    },
+    {
+      "rank": 94,
+      "rankMonthAgo": 85,
+      "rankYearAgo": 108,
+      "name": "Alibaba Cloud PolarDB",
+      "models": "Relational",
+      "score": 2.97,
+      "changeMonth": "-0.20",
+      "changeYear": "+0.57"
+    },
+    {
+      "rank": 95,
+      "rankMonthAgo": 97,
+      "rankYearAgo": 111,
+      "name": "Amazon Neptune",
+      "models": "Multi-model",
+      "score": 2.95,
+      "changeMonth": "+0.12",
+      "changeYear": "+0.60"
+    },
+    {
+      "rank": 96,
+      "rankMonthAgo": 96,
+      "rankYearAgo": 138,
+      "name": "Apache IoTDB",
+      "models": "Time Series",
+      "score": 2.94,
+      "changeMonth": "+0.08",
+      "changeYear": "+1.19"
+    },
+    {
+      "rank": 97,
+      "rankMonthAgo": 98,
+      "rankYearAgo": 90,
+      "name": "Adabas",
+      "models": "Multivalue",
+      "score": 2.91,
+      "changeMonth": "+0.08",
+      "changeYear": "-0.03"
+    },
+    {
+      "rank": 98,
+      "rankMonthAgo": 94,
+      "rankYearAgo": 96,
+      "name": "Google Cloud Spanner",
+      "models": "Relational",
+      "score": 2.88,
+      "changeMonth": "-0.04",
+      "changeYear": "+0.16"
+    },
+    {
+      "rank": 99,
+      "rankMonthAgo": 100,
+      "rankYearAgo": 82,
+      "name": "Ehcache",
+      "models": "Key-value",
+      "score": 2.8,
+      "changeMonth": "+0.05",
+      "changeYear": "-0.52"
+    },
+    {
+      "rank": 100,
+      "rankMonthAgo": 99,
+      "rankYearAgo": 91,
+      "name": "Apache Ignite",
+      "models": "Multi-model",
+      "score": 2.76,
+      "changeMonth": "0.00",
+      "changeYear": "-0.18"
+    },
+    {
+      "rank": 101,
+      "rankMonthAgo": 101,
+      "rankYearAgo": 93,
+      "name": "Microsoft Azure Table Storage",
+      "models": "Wide column",
+      "score": 2.66,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.17"
+    },
+    {
+      "rank": 102,
+      "rankMonthAgo": 103,
+      "rankYearAgo": 112,
+      "name": "Apache Accumulo",
+      "models": "Wide column",
+      "score": 2.59,
+      "changeMonth": "+0.08",
+      "changeYear": "+0.25"
+    },
+    {
+      "rank": 103,
+      "rankMonthAgo": 106,
+      "rankYearAgo": 113,
+      "name": "RethinkDB",
+      "models": "Document, Multi-model",
+      "score": 2.57,
+      "changeMonth": "+0.09",
+      "changeYear": "+0.28"
+    },
+    {
+      "rank": 104,
+      "rankMonthAgo": 102,
+      "rankYearAgo": 97,
+      "name": "GemFire",
+      "models": "Key-value, Multi-model",
+      "score": 2.56,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.16"
+    },
+    {
+      "rank": 105,
+      "rankMonthAgo": 111,
+      "rankYearAgo": 92,
+      "name": "Virtuoso",
+      "models": "Multi-model",
+      "score": 2.54,
+      "changeMonth": "+0.19",
+      "changeYear": "-0.36"
+    },
+    {
+      "rank": 106,
+      "rankMonthAgo": 105,
+      "rankYearAgo": 99,
+      "name": "Google Cloud Bigtable",
+      "models": "Multi-model",
+      "score": 2.51,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.14"
+    },
+    {
+      "rank": 107,
+      "rankMonthAgo": 104,
+      "rankYearAgo": 98,
+      "name": "HyperSQL",
+      "models": "Relational",
+      "score": 2.49,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.21"
+    },
+    {
+      "rank": 108,
+      "rankMonthAgo": 113,
+      "rankYearAgo": 141,
+      "name": "Stardog",
+      "models": "Multi-model",
+      "score": 2.48,
+      "changeMonth": "+0.16",
+      "changeYear": "+0.77"
+    },
+    {
+      "rank": 109,
+      "rankMonthAgo": 109,
+      "rankYearAgo": 100,
+      "name": "IBM Cloudant",
+      "models": "Document",
+      "score": 2.47,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.13"
+    },
+    {
+      "rank": 110,
+      "rankMonthAgo": 107,
+      "rankYearAgo": 101,
+      "name": "OrientDB",
+      "models": "Multi-model",
+      "score": 2.46,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.13"
+    },
+    {
+      "rank": 111,
+      "rankMonthAgo": 115,
+      "rankYearAgo": 116,
+      "name": "UniData,UniVerse",
+      "models": "Multivalue",
+      "score": 2.44,
+      "changeMonth": "+0.17",
+      "changeYear": "+0.24"
+    },
+    {
+      "rank": 112,
+      "rankMonthAgo": 112,
+      "rankYearAgo": 192,
+      "name": "Rockset",
+      "models": "Document, Multi-model",
+      "score": 2.43,
+      "changeMonth": "+0.09",
+      "changeYear": "+1.47"
+    },
+    {
+      "rank": 113,
+      "rankMonthAgo": 117,
+      "rankYearAgo": 115,
+      "name": "YugabyteDB",
+      "models": "Relational, Multi-model",
+      "score": 2.4,
+      "changeMonth": "+0.19",
+      "changeYear": "+0.19"
+    },
+    {
+      "rank": 114,
+      "rankMonthAgo": 110,
+      "rankYearAgo": 102,
+      "name": "Apache Jena - TDB",
+      "models": "RDF",
+      "score": 2.38,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.15"
+    },
+    {
+      "rank": 115,
+      "rankMonthAgo": 108,
+      "rankYearAgo": 109,
+      "name": "GraphDB",
+      "models": "Multi-model",
+      "score": 2.36,
+      "changeMonth": "-0.08",
+      "changeYear": "-0.02"
+    },
+    {
+      "rank": 116,
+      "rankMonthAgo": 116,
+      "rankYearAgo": 105,
+      "name": "SAP IQ",
+      "models": "Relational",
+      "score": 2.28,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.16"
+    },
+    {
+      "rank": 117,
+      "rankMonthAgo": 114,
+      "rankYearAgo": 106,
+      "name": "RavenDB",
+      "models": "Document, Multi-model",
+      "score": 2.25,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.18"
+    },
+    {
+      "rank": 118,
+      "rankMonthAgo": 122,
+      "rankYearAgo": 114,
+      "name": "Citus",
+      "models": "Relational, Multi-model",
+      "score": 2.23,
+      "changeMonth": "+0.15",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 119,
+      "rankMonthAgo": 118,
+      "rankYearAgo": 128,
+      "name": "CloudKit",
+      "models": "Document",
+      "score": 2.19,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.30"
+    },
+    {
+      "rank": 120,
+      "rankMonthAgo": 121,
+      "rankYearAgo": 131,
+      "name": "Amazon CloudSearch",
+      "models": "Search engine",
+      "score": 2.14,
+      "changeMonth": "+0.05",
+      "changeYear": "+0.29"
+    },
+    {
+      "rank": 121,
+      "rankMonthAgo": 120,
+      "rankYearAgo": 121,
+      "name": "4D",
+      "models": "Relational",
+      "score": 2.12,
+      "changeMonth": "+0.03",
+      "changeYear": "+0.08"
+    },
+    {
+      "rank": 122,
+      "rankMonthAgo": 124,
+      "rankYearAgo": 95,
+      "name": "OceanBase",
+      "models": "Multi-model",
+      "score": 2.11,
+      "changeMonth": "+0.06",
+      "changeYear": "-0.66"
+    },
+    {
+      "rank": 123,
+      "rankMonthAgo": 123,
+      "rankYearAgo": 120,
+      "name": "InterSystems IRIS",
+      "models": "Multi-model",
+      "score": 2.1,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 124,
+      "rankMonthAgo": 119,
+      "rankYearAgo": 103,
+      "name": "Coveo",
+      "models": "Search engine",
+      "score": 2.09,
+      "changeMonth": "-0.05",
+      "changeYear": "-0.43"
+    },
+    {
+      "rank": 125,
+      "rankMonthAgo": 130,
+      "rankYearAgo": 117,
+      "name": "Memgraph",
+      "models": "Graph",
+      "score": 2.07,
+      "changeMonth": "+0.18",
+      "changeYear": "-0.11"
+    },
+    {
+      "rank": 126,
+      "rankMonthAgo": 125,
+      "rankYearAgo": 118,
+      "name": "Apache Phoenix",
+      "models": "Relational",
+      "score": 2.07,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.07"
+    },
+    {
+      "rank": 127,
+      "rankMonthAgo": 127,
+      "rankYearAgo": 124,
+      "name": "LMDB",
+      "models": "Key-value",
+      "score": 2.04,
+      "changeMonth": "+0.11",
+      "changeYear": "+0.09"
+    },
+    {
+      "rank": 128,
+      "rankMonthAgo": 140,
+      "rankYearAgo": 148,
+      "name": "PlanetScale",
+      "models": "Relational, Multi-model",
+      "score": 1.99,
+      "changeMonth": "+0.28",
+      "changeYear": "+0.45"
+    },
+    {
+      "rank": 129,
+      "rankMonthAgo": 128,
+      "rankYearAgo": 127,
+      "name": "Amazon DocumentDB",
+      "models": "Document",
+      "score": 1.94,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.04"
+    },
+    {
+      "rank": 130,
+      "rankMonthAgo": 129,
+      "rankYearAgo": 134,
+      "name": "JanusGraph",
+      "models": "Graph",
+      "score": 1.93,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.12"
+    },
+    {
+      "rank": 131,
+      "rankMonthAgo": 131,
+      "rankYearAgo": 136,
+      "name": "GBase",
+      "models": "Relational",
+      "score": 1.92,
+      "changeMonth": "+0.05",
+      "changeYear": "+0.12"
+    },
+    {
+      "rank": 132,
+      "rankMonthAgo": 133,
+      "rankYearAgo": 122,
+      "name": "Percona Server for MySQL",
+      "models": "Relational",
+      "score": 1.88,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.14"
+    },
+    {
+      "rank": 133,
+      "rankMonthAgo": 143,
+      "rankYearAgo": 137,
+      "name": "EDB Postgres",
+      "models": "Relational, Multi-model",
+      "score": 1.88,
+      "changeMonth": "+0.29",
+      "changeYear": "+0.11"
+    },
+    {
+      "rank": 134,
+      "rankMonthAgo": 132,
+      "rankYearAgo": 135,
+      "name": "MaxDB",
+      "models": "Relational",
+      "score": 1.87,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.06"
+    },
+    {
+      "rank": 135,
+      "rankMonthAgo": 126,
+      "rankYearAgo": 140,
+      "name": "TigerGraph",
+      "models": "Graph",
+      "score": 1.82,
+      "changeMonth": "-0.12",
+      "changeYear": "+0.10"
+    },
+    {
+      "rank": 136,
+      "rankMonthAgo": 135,
+      "rankYearAgo": 125,
+      "name": "LevelDB",
+      "models": "Key-value",
+      "score": 1.81,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.14"
+    },
+    {
+      "rank": 137,
+      "rankMonthAgo": 134,
+      "rankYearAgo": 123,
+      "name": "Infinispan",
+      "models": "Key-value",
+      "score": 1.8,
+      "changeMonth": "0.00",
+      "changeYear": "-0.19"
+    },
+    {
+      "rank": 138,
+      "rankMonthAgo": 136,
+      "rankYearAgo": 129,
+      "name": "PouchDB",
+      "models": "Document",
+      "score": 1.79,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.10"
+    },
+    {
+      "rank": 139,
+      "rankMonthAgo": 138,
+      "rankYearAgo": 156,
+      "name": "IMS",
+      "models": "Navigational",
+      "score": 1.73,
+      "changeMonth": "0.00",
+      "changeYear": "+0.32"
+    },
+    {
+      "rank": 140,
+      "rankMonthAgo": 137,
+      "rankYearAgo": 155,
+      "name": "StarRocks",
+      "models": "Relational",
+      "score": 1.72,
+      "changeMonth": "-0.03",
+      "changeYear": "+0.30"
+    },
+    {
+      "rank": 141,
+      "rankMonthAgo": 142,
+      "rankYearAgo": 133,
+      "name": "SpatiaLite",
+      "models": "Spatial, Multi-model",
+      "score": 1.72,
+      "changeMonth": "+0.08",
+      "changeYear": "-0.11"
+    },
+    {
+      "rank": 142,
+      "rankMonthAgo": 139,
+      "rankYearAgo": 132,
+      "name": "Apache Drill",
+      "models": "Multi-model",
+      "score": 1.7,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.14"
+    },
+    {
+      "rank": 143,
+      "rankMonthAgo": 144,
+      "rankYearAgo": 144,
+      "name": "Amazon SimpleDB",
+      "models": "Key-value",
+      "score": 1.65,
+      "changeMonth": "+0.06",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 144,
+      "rankMonthAgo": 146,
+      "rankYearAgo": 152,
+      "name": "Meilisearch",
+      "models": "Multi-model",
+      "score": 1.63,
+      "changeMonth": "+0.09",
+      "changeYear": "+0.13"
+    },
+    {
+      "rank": 145,
+      "rankMonthAgo": 145,
+      "rankYearAgo": 142,
+      "name": "Oracle Coherence",
+      "models": "Key-value",
+      "score": 1.62,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.08"
+    },
+    {
+      "rank": 146,
+      "rankMonthAgo": 141,
+      "rankYearAgo": 110,
+      "name": "NebulaGraph",
+      "models": "Graph",
+      "score": 1.62,
+      "changeMonth": "-0.06",
+      "changeYear": "-0.75"
+    },
+    {
+      "rank": 147,
+      "rankMonthAgo": 152,
+      "rankYearAgo": 119,
+      "name": "VictoriaMetrics",
+      "models": "Time Series",
+      "score": 1.58,
+      "changeMonth": "+0.09",
+      "changeYear": "-0.53"
+    },
+    {
+      "rank": 148,
+      "rankMonthAgo": 149,
+      "rankYearAgo": 147,
+      "name": "EXASOL",
+      "models": "Relational",
+      "score": 1.55,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.03"
+    },
+    {
+      "rank": 149,
+      "rankMonthAgo": 156,
+      "rankYearAgo": 146,
+      "name": "RRDtool",
+      "models": "Time Series",
+      "score": 1.54,
+      "changeMonth": "+0.08",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 150,
+      "rankMonthAgo": 150,
+      "rankYearAgo": 145,
+      "name": "Oracle Berkeley DB",
+      "models": "Multi-model",
+      "score": 1.54,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.10"
+    },
+    {
+      "rank": 151,
+      "rankMonthAgo": 157,
+      "rankYearAgo": 163,
+      "name": "jBASE",
+      "models": "Multivalue",
+      "score": 1.54,
+      "changeMonth": "+0.09",
+      "changeYear": "+0.21"
+    },
+    {
+      "rank": 152,
+      "rankMonthAgo": 173,
+      "rankYearAgo": 178,
+      "name": "HEAVY.AI",
+      "models": "Relational, Multi-model",
+      "score": 1.52,
+      "changeMonth": "+0.34",
+      "changeYear": "+0.35"
+    },
+    {
+      "rank": 153,
+      "rankMonthAgo": 147,
+      "rankYearAgo": 149,
+      "name": "Datomic",
+      "models": "Relational",
+      "score": 1.52,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 154,
+      "rankMonthAgo": 160,
+      "rankYearAgo": 162,
+      "name": "Typesense",
+      "models": "Search engine",
+      "score": 1.52,
+      "changeMonth": "+0.14",
+      "changeYear": "+0.17"
+    },
+    {
+      "rank": 155,
+      "rankMonthAgo": 155,
+      "rankYearAgo": 143,
+      "name": "HFSQL",
+      "models": "Relational",
+      "score": 1.51,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.16"
+    },
+    {
+      "rank": 156,
+      "rankMonthAgo": 154,
+      "rankYearAgo": 171,
+      "name": "Vitess",
+      "models": "Relational, Multi-model",
+      "score": 1.5,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.26"
+    },
+    {
+      "rank": 157,
+      "rankMonthAgo": 148,
+      "rankYearAgo": 153,
+      "name": "Fauna",
+      "models": "Multi-model",
+      "score": 1.49,
+      "changeMonth": "-0.02",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 158,
+      "rankMonthAgo": 158,
+      "rankYearAgo": 159,
+      "name": "SurrealDB",
+      "models": "Multi-model",
+      "score": 1.48,
+      "changeMonth": "+0.04",
+      "changeYear": "+0.11"
+    },
+    {
+      "rank": 159,
+      "rankMonthAgo": 151,
+      "rankYearAgo": 151,
+      "name": "MonetDB",
+      "models": "Relational, Multi-model",
+      "score": 1.48,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 160,
+      "rankMonthAgo": 159,
+      "rankYearAgo": 157,
+      "name": "TDSQL for MySQL",
+      "models": "Relational, Multi-model",
+      "score": 1.46,
+      "changeMonth": "+0.06",
+      "changeYear": "+0.07"
+    },
+    {
+      "rank": 161,
+      "rankMonthAgo": 153,
+      "rankYearAgo": 154,
+      "name": "BaseX",
+      "models": "Native XML",
+      "score": 1.43,
+      "changeMonth": "-0.05",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 162,
+      "rankMonthAgo": 162,
+      "rankYearAgo": 385,
+      "name": "Arc",
+      "models": "Time Series",
+      "score": 1.4,
+      "changeMonth": "+0.06",
+      "changeYear": "+1.40"
+    },
+    {
+      "rank": 163,
+      "rankMonthAgo": 161,
+      "rankYearAgo": 150,
+      "name": "OpenTSDB",
+      "models": "Time Series",
+      "score": 1.38,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.14"
+    },
+    {
+      "rank": 164,
+      "rankMonthAgo": 163,
+      "rankYearAgo": 161,
+      "name": "GridGain",
+      "models": "Multi-model",
+      "score": 1.34,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.02"
+    },
+    {
+      "rank": 165,
+      "rankMonthAgo": 166,
+      "rankYearAgo": 165,
+      "name": "Dgraph",
+      "models": "Graph",
+      "score": 1.34,
+      "changeMonth": "+0.04",
+      "changeYear": "+0.06"
+    },
+    {
+      "rank": 166,
+      "rankMonthAgo": 164,
+      "rankYearAgo": 169,
+      "name": "Amazon Timestream",
+      "models": "Time Series",
+      "score": 1.33,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.08"
+    },
+    {
+      "rank": 167,
+      "rankMonthAgo": 167,
+      "rankYearAgo": 168,
+      "name": "D3",
+      "models": "Multivalue",
+      "score": 1.32,
+      "changeMonth": "+0.05",
+      "changeYear": "+0.07"
+    },
+    {
+      "rank": 168,
+      "rankMonthAgo": 165,
+      "rankYearAgo": 196,
+      "name": "FoundationDB",
+      "models": "Multi-model",
+      "score": 1.29,
+      "changeMonth": "-0.01",
+      "changeYear": "+0.37"
+    },
+    {
+      "rank": 169,
+      "rankMonthAgo": 168,
+      "rankYearAgo": 160,
+      "name": "Geode",
+      "models": "Key-value",
+      "score": 1.27,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.09"
+    },
+    {
+      "rank": 170,
+      "rankMonthAgo": 169,
+      "rankYearAgo": 158,
+      "name": "Tarantool",
+      "models": "Multi-model",
+      "score": 1.24,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.15"
+    },
+    {
+      "rank": 171,
+      "rankMonthAgo": 170,
+      "rankYearAgo": 175,
+      "name": "Actian NoSQL Database",
+      "models": "Object oriented",
+      "score": 1.24,
+      "changeMonth": "+0.04",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 172,
+      "rankMonthAgo": 175,
+      "rankYearAgo": 182,
+      "name": "Amazon Keyspaces",
+      "models": "Wide column",
+      "score": 1.2,
+      "changeMonth": "+0.04",
+      "changeYear": "+0.09"
+    },
+    {
+      "rank": 173,
+      "rankMonthAgo": 171,
+      "rankYearAgo": 164,
+      "name": "Empress",
+      "models": "Relational",
+      "score": 1.19,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.11"
+    },
+    {
+      "rank": 174,
+      "rankMonthAgo": 172,
+      "rankYearAgo": 167,
+      "name": "VoltDB",
+      "models": "Relational",
+      "score": 1.18,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.07"
+    },
+    {
+      "rank": 175,
+      "rankMonthAgo": 174,
+      "rankYearAgo": 176,
+      "name": "Apache Kylin",
+      "models": "Relational",
+      "score": 1.17,
+      "changeMonth": "0.00",
+      "changeYear": "-0.03"
+    },
+    {
+      "rank": 176,
+      "rankMonthAgo": 176,
+      "rankYearAgo": 177,
+      "name": "ObjectBox",
+      "models": "Multi-model",
+      "score": 1.16,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 177,
+      "rankMonthAgo": 177,
+      "rankYearAgo": 170,
+      "name": "Db4o",
+      "models": "Object oriented",
+      "score": 1.16,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.08"
+    },
+    {
+      "rank": 178,
+      "rankMonthAgo": 178,
+      "rankYearAgo": 166,
+      "name": "IBM Db2 warehouse",
+      "models": "Relational",
+      "score": 1.14,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.12"
+    },
+    {
+      "rank": 179,
+      "rankMonthAgo": 179,
+      "rankYearAgo": 180,
+      "name": "LiteDB",
+      "models": "Document",
+      "score": 1.13,
+      "changeMonth": "+0.01",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 180,
+      "rankMonthAgo": 181,
+      "rankYearAgo": 174,
+      "name": "Mnesia",
+      "models": "Document",
+      "score": 1.11,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.11"
+    },
+    {
+      "rank": 182,
+      "rankMonthAgo": 184,
+      "rankYearAgo": 179,
+      "name": "ObjectStore",
+      "models": "Object oriented",
+      "score": 1.08,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 183,
+      "rankMonthAgo": 183,
+      "rankYearAgo": 184,
+      "name": "Tibero",
+      "models": "Relational",
+      "score": 1.07,
+      "changeMonth": "0.00",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 184,
+      "rankMonthAgo": 186,
+      "rankYearAgo": 183,
+      "name": "TimesTen",
+      "models": "Relational",
+      "score": 1.05,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 185,
+      "rankMonthAgo": 185,
+      "rankYearAgo": 185,
+      "name": "Alibaba Cloud MaxCompute",
+      "models": "Relational",
+      "score": 1.04,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.03"
+    },
+    {
+      "rank": 186,
+      "rankMonthAgo": 188,
+      "rankYearAgo": 181,
+      "name": "Datameer",
+      "models": "Document",
+      "score": 1.02,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.11"
+    },
+    {
+      "rank": 187,
+      "rankMonthAgo": 182,
+      "rankYearAgo": 130,
+      "name": "GridDB",
+      "models": "Time Series, Multi-model",
+      "score": 1.02,
+      "changeMonth": "-0.06",
+      "changeYear": "-0.86"
+    },
+    {
+      "rank": 188,
+      "rankMonthAgo": 187,
+      "rankYearAgo": 172,
+      "name": "openGauss",
+      "models": "Relational, Multi-model",
+      "score": 1.01,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.23"
+    },
+    {
+      "rank": 189,
+      "rankMonthAgo": 191,
+      "rankYearAgo": 211,
+      "name": "Dolt",
+      "models": "Relational, Multi-model",
+      "score": 1.01,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.26"
+    },
+    {
+      "rank": 190,
+      "rankMonthAgo": 190,
+      "rankYearAgo": 187,
+      "name": "KurrentDB (aka EventStoreDB)",
+      "models": "Event, Multi-model",
+      "score": 1,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 191,
+      "rankMonthAgo": 189,
+      "rankYearAgo": 173,
+      "name": "SQLBase",
+      "models": "Relational",
+      "score": 1,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.23"
+    },
+    {
+      "rank": 192,
+      "rankMonthAgo": 195,
+      "rankYearAgo": 199,
+      "name": "DataEase",
+      "models": "Relational",
+      "score": 0.99,
+      "changeMonth": "+0.07",
+      "changeYear": "+0.12"
+    },
+    {
+      "rank": 193,
+      "rankMonthAgo": 192,
+      "rankYearAgo": 188,
+      "name": "NonStop SQL",
+      "models": "Relational",
+      "score": 0.99,
+      "changeMonth": "+0.03",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 194,
+      "rankMonthAgo": 196,
+      "rankYearAgo": 201,
+      "name": "M3DB",
+      "models": "Time Series",
+      "score": 0.98,
+      "changeMonth": "+0.08",
+      "changeYear": "+0.12"
+    },
+    {
+      "rank": 195,
+      "rankMonthAgo": 194,
+      "rankYearAgo": 195,
+      "name": "Vespa",
+      "models": "Multi-model",
+      "score": 0.97,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.04"
+    },
+    {
+      "rank": 196,
+      "rankMonthAgo": 193,
+      "rankYearAgo": 186,
+      "name": "Giraph",
+      "models": "Graph",
+      "score": 0.95,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.13"
+    },
+    {
+      "rank": 197,
+      "rankMonthAgo": 198,
+      "rankYearAgo": 207,
+      "name": "Xapian",
+      "models": "Search engine",
+      "score": 0.94,
+      "changeMonth": "+0.08",
+      "changeYear": "+0.17"
+    },
+    {
+      "rank": 198,
+      "rankMonthAgo": 197,
+      "rankYearAgo": 194,
+      "name": "GT.M",
+      "models": "Key-value",
+      "score": 0.89,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 199,
+      "rankMonthAgo": 199,
+      "rankYearAgo": 190,
+      "name": "Oracle Rdb",
+      "models": "Relational",
+      "score": 0.85,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.15"
+    },
+    {
+      "rank": 200,
+      "rankMonthAgo": 229,
+      "rankYearAgo": 198,
+      "name": "Firebolt",
+      "models": "Relational",
+      "score": 0.85,
+      "changeMonth": "+0.26",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 201,
+      "rankMonthAgo": 201,
+      "rankYearAgo": 191,
+      "name": "GigaSpaces",
+      "models": "Multi-model",
+      "score": 0.82,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.17"
+    },
+    {
+      "rank": 202,
+      "rankMonthAgo": 202,
+      "rankYearAgo": 202,
+      "name": "Alibaba Cloud AnalyticDB for MySQL",
+      "models": "Relational, Multi-model",
+      "score": 0.81,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 203,
+      "rankMonthAgo": 200,
+      "rankYearAgo": 193,
+      "name": "Apache HAWQ",
+      "models": "Relational",
+      "score": 0.8,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.13"
+    },
+    {
+      "rank": 204,
+      "rankMonthAgo": 213,
+      "rankYearAgo": 189,
+      "name": "mSQL",
+      "models": "Relational",
+      "score": 0.78,
+      "changeMonth": "+0.08",
+      "changeYear": "-0.23"
+    },
+    {
+      "rank": 205,
+      "rankMonthAgo": 204,
+      "rankYearAgo": 197,
+      "name": "Cubrid",
+      "models": "Relational",
+      "score": 0.76,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.14"
+    },
+    {
+      "rank": 206,
+      "rankMonthAgo": 206,
+      "rankYearAgo": 205,
+      "name": "NCache",
+      "models": "Key-value, Multi-model",
+      "score": 0.76,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 207,
+      "rankMonthAgo": 209,
+      "rankYearAgo": 222,
+      "name": "KeyDB",
+      "models": "Key-value",
+      "score": 0.74,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.05"
+    },
+    {
+      "rank": 208,
+      "rankMonthAgo": 203,
+      "rankYearAgo": 221,
+      "name": "IDMS",
+      "models": "Navigational",
+      "score": 0.73,
+      "changeMonth": "-0.01",
+      "changeYear": "+0.03"
+    },
+    {
+      "rank": 209,
+      "rankMonthAgo": 207,
+      "rankYearAgo": 200,
+      "name": "HPE Ezmeral Data Fabric",
+      "models": "Multi-model",
+      "score": 0.73,
+      "changeMonth": "0.00",
+      "changeYear": "-0.14"
+    },
+    {
+      "rank": 210,
+      "rankMonthAgo": 205,
+      "rankYearAgo": 203,
+      "name": "Altibase",
+      "models": "Relational",
+      "score": 0.72,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.11"
+    },
+    {
+      "rank": 211,
+      "rankMonthAgo": 208,
+      "rankYearAgo": 214,
+      "name": "AllegroGraph",
+      "models": "Multi-model",
+      "score": 0.72,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 212,
+      "rankMonthAgo": 220,
+      "rankYearAgo": 208,
+      "name": "ZODB",
+      "models": "Key-value",
+      "score": 0.72,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 213,
+      "rankMonthAgo": 212,
+      "rankYearAgo": 232,
+      "name": "Sedna",
+      "models": "Native XML",
+      "score": 0.71,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.10"
+    },
+    {
+      "rank": 214,
+      "rankMonthAgo": 215,
+      "rankYearAgo": 216,
+      "name": "Yellowbrick",
+      "models": "Relational",
+      "score": 0.71,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 215,
+      "rankMonthAgo": 211,
+      "rankYearAgo": 209,
+      "name": "NuoDB",
+      "models": "Relational",
+      "score": 0.7,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 216,
+      "rankMonthAgo": 214,
+      "rankYearAgo": 210,
+      "name": "Blazegraph",
+      "models": "Multi-model",
+      "score": 0.7,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 217,
+      "rankMonthAgo": 218,
+      "rankYearAgo": 218,
+      "name": "MatrixOne",
+      "models": "Relational",
+      "score": 0.7,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 218,
+      "rankMonthAgo": 216,
+      "rankYearAgo": 206,
+      "name": "GeoMesa",
+      "models": "Spatial",
+      "score": 0.69,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.09"
+    },
+    {
+      "rank": 219,
+      "rankMonthAgo": 210,
+      "rankYearAgo": 225,
+      "name": "RisingWave",
+      "models": "Relational",
+      "score": 0.68,
+      "changeMonth": "-0.04",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 220,
+      "rankMonthAgo": 219,
+      "rankYearAgo": 213,
+      "name": "BigchainDB",
+      "models": "Document",
+      "score": 0.68,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 221,
+      "rankMonthAgo": 217,
+      "rankYearAgo": 212,
+      "name": "Infobright",
+      "models": "Relational",
+      "score": 0.67,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.07"
+    },
+    {
+      "rank": 222,
+      "rankMonthAgo": 225,
+      "rankYearAgo": 220,
+      "name": "Apache Sedona",
+      "models": "Spatial",
+      "score": 0.67,
+      "changeMonth": "+0.03",
+      "changeYear": "-0.03"
+    },
+    {
+      "rank": 223,
+      "rankMonthAgo": 222,
+      "rankYearAgo": 229,
+      "name": "TypeDB",
+      "models": "Multi-model",
+      "score": 0.65,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 224,
+      "rankMonthAgo": 221,
+      "rankYearAgo": 217,
+      "name": "Model 204",
+      "models": "Multivalue",
+      "score": 0.65,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 225,
+      "rankMonthAgo": 226,
+      "rankYearAgo": 249,
+      "name": "Kinetica",
+      "models": "Relational, Multi-model",
+      "score": 0.64,
+      "changeMonth": "0.00",
+      "changeYear": "+0.14"
+    },
+    {
+      "rank": 226,
+      "rankMonthAgo": 223,
+      "rankYearAgo": 204,
+      "name": "SciDB",
+      "models": "Multivalue",
+      "score": 0.64,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.19"
+    },
+    {
+      "rank": 227,
+      "rankMonthAgo": 230,
+      "rankYearAgo": 230,
+      "name": "Datacom/DB",
+      "models": "Relational",
+      "score": 0.63,
+      "changeMonth": "+0.04",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 228,
+      "rankMonthAgo": 231,
+      "rankYearAgo": 226,
+      "name": "Apache Pinot",
+      "models": "Relational",
+      "score": 0.62,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 229,
+      "rankMonthAgo": 227,
+      "rankYearAgo": 227,
+      "name": "RDF4J",
+      "models": "RDF",
+      "score": 0.62,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 230,
+      "rankMonthAgo": 224,
+      "rankYearAgo": 243,
+      "name": "Graph Engine",
+      "models": "Multi-model",
+      "score": 0.62,
+      "changeMonth": "-0.03",
+      "changeYear": "+0.08"
+    },
+    {
+      "rank": 231,
+      "rankMonthAgo": 228,
+      "rankYearAgo": 224,
+      "name": "eXist-db",
+      "models": "Native XML",
+      "score": 0.6,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 232,
+      "rankMonthAgo": 232,
+      "rankYearAgo": 245,
+      "name": "Dragonfly",
+      "models": "Key-value",
+      "score": 0.58,
+      "changeMonth": "0.00",
+      "changeYear": "+0.05"
+    },
+    {
+      "rank": 233,
+      "rankMonthAgo": 236,
+      "rankYearAgo": 231,
+      "name": "CrateDB",
+      "models": "Multi-model",
+      "score": 0.57,
+      "changeMonth": "0.00",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 234,
+      "rankMonthAgo": 240,
+      "rankYearAgo": 228,
+      "name": "Actian Vector",
+      "models": "Relational",
+      "score": 0.57,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.07"
+    },
+    {
+      "rank": 235,
+      "rankMonthAgo": 235,
+      "rankYearAgo": 237,
+      "name": "SQream DB",
+      "models": "Relational",
+      "score": 0.56,
+      "changeMonth": "-0.01",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 236,
+      "rankMonthAgo": 237,
+      "rankYearAgo": 238,
+      "name": "R:BASE",
+      "models": "Relational",
+      "score": 0.56,
+      "changeMonth": "0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 237,
+      "rankMonthAgo": 234,
+      "rankYearAgo": 223,
+      "name": "Alibaba Cloud Log Service",
+      "models": "Search engine",
+      "score": 0.56,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.10"
+    },
+    {
+      "rank": 238,
+      "rankMonthAgo": 238,
+      "rankYearAgo": 236,
+      "name": "1010data",
+      "models": "Relational",
+      "score": 0.55,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.02"
+    },
+    {
+      "rank": 239,
+      "rankMonthAgo": 244,
+      "rankYearAgo": 241,
+      "name": "ObjectDB",
+      "models": "Object oriented",
+      "score": 0.55,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 240,
+      "rankMonthAgo": 233,
+      "rankYearAgo": 215,
+      "name": "Alibaba Cloud AnalyticDB for PostgreSQL",
+      "models": "Relational",
+      "score": 0.55,
+      "changeMonth": "-0.03",
+      "changeYear": "-0.18"
+    },
+    {
+      "rank": 241,
+      "rankMonthAgo": 241,
+      "rankYearAgo": 235,
+      "name": "BoltDB",
+      "models": "Key-value",
+      "score": 0.55,
+      "changeMonth": "0.00",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 242,
+      "rankMonthAgo": 242,
+      "rankYearAgo": 234,
+      "name": "DBISAM",
+      "models": "Relational",
+      "score": 0.54,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 243,
+      "rankMonthAgo": 243,
+      "rankYearAgo": 242,
+      "name": "Splice Machine",
+      "models": "Relational",
+      "score": 0.54,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 244,
+      "rankMonthAgo": 245,
+      "rankYearAgo": 233,
+      "name": "Objectivity/DB",
+      "models": "Object oriented",
+      "score": 0.53,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 245,
+      "rankMonthAgo": 239,
+      "rankYearAgo": 253,
+      "name": "Perst",
+      "models": "Object oriented",
+      "score": 0.53,
+      "changeMonth": "-0.03",
+      "changeYear": "+0.07"
+    },
+    {
+      "rank": 246,
+      "rankMonthAgo": 246,
+      "rankYearAgo": 248,
+      "name": "Percona Server for MongoDB",
+      "models": "Document",
+      "score": 0.52,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.03"
+    },
+    {
+      "rank": 247,
+      "rankMonthAgo": 249,
+      "rankYearAgo": 251,
+      "name": "NexusDB",
+      "models": "Relational",
+      "score": 0.52,
+      "changeMonth": "+0.03",
+      "changeYear": "+0.05"
+    },
+    {
+      "rank": 248,
+      "rankMonthAgo": 247,
+      "rankYearAgo": 244,
+      "name": "KairosDB",
+      "models": "Time Series",
+      "score": 0.52,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 249,
+      "rankMonthAgo": 248,
+      "rankYearAgo": 239,
+      "name": "solidDB",
+      "models": "Relational",
+      "score": 0.5,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 250,
+      "rankMonthAgo": 257,
+      "rankYearAgo": 271,
+      "name": "Cloudflare Workers KV",
+      "models": "Key-value",
+      "score": 0.47,
+      "changeMonth": "+0.04",
+      "changeYear": "+0.11"
+    },
+    {
+      "rank": 251,
+      "rankMonthAgo": 251,
+      "rankYearAgo": 254,
+      "name": "Kyligence Enterprise",
+      "models": "Relational",
+      "score": 0.46,
+      "changeMonth": "0.00",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 252,
+      "rankMonthAgo": 259,
+      "rankYearAgo": 246,
+      "name": "Apache Doris",
+      "models": "Relational",
+      "score": 0.46,
+      "changeMonth": "+0.04",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 253,
+      "rankMonthAgo": 250,
+      "rankYearAgo": 240,
+      "name": "FrontBase",
+      "models": "Relational",
+      "score": 0.45,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.10"
+    },
+    {
+      "rank": 254,
+      "rankMonthAgo": 254,
+      "rankYearAgo": 263,
+      "name": "Kingbase",
+      "models": "Relational, Multi-model",
+      "score": 0.44,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 255,
+      "rankMonthAgo": 256,
+      "rankYearAgo": 260,
+      "name": "Scalaris",
+      "models": "Key-value",
+      "score": 0.44,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 256,
+      "rankMonthAgo": 253,
+      "rankYearAgo": 247,
+      "name": "ITTIA",
+      "models": "Time Series, Multi-model",
+      "score": 0.43,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.07"
+    },
+    {
+      "rank": 257,
+      "rankMonthAgo": 252,
+      "rankYearAgo": 257,
+      "name": "atoti",
+      "models": "Object oriented",
+      "score": 0.43,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 258,
+      "rankMonthAgo": 260,
+      "rankYearAgo": 219,
+      "name": "eXtremeDB",
+      "models": "Time Series, Multi-model",
+      "score": 0.42,
+      "changeMonth": "0.00",
+      "changeYear": "-0.29"
+    },
+    {
+      "rank": 259,
+      "rankMonthAgo": 261,
+      "rankYearAgo": 258,
+      "name": "WebSphere eXtreme Scale",
+      "models": "Key-value",
+      "score": 0.42,
+      "changeMonth": "0.00",
+      "changeYear": "-0.02"
+    },
+    {
+      "rank": 260,
+      "rankMonthAgo": 263,
+      "rankYearAgo": 262,
+      "name": "YDB",
+      "models": "Multi-model",
+      "score": 0.41,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 261,
+      "rankMonthAgo": 262,
+      "rankYearAgo": 255,
+      "name": "MapDB",
+      "models": "Key-value",
+      "score": 0.41,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 262,
+      "rankMonthAgo": 258,
+      "rankYearAgo": 256,
+      "name": "Deep Lake",
+      "models": "Vector",
+      "score": 0.41,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 263,
+      "rankMonthAgo": 255,
+      "rankYearAgo": 280,
+      "name": "Northgate Reality",
+      "models": "Multivalue",
+      "score": 0.4,
+      "changeMonth": "-0.04",
+      "changeYear": "+0.09"
+    },
+    {
+      "rank": 264,
+      "rankMonthAgo": 264,
+      "rankYearAgo": 267,
+      "name": "ScaleArc",
+      "models": "Relational",
+      "score": 0.39,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 265,
+      "rankMonthAgo": 280,
+      "rankYearAgo": 278,
+      "name": "Fluree",
+      "models": "Graph",
+      "score": 0.39,
+      "changeMonth": "+0.08",
+      "changeYear": "+0.06"
+    },
+    {
+      "rank": 266,
+      "rankMonthAgo": 265,
+      "rankYearAgo": 270,
+      "name": "OpenInsight",
+      "models": "Multivalue",
+      "score": 0.39,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 267,
+      "rankMonthAgo": 267,
+      "rankYearAgo": 264,
+      "name": "GemStone/S",
+      "models": "Object oriented",
+      "score": 0.38,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.03"
+    },
+    {
+      "rank": 268,
+      "rankMonthAgo": 268,
+      "rankYearAgo": 273,
+      "name": "SQL.JS",
+      "models": "Relational",
+      "score": 0.37,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 269,
+      "rankMonthAgo": 271,
+      "rankYearAgo": 301,
+      "name": "FalkorDB",
+      "models": "Graph",
+      "score": 0.37,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.14"
+    },
+    {
+      "rank": 270,
+      "rankMonthAgo": 283,
+      "rankYearAgo": 307,
+      "name": "OpenQM",
+      "models": "Multivalue",
+      "score": 0.36,
+      "changeMonth": "+0.06",
+      "changeYear": "+0.15"
+    },
+    {
+      "rank": 271,
+      "rankMonthAgo": 269,
+      "rankYearAgo": 265,
+      "name": "Elassandra",
+      "models": "Wide column, Multi-model",
+      "score": 0.36,
+      "changeMonth": "0.00",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 272,
+      "rankMonthAgo": 274,
+      "rankYearAgo": 276,
+      "name": "LokiJS",
+      "models": "Document",
+      "score": 0.35,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 273,
+      "rankMonthAgo": 270,
+      "rankYearAgo": 259,
+      "name": "Hibari",
+      "models": "Key-value",
+      "score": 0.35,
+      "changeMonth": "0.00",
+      "changeYear": "-0.08"
+    },
+    {
+      "rank": 274,
+      "rankMonthAgo": 276,
+      "rankYearAgo": 300,
+      "name": "Mimer SQL",
+      "models": "Relational",
+      "score": 0.35,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.12"
+    },
+    {
+      "rank": 275,
+      "rankMonthAgo": 272,
+      "rankYearAgo": 275,
+      "name": "Comdb2",
+      "models": "Relational",
+      "score": 0.35,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 276,
+      "rankMonthAgo": 273,
+      "rankYearAgo": 250,
+      "name": "Harper",
+      "models": "Document",
+      "score": 0.34,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.15"
+    },
+    {
+      "rank": 277,
+      "rankMonthAgo": 285,
+      "rankYearAgo": 281,
+      "name": "Databend",
+      "models": "Relational",
+      "score": 0.34,
+      "changeMonth": "+0.05",
+      "changeYear": "+0.05"
+    },
+    {
+      "rank": 278,
+      "rankMonthAgo": 279,
+      "rankYearAgo": 252,
+      "name": "RaptorDB",
+      "models": "Document",
+      "score": 0.33,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.14"
+    },
+    {
+      "rank": 279,
+      "rankMonthAgo": 266,
+      "rankYearAgo": 268,
+      "name": "CnosDB",
+      "models": "Time Series",
+      "score": 0.33,
+      "changeMonth": "-0.05",
+      "changeYear": "-0.07"
+    },
+    {
+      "rank": 280,
+      "rankMonthAgo": 281,
+      "rankYearAgo": 266,
+      "name": "Marqo",
+      "models": "Search engine",
+      "score": 0.32,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.08"
+    },
+    {
+      "rank": 281,
+      "rankMonthAgo": 286,
+      "rankYearAgo": 319,
+      "name": "ArcadeDB",
+      "models": "Multi-model",
+      "score": 0.32,
+      "changeMonth": "+0.03",
+      "changeYear": "+0.15"
+    },
+    {
+      "rank": 282,
+      "rankMonthAgo": 275,
+      "rankYearAgo": 261,
+      "name": "VistaDB",
+      "models": "Relational",
+      "score": 0.32,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.10"
+    },
+    {
+      "rank": 283,
+      "rankMonthAgo": 277,
+      "rankYearAgo": 272,
+      "name": "AlaSQL",
+      "models": "Multi-model",
+      "score": 0.32,
+      "changeMonth": "0.00",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 284,
+      "rankMonthAgo": 278,
+      "rankYearAgo": 296,
+      "name": "Actian PSQL",
+      "models": "Relational",
+      "score": 0.32,
+      "changeMonth": "0.00",
+      "changeYear": "+0.08"
+    },
+    {
+      "rank": 285,
+      "rankMonthAgo": 292,
+      "rankYearAgo": 290,
+      "name": "FeatureBase",
+      "models": "Relational",
+      "score": 0.31,
+      "changeMonth": "+0.05",
+      "changeYear": "+0.06"
+    },
+    {
+      "rank": 286,
+      "rankMonthAgo": 284,
+      "rankYearAgo": 269,
+      "name": "SearchBlox",
+      "models": "Search engine",
+      "score": 0.3,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.08"
+    },
+    {
+      "rank": 287,
+      "rankMonthAgo": 288,
+      "rankYearAgo": 279,
+      "name": "Sequoiadb",
+      "models": "Multi-model",
+      "score": 0.3,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.03"
+    },
+    {
+      "rank": 288,
+      "rankMonthAgo": 282,
+      "rankYearAgo": 274,
+      "name": "Alibaba Cloud TSDB",
+      "models": "Time Series",
+      "score": 0.29,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 289,
+      "rankMonthAgo": 287,
+      "rankYearAgo": 283,
+      "name": "Starcounter",
+      "models": "Object oriented",
+      "score": 0.29,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 290,
+      "rankMonthAgo": 291,
+      "rankYearAgo": 325,
+      "name": "Kyoto Tycoon",
+      "models": "Key-value",
+      "score": 0.28,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.14"
+    },
+    {
+      "rank": 291,
+      "rankMonthAgo": 290,
+      "rankYearAgo": 282,
+      "name": "Postgres-XL",
+      "models": "Relational, Multi-model",
+      "score": 0.27,
+      "changeMonth": "0.00",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 292,
+      "rankMonthAgo": 289,
+      "rankYearAgo": 332,
+      "name": "Mulgara",
+      "models": "RDF",
+      "score": 0.27,
+      "changeMonth": "-0.01",
+      "changeYear": "+0.14"
+    },
+    {
+      "rank": 293,
+      "rankMonthAgo": 293,
+      "rankYearAgo": 277,
+      "name": "Rasdaman",
+      "models": "Multivalue",
+      "score": 0.26,
+      "changeMonth": "0.00",
+      "changeYear": "-0.09"
+    },
+    {
+      "rank": 294,
+      "rankMonthAgo": 295,
+      "rankYearAgo": 292,
+      "name": "Brytlyt",
+      "models": "Relational",
+      "score": 0.25,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 295,
+      "rankMonthAgo": 294,
+      "rankYearAgo": 287,
+      "name": "InfiniteGraph",
+      "models": "Graph",
+      "score": 0.25,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.02"
+    },
+    {
+      "rank": 296,
+      "rankMonthAgo": 298,
+      "rankYearAgo": 285,
+      "name": "Strabon",
+      "models": "RDF",
+      "score": 0.24,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 297,
+      "rankMonthAgo": 300,
+      "rankYearAgo": 304,
+      "name": "YTsaurus",
+      "models": "Multi-model",
+      "score": 0.24,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 298,
+      "rankMonthAgo": 296,
+      "rankYearAgo": 293,
+      "name": "Manticore Search",
+      "models": "Search engine, Multi-model",
+      "score": 0.24,
+      "changeMonth": "+0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 299,
+      "rankMonthAgo": 297,
+      "rankYearAgo": 295,
+      "name": "Fujitsu Enterprise Postgres",
+      "models": "Relational, Multi-model",
+      "score": 0.24,
+      "changeMonth": "+0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 300,
+      "rankMonthAgo": 299,
+      "rankYearAgo": 298,
+      "name": "RedStore",
+      "models": "RDF",
+      "score": 0.23,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 301,
+      "rankMonthAgo": 301,
+      "rankYearAgo": 289,
+      "name": "Project Voldemort",
+      "models": "Key-value",
+      "score": 0.23,
+      "changeMonth": "0.00",
+      "changeYear": "-0.03"
+    },
+    {
+      "rank": 302,
+      "rankMonthAgo": 302,
+      "rankYearAgo": 333,
+      "name": "Tokyo Tyrant",
+      "models": "Key-value",
+      "score": 0.22,
+      "changeMonth": "0.00",
+      "changeYear": "+0.10"
+    },
+    {
+      "rank": 303,
+      "rankMonthAgo": 303,
+      "rankYearAgo": 310,
+      "name": "XTDB",
+      "models": "Document",
+      "score": 0.22,
+      "changeMonth": "0.00",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 304,
+      "rankMonthAgo": 304,
+      "rankYearAgo": 297,
+      "name": "PieCloudDB",
+      "models": "Relational",
+      "score": 0.22,
+      "changeMonth": "0.00",
+      "changeYear": "-0.02"
+    },
+    {
+      "rank": 305,
+      "rankMonthAgo": 308,
+      "rankYearAgo": 294,
+      "name": "RDFox",
+      "models": "Multi-model",
+      "score": 0.22,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.03"
+    },
+    {
+      "rank": 306,
+      "rankMonthAgo": 310,
+      "rankYearAgo": 303,
+      "name": "4store",
+      "models": "RDF",
+      "score": 0.22,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 307,
+      "rankMonthAgo": 306,
+      "rankYearAgo": 286,
+      "name": "ModeShape",
+      "models": "Content",
+      "score": 0.22,
+      "changeMonth": "0.00",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 308,
+      "rankMonthAgo": 307,
+      "rankYearAgo": 306,
+      "name": "Actian FastObjects",
+      "models": "Object oriented",
+      "score": 0.22,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 309,
+      "rankMonthAgo": 305,
+      "rankYearAgo": 309,
+      "name": "LeanXcale",
+      "models": "Multi-model",
+      "score": 0.22,
+      "changeMonth": "0.00",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 310,
+      "rankMonthAgo": 312,
+      "rankYearAgo": 288,
+      "name": "Vald",
+      "models": "Vector",
+      "score": 0.21,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 311,
+      "rankMonthAgo": 309,
+      "rankYearAgo": 321,
+      "name": "Immudb",
+      "models": "Key-value, Multi-model",
+      "score": 0.2,
+      "changeMonth": "-0.01",
+      "changeYear": "+0.03"
+    },
+    {
+      "rank": 312,
+      "rankMonthAgo": 311,
+      "rankYearAgo": 316,
+      "name": "PipelineDB",
+      "models": "Relational",
+      "score": 0.2,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 313,
+      "rankMonthAgo": 316,
+      "rankYearAgo": 372,
+      "name": "OrigoDB",
+      "models": "Multi-model",
+      "score": 0.19,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.17"
+    },
+    {
+      "rank": 314,
+      "rankMonthAgo": 313,
+      "rankYearAgo": 311,
+      "name": "NEventStore",
+      "models": "Event",
+      "score": 0.18,
+      "changeMonth": "0.00",
+      "changeYear": "-0.02"
+    },
+    {
+      "rank": 315,
+      "rankMonthAgo": 314,
+      "rankYearAgo": 314,
+      "name": "Axibase",
+      "models": "Time Series",
+      "score": 0.18,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 316,
+      "rankMonthAgo": 319,
+      "rankYearAgo": 341,
+      "name": "GreptimeDB",
+      "models": "Multi-model",
+      "score": 0.18,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.08"
+    },
+    {
+      "rank": 317,
+      "rankMonthAgo": 315,
+      "rankYearAgo": 313,
+      "name": "YottaDB",
+      "models": "Key-value, Multi-model",
+      "score": 0.18,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 318,
+      "rankMonthAgo": 317,
+      "rankYearAgo": 315,
+      "name": "TransLattice",
+      "models": "Relational",
+      "score": 0.18,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 319,
+      "rankMonthAgo": 318,
+      "rankYearAgo": 318,
+      "name": "Warp 10",
+      "models": "Time Series",
+      "score": 0.17,
+      "changeMonth": "0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 320,
+      "rankMonthAgo": 320,
+      "rankYearAgo": 305,
+      "name": "MyScale",
+      "models": "Multi-model",
+      "score": 0.17,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 321,
+      "rankMonthAgo": 325,
+      "rankYearAgo": 329,
+      "name": "Apache HugeGraph",
+      "models": "Graph",
+      "score": 0.16,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.03"
+    },
+    {
+      "rank": 322,
+      "rankMonthAgo": 321,
+      "rankYearAgo": 302,
+      "name": "AnzoGraph DB",
+      "models": "Multi-model",
+      "score": 0.15,
+      "changeMonth": "0.00",
+      "changeYear": "-0.07"
+    },
+    {
+      "rank": 323,
+      "rankMonthAgo": 322,
+      "rankYearAgo": 323,
+      "name": "BigObject",
+      "models": "Relational",
+      "score": 0.15,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 324,
+      "rankMonthAgo": 324,
+      "rankYearAgo": 324,
+      "name": "XtremeData",
+      "models": "Relational",
+      "score": 0.15,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 325,
+      "rankMonthAgo": 328,
+      "rankYearAgo": 346,
+      "name": "chDB",
+      "models": "Relational, Multi-model",
+      "score": 0.15,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.06"
+    },
+    {
+      "rank": 326,
+      "rankMonthAgo": 323,
+      "rankYearAgo": 291,
+      "name": "Raima Database Manager",
+      "models": "Multi-model",
+      "score": 0.14,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.11"
+    },
+    {
+      "rank": 327,
+      "rankMonthAgo": 326,
+      "rankYearAgo": 327,
+      "name": "EsgynDB",
+      "models": "Relational",
+      "score": 0.14,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 328,
+      "rankMonthAgo": 327,
+      "rankYearAgo": 328,
+      "name": "ElevateDB",
+      "models": "Relational",
+      "score": 0.14,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 329,
+      "rankMonthAgo": 330,
+      "rankYearAgo": 336,
+      "name": "AgensGraph",
+      "models": "Multi-model",
+      "score": 0.13,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 330,
+      "rankMonthAgo": 358,
+      "rankYearAgo": 331,
+      "name": "Alibaba Cloud Table Store",
+      "models": "Wide column",
+      "score": 0.13,
+      "changeMonth": "+0.08",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 331,
+      "rankMonthAgo": 332,
+      "rankYearAgo": 308,
+      "name": "Faircom DB",
+      "models": "Multi-model",
+      "score": 0.13,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.08"
+    },
+    {
+      "rank": 332,
+      "rankMonthAgo": 331,
+      "rankYearAgo": 317,
+      "name": "Redland",
+      "models": "RDF",
+      "score": 0.12,
+      "changeMonth": "0.00",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 333,
+      "rankMonthAgo": 333,
+      "rankYearAgo": 335,
+      "name": "Ultipa",
+      "models": "Graph",
+      "score": 0.12,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 334,
+      "rankMonthAgo": 334,
+      "rankYearAgo": 322,
+      "name": "Quasardb",
+      "models": "Relational, Multi-model",
+      "score": 0.12,
+      "changeMonth": "0.00",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 335,
+      "rankMonthAgo": 329,
+      "rankYearAgo": 312,
+      "name": "Tibco ComputeDB",
+      "models": "Relational",
+      "score": 0.12,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.07"
+    },
+    {
+      "rank": 336,
+      "rankMonthAgo": 335,
+      "rankYearAgo": 299,
+      "name": "Tajo",
+      "models": "Relational",
+      "score": 0.11,
+      "changeMonth": "0.00",
+      "changeYear": "-0.12"
+    },
+    {
+      "rank": 337,
+      "rankMonthAgo": 336,
+      "rankYearAgo": 356,
+      "name": "Linter",
+      "models": "Relational, Multi-model",
+      "score": 0.11,
+      "changeMonth": "0.00",
+      "changeYear": "+0.06"
+    },
+    {
+      "rank": 338,
+      "rankMonthAgo": 341,
+      "rankYearAgo": 337,
+      "name": "HyperGraphDB",
+      "models": "Graph",
+      "score": 0.1,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 339,
+      "rankMonthAgo": 339,
+      "rankYearAgo": 342,
+      "name": "Sparksee",
+      "models": "Graph",
+      "score": 0.1,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 340,
+      "rankMonthAgo": 343,
+      "rankYearAgo": 344,
+      "name": "Speedb",
+      "models": "Key-value",
+      "score": 0.1,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 341,
+      "rankMonthAgo": 337,
+      "rankYearAgo": 320,
+      "name": "IBM Db2 Event Store",
+      "models": "Multi-model",
+      "score": 0.1,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.07"
+    },
+    {
+      "rank": 342,
+      "rankMonthAgo": 340,
+      "rankYearAgo": 340,
+      "name": "Badger",
+      "models": "Key-value",
+      "score": 0.1,
+      "changeMonth": "0.00",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 343,
+      "rankMonthAgo": 338,
+      "rankYearAgo": 326,
+      "name": "Riak TS",
+      "models": "Time Series",
+      "score": 0.09,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.05"
+    },
+    {
+      "rank": 344,
+      "rankMonthAgo": 344,
+      "rankYearAgo": 343,
+      "name": "TerminusDB",
+      "models": "Graph, Multi-model",
+      "score": 0.09,
+      "changeMonth": "+0.01",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 345,
+      "rankMonthAgo": 350,
+      "rankYearAgo": 284,
+      "name": "Valentina Server",
+      "models": "Relational",
+      "score": 0.09,
+      "changeMonth": "+0.02",
+      "changeYear": "-0.19"
+    },
+    {
+      "rank": 346,
+      "rankMonthAgo": 347,
+      "rankYearAgo": 334,
+      "name": "FlockDB",
+      "models": "Graph",
+      "score": 0.08,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 347,
+      "rankMonthAgo": 345,
+      "rankYearAgo": 347,
+      "name": "Bangdb",
+      "models": "Multi-model",
+      "score": 0.08,
+      "changeMonth": "0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 348,
+      "rankMonthAgo": 346,
+      "rankYearAgo": 348,
+      "name": "Exorbyte",
+      "models": "Search engine",
+      "score": 0.08,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 349,
+      "rankMonthAgo": 348,
+      "rankYearAgo": 349,
+      "name": "SiteWhere",
+      "models": "Time Series",
+      "score": 0.07,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 350,
+      "rankMonthAgo": 349,
+      "rankYearAgo": 350,
+      "name": "ScaleOut StateServer",
+      "models": "Key-value",
+      "score": 0.07,
+      "changeMonth": "0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 351,
+      "rankMonthAgo": 342,
+      "rankYearAgo": 345,
+      "name": "Lovefield",
+      "models": "Relational",
+      "score": 0.07,
+      "changeMonth": "-0.03",
+      "changeYear": "-0.02"
+    },
+    {
+      "rank": 352,
+      "rankMonthAgo": 352,
+      "rankYearAgo": 352,
+      "name": "EJDB",
+      "models": "Document",
+      "score": 0.07,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 353,
+      "rankMonthAgo": 351,
+      "rankYearAgo": 351,
+      "name": "CubicWeb",
+      "models": "RDF",
+      "score": 0.06,
+      "changeMonth": "0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 354,
+      "rankMonthAgo": 355,
+      "rankYearAgo": 357,
+      "name": "Kuzu",
+      "models": "Graph",
+      "score": 0.06,
+      "changeMonth": "+0.01",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 355,
+      "rankMonthAgo": 353,
+      "rankYearAgo": 353,
+      "name": "Blueflood",
+      "models": "Time Series",
+      "score": 0.06,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 355,
+      "rankMonthAgo": 353,
+      "rankYearAgo": 353,
+      "name": "Elliptics",
+      "models": "Key-value",
+      "score": 0.06,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 357,
+      "rankMonthAgo": 356,
+      "rankYearAgo": 338,
+      "name": "GraphBase",
+      "models": "Graph",
+      "score": 0.06,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.06"
+    },
+    {
+      "rank": 358,
+      "rankMonthAgo": 357,
+      "rankYearAgo": 355,
+      "name": "SenseiDB",
+      "models": "Document",
+      "score": 0.05,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 359,
+      "rankMonthAgo": 359,
+      "rankYearAgo": 368,
+      "name": "Indica",
+      "models": "Search engine",
+      "score": 0.04,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 360,
+      "rankMonthAgo": 360,
+      "rankYearAgo": null,
+      "name": "Forge (IRONdb)",
+      "models": "Time Series",
+      "score": 0.04,
+      "changeMonth": "0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 360,
+      "rankMonthAgo": 360,
+      "rankYearAgo": 360,
+      "name": "Machbase Neo",
+      "models": "Time Series",
+      "score": 0.04,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 360,
+      "rankMonthAgo": 360,
+      "rankYearAgo": 360,
+      "name": "NosDB",
+      "models": "Document",
+      "score": 0.04,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 360,
+      "rankMonthAgo": 360,
+      "rankYearAgo": 360,
+      "name": "STSdb",
+      "models": "Key-value",
+      "score": 0.04,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 364,
+      "rankMonthAgo": 364,
+      "rankYearAgo": 363,
+      "name": "WakandaDB",
+      "models": "Object oriented",
+      "score": 0.03,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 365,
+      "rankMonthAgo": 365,
+      "rankYearAgo": 370,
+      "name": "Sadas Engine",
+      "models": "Relational",
+      "score": 0.03,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.01"
+    },
+    {
+      "rank": 366,
+      "rankMonthAgo": 366,
+      "rankYearAgo": 358,
+      "name": "Jade",
+      "models": "Object oriented",
+      "score": 0.03,
+      "changeMonth": "0.00",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 367,
+      "rankMonthAgo": 368,
+      "rankYearAgo": 365,
+      "name": "JethroData",
+      "models": "Relational",
+      "score": 0.03,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 368,
+      "rankMonthAgo": 369,
+      "rankYearAgo": 367,
+      "name": "Heroic",
+      "models": "Time Series",
+      "score": 0.02,
+      "changeMonth": "+0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 369,
+      "rankMonthAgo": 370,
+      "rankYearAgo": 369,
+      "name": "Hawkular Metrics",
+      "models": "Time Series",
+      "score": 0.02,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 370,
+      "rankMonthAgo": 372,
+      "rankYearAgo": 371,
+      "name": "OpenMLDB",
+      "models": "Time Series, Multi-model",
+      "score": 0.02,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 371,
+      "rankMonthAgo": 373,
+      "rankYearAgo": 372,
+      "name": "Dydra",
+      "models": "RDF",
+      "score": 0.02,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 372,
+      "rankMonthAgo": 374,
+      "rankYearAgo": 374,
+      "name": "SmallSQL",
+      "models": "Relational",
+      "score": 0.02,
+      "changeMonth": "+0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 373,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Transwarp ArgoDB",
+      "models": "Relational, Multi-model",
+      "score": 0.02,
+      "changeMonth": "+0.02",
+      "changeYear": "+0.02"
+    },
+    {
+      "rank": 374,
+      "rankMonthAgo": 375,
+      "rankYearAgo": 376,
+      "name": "SparkleDB",
+      "models": "RDF",
+      "score": 0.02,
+      "changeMonth": "0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 375,
+      "rankMonthAgo": 376,
+      "rankYearAgo": 379,
+      "name": "gStore",
+      "models": "Multi-model",
+      "score": 0.01,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 376,
+      "rankMonthAgo": 377,
+      "rankYearAgo": 377,
+      "name": "Acebase",
+      "models": "Document",
+      "score": 0.01,
+      "changeMonth": "+0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 377,
+      "rankMonthAgo": 378,
+      "rankYearAgo": 364,
+      "name": "Resin Cache",
+      "models": "Key-value",
+      "score": 0.01,
+      "changeMonth": "+0.00",
+      "changeYear": "-0.02"
+    },
+    {
+      "rank": 378,
+      "rankMonthAgo": 367,
+      "rankYearAgo": 366,
+      "name": "TinkerGraph",
+      "models": "Graph",
+      "score": 0.01,
+      "changeMonth": "-0.02",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 379,
+      "rankMonthAgo": 379,
+      "rankYearAgo": 378,
+      "name": "SWC-DB",
+      "models": "Wide column, Multi-model",
+      "score": 0.01,
+      "changeMonth": "+0.00",
+      "changeYear": "0.00"
+    },
+    {
+      "rank": 380,
+      "rankMonthAgo": 381,
+      "rankYearAgo": 375,
+      "name": "Faircom EDGE",
+      "models": "Multi-model",
+      "score": 0.01,
+      "changeMonth": "+0.01",
+      "changeYear": "-0.01"
+    },
+    {
+      "rank": 381,
+      "rankMonthAgo": 371,
+      "rankYearAgo": 339,
+      "name": "VictoriaLogs",
+      "models": "Search engine",
+      "score": 0.01,
+      "changeMonth": "-0.01",
+      "changeYear": "-0.10"
+    },
+    {
+      "rank": 382,
+      "rankMonthAgo": 380,
+      "rankYearAgo": 380,
+      "name": "Eloquera",
+      "models": "Object oriented",
+      "score": 0.01,
+      "changeMonth": "0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 383,
+      "rankMonthAgo": 382,
+      "rankYearAgo": 381,
+      "name": "OushuDB",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 384,
+      "rankMonthAgo": 383,
+      "rankYearAgo": 382,
+      "name": "Siaqodb",
+      "models": "Object oriented",
+      "score": 0,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 385,
+      "rankMonthAgo": 384,
+      "rankYearAgo": 383,
+      "name": "LedisDB",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 386,
+      "rankMonthAgo": 385,
+      "rankYearAgo": 384,
+      "name": "SwayDB",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "+0.00",
+      "changeYear": "+0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "ActorDB",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "AntDB",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "BergDB",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "BrightstarDB",
+      "models": "RDF",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Cachelot.io",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "CortexDB",
+      "models": "Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "CovenantSQL",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "DaggerDB",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "DataFS",
+      "models": "Object oriented, Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Diana DB",
+      "models": "NoSQL",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "Easysearch",
+      "models": "Vector",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Edge Intelligence",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "EdgelessDB",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Galaxybase",
+      "models": "Graph",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "H2GIS",
+      "models": "Spatial, Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": null,
+      "rankYearAgo": null,
+      "name": "HeliosDB Nano",
+      "models": "Relational, Multi-model",
+      "score": 0,
+      "changeMonth": null,
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Helium",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "HGraphDB",
+      "models": "Graph",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "Huawei Cloud TaurusDB",
+      "models": "Relational, Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "HyperbyteDB",
+      "models": "Time Series",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "HyperLevelDB",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "iBoxDB",
+      "models": "Document",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "InfinityDB",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "Infino AI",
+      "models": "Search engine, Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "JaguarDB",
+      "models": "Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "JasDB",
+      "models": "Document",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "K-DB",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": null,
+      "rankYearAgo": null,
+      "name": "KiviDB",
+      "models": "Multi-model",
+      "score": 0,
+      "changeMonth": null,
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Newts",
+      "models": "Time Series",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "NSDb",
+      "models": "Time Series",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "openGemini",
+      "models": "Time Series",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "OpenTenBase",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "OriginChain",
+      "models": "Multi-model — one store that answers relational, document, vector, full-text and graph queries., Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "PuppyGraph",
+      "models": "Graph",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "RayforceDB",
+      "models": "Columnar",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "ReductStore",
+      "models": "Time Series",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Rizhiyi",
+      "models": "Search engine, Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "searchxml",
+      "models": "Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "SiriDB",
+      "models": "Time Series",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Skytable",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "SpaceTime",
+      "models": "Spatial, Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "SpacetimeDB",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "SvectorDB",
+      "models": "Vector",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "TerarkDB",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "TidesDB",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 359,
+      "name": "Tigris",
+      "models": "Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "-0.04"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Tkrzw",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "TomP2P",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "TopK",
+      "models": "Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Transbase",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Transwarp Hippo",
+      "models": "Vector",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Transwarp KunDB",
+      "models": "Relational",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Transwarp StellarDB",
+      "models": "Graph",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "Upscaledb",
+      "models": "Key-value",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "VelocityDB",
+      "models": "Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00"
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": null,
+      "name": "VillageSQL",
+      "models": "Relational, Multi-model",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": null
+    },
+    {
+      "rank": 387,
+      "rankMonthAgo": 386,
+      "rankYearAgo": 385,
+      "name": "WhiteDB",
+      "models": "Document",
+      "score": 0,
+      "changeMonth": "&plusmn;0.00",
+      "changeYear": "&plusmn;0.00Share this pageAbout UsPrivacy PolicyContactFollow DB-Engines.comEnd-to-end Database DevOpsReliably surface value across multiple platforms, fasterSee our solutionsDespite careful research, we can assume no liability for the information presented here to be complete and accurate.Copyright &copy; 2026 Red Gate Software Ltd"
+    }
+  ]
+}

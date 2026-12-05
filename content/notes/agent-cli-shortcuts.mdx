@@ -1,0 +1,191 @@
+---
+title: Agent CLI 快捷键对照：哪些通用，哪些别按错
+summary: Claude Code、Codex、pi、omp、CodeBuddy 五家对照，附 OpenCode。用颜色标出同义键、冲突键和终端限制，不再凭肌肉记忆切换工具。
+kind: tool
+publishedAt: 2026-12-01
+---
+
+<style>{`
+.cli-guide { --key-same:#126744; --key-same-bg:#edf9f2; --key-diff:#b42336; --key-diff-bg:#fff1f2; --key-caution:#875600; --key-caution-bg:#fff7df; }
+.dark .cli-guide { --key-same:#9be0b7; --key-same-bg:#193529; --key-diff:#ffb1bb; --key-diff-bg:#391f26; --key-caution:#f7d18a; --key-caution-bg:#382c15; }
+.cli-guide .key-hero { border-left:4px solid var(--accent-fill); background:var(--surface-2); padding:20px; margin-top:22px; border-radius:var(--radius); }
+.cli-guide .key-eyebrow { color:var(--accent-ink); font-size:var(--text-micro); font-weight:700; letter-spacing:.14em; }
+.cli-guide .key-lead { display:block; margin:8px 0; font-size:var(--text-h2); font-weight:700; }
+.cli-guide .key-legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.cli-guide :is(.same,.diff,.caution,.feature) { display:inline-block; border-radius:3px; padding:2px 7px; font-weight:600; line-height:1.6; }
+.cli-guide .same { color:var(--key-same); background:var(--key-same-bg); }
+.cli-guide .diff { color:var(--key-diff); background:var(--key-diff-bg); }
+.cli-guide .caution { color:var(--key-caution); background:var(--key-caution-bg); }
+.cli-guide .feature { color:var(--accent-ink); background:var(--accent-soft); }
+.cli-guide :not(pre)>code { background:var(--surface-2); color:var(--ink); border:1px solid var(--line); border-radius:3px; }
+.cli-guide .key-matrix table { min-width:1040px; }
+.cli-guide .key-matrix :is(th,td):first-child { position:sticky; left:0; z-index:1; background:var(--surface); min-width:125px; }
+.cli-guide .key-matrix th:first-child { background:var(--table-head-bg); }
+.cli-guide td { line-height:1.75; }
+.cli-guide .key-note { border-left:3px solid var(--key-caution); background:var(--key-caution-bg); padding:12px 16px; margin-top:22px; color:var(--key-caution); }
+.cli-guide .key-note code { color:inherit; background:transparent; border-color:currentColor; }
+.cli-guide .key-meta { font-size:var(--text-small); color:var(--muted); }
+@media print { .cli-guide .key-matrix table { min-width:0; } .cli-guide .key-matrix :is(th,td):first-child { position:static; } .cli-guide :is(.same,.diff,.caution,.feature) { border:1px solid currentColor; } }
+`}</style>
+
+<div className="cli-guide">
+<div className="key-hero"><div className="key-eyebrow">AGENT CLI / KEYBOARD FIELD GUIDE</div><span className="key-lead">先看红色差异，再记绿色共性。</span><div>最容易按错的不是冷门组合键，而是看起来熟悉的 Ctrl+L、Ctrl+O 和 Shift+Tab。</div><div className="key-legend"><span className="same">同义 · 可以迁移</span><span className="diff">异义 · 切换时留意</span><span className="caution">条件 · 先看注释</span><span className="feature">特色 · 单独记忆</span></div></div>
+
+核对日期为 **2026-12-01**。范围是终端里的默认交互界面，不含 IDE 插件、桌面版和第三方扩展。下面是官方资料整理，不是五家 CLI 的逐键实机测试；自定义绑定、版本和当前焦点都可能改变结果。
+
+## 01 · 先认清这张表的规则
+
+绿色表示表中注明范围内的作用相同，**不代表所有工具、所有界面都通用**。红色表示同一个键在别处会做另一件事；橙色表示终端、版本或文档存在限制。蓝色只是功能提示，不代表通用。
+
+组合键里的 `+` 表示同时按；“→”表示松开后顺序按。主对照默认焦点在提示词输入框、没有弹窗，且未启用 Vim 模式。表中的“—”表示本次参考未列出该主输入默认绑定，不表示功能不存在。宽表可左右滚动，首列固定。
+
+## 02 · 同键不同作用：切换工具前先看
+
+<div className="key-matrix">
+
+| 按键与场景 | Claude Code [C] | Codex [X] | pi [P] | omp [O] | CodeBuddy [B] |
+| --- | --- | --- | --- | --- | --- |
+| `Ctrl+L` | <span className="feature">重绘屏幕</span>，保留输入与对话 | <span className="same">清空终端视图</span>，保留对话；忙时禁用 | <span className="diff">打开模型选择器</span> | <span className="diff">开关实时语音</span>；重绘用 `Alt+L` | <span className="same">清屏</span>，保留对话 |
+| `Ctrl+O` | <span className="diff">打开／关闭详细转录视图</span> | <span className="diff">复制最近完成的回复</span> | <span className="same">展开／折叠工具输出</span> | <span className="same">展开／折叠工具输出</span> | <span className="caution">详细转录／输出</span>，官方另有“思考面板”说法 |
+| `Ctrl+R` | <span className="same">搜索输入历史</span> | <span className="same">搜索输入历史</span> | <span className="diff">主输入未列此默认</span>；会话选择器内是重命名 | <span className="same">搜索输入历史</span> | <span className="caution">搜索历史</span>，但快速入门另写为折叠输出 |
+| `Ctrl+T` | <span className="same">显示／隐藏待办清单</span> | <span className="diff">打开转录视图</span> | <span className="same">展开／折叠思考块</span> | <span className="same">展开／折叠思考块</span> | <span className="same">显示／隐藏待办清单</span> |
+| `Shift+Tab` | <span className="same">循环权限模式</span>，包含 Plan | <span className="diff">空闲时循环协作模式</span>，含可用 Plan；不是权限循环 | <span className="same">循环思考档位</span> | <span className="same">循环思考档位</span> | <span className="same">循环权限模式</span>；`!` 模式内另有含义 |
+| `Ctrl+D` | <span className="caution">空输入 800ms 内双按退出</span>；有字时删除光标后字符 | <span className="caution">空输入退出</span>；不是统一的“双按退出” | <span className="caution">空输入退出</span> | <span className="diff">立即退出并保存草稿</span>，不要求空输入 | <span className="caution">空输入且无进行中对话</span>，文档说明双按退出 |
+| 生成中按 `Enter` | <span className="caution">消息入队</span>，工具结束等安全点可在本轮读入 | <span className="same">引导当前轮次</span> | <span className="same">引导当前轮次</span>，工具边界读入 | <span className="same">引导当前轮次</span> | <span className="caution">消息入队</span>，空输入 `↑` 可取回修改 |
+
+</div>
+
+<div className="key-note">特别注意：<strong>Ctrl+L 不是通用清屏键；Ctrl+O 也不再能统一记成“展开输出”。</strong>清屏、重绘、清空对话、回退代码是四件事。思考块的“显示／隐藏”也不等于启用／关闭模型推理。</div>
+
+## 03 · 可以一起记的输入操作
+
+下表只比较五家主表产品的主提示词输入框。词边界、行边界与多行光标细节仍可能有区别，不要拿它替代 Vim 或弹窗内的键位说明。[C][X][P][O][B]
+
+| 目标 | 按键 | 记忆范围 |
+| --- | --- | --- |
+| 换行，不发送 | `Ctrl+J` | <span className="same">五家共同入口</span>；比盲试 `Shift+Enter` 更稳妥 |
+| 用外部编辑器写长提示词 | `Ctrl+G` | <span className="same">五家同义</span>；编辑器选择与保存退出方式由各自配置决定 |
+| 到当前行首／行尾 | `Ctrl+A` / `Ctrl+E` | <span className="same">五家同类编辑</span>；`Ctrl+A` 不是全选 |
+| 删到行尾／行首／删前词 | `Ctrl+K` / `Ctrl+U` / `Ctrl+W` | <span className="same">五家同类编辑</span>；删除“一个词”的精确边界不保证相同 |
+
+**恢复刚删除的文字：**Claude Code、pi、omp 的 `Ctrl+Y` 是把删除缓冲区插回输入框；CodeBuddy 的同键却是<span className="diff">复制最近一条 AI 回复到系统剪贴板</span>。不要把系统剪贴板和输入框的删除缓冲区当成一回事。[C][X][P][O][B]
+
+## 04 · 各家另外值得记的键
+
+### Claude Code：权限、后台和草稿
+
+以下按主输入界面说明；`Ctrl+T` 在 `/theme` 菜单内又是语法高亮开关，不能跨界面硬套。[C]
+
+| 目标 | 按键／入口 | 条件或提醒 |
+| --- | --- | --- |
+| 换模型／扩展思考开关 | `Alt+P` / `Alt+T` | macOS 为 Option；始终思考的模型不受思考开关影响 |
+| 把任务移到后台 | `Ctrl+B` | 任务运行时；tmux 需按两次；后台列表用 `/tasks` |
+| 粘贴剪贴板图片 | `Ctrl+V`；Windows／WSL 优先 `Alt+V` | 不是所有终端都把应用图片粘贴键原样传递 |
+| 暂存／恢复当前草稿 | `Ctrl+S` | 有内容时暂存，空输入时再次按恢复 |
+| 现在就发出队列消息 | `Ctrl+Enter` 或 `Ctrl+X → Ctrl+S` | v2.1.275 起；后一种适合无法区分 Ctrl+Enter 的终端 |
+| 清草稿／打开回退菜单 | `Esc → Esc` | 非 Vim：有字清草稿，空输入打开 rewind；不要直接理解成“撤销代码” |
+| 中断工作／清空输入 | `Ctrl+C` | 正在运行时中断；空闲时先清输入，再按可能退出 |
+
+### Codex：当前轮引导与下一轮队列分开
+
+这里以官方交互文档为主，并用 `rust-v0.172.0` 的 TUI 源码补核。旧版截图里的键位可能不同，尤其是复制回复和转录视图。[X]
+
+| 目标 | 按键／入口 | 条件或提醒 |
+| --- | --- | --- |
+| 让提示词等到下一轮 | `Tab` | 工作中排下一轮；候选菜单优先补全；空闲普通提示按 Tab 也可提交 |
+| 召回上一条用户消息并分支 | 空输入 `Esc → Esc` | 进入编辑并从该点 fork 对话；**本次未核实磁盘文件回滚，不替代 Git** |
+| 粘贴剪贴板图片 | `Ctrl+V` | WSL 帮助提示 `Ctrl+Alt+V`；终端可能先拦截按键 |
+| 换模型／设置推理强度 | `/model` | 这是斜杠命令，不是模型选择快捷键的跨家约定 |
+| 中断或退出 | `Ctrl+C` | 先取消弹窗／搜索或清草稿；无这些状态时，忙则中断、闲则退出 |
+
+### pi：模型、思考和会话树
+
+这里的 pi 指 Pi Coding Agent，不是 omp；依据 `docs.pi.dev/latest` 的默认表。扩展包可以增加或覆盖操作。[P]
+
+| 目标 | 按键／入口 | 条件或提醒 |
+| --- | --- | --- |
+| 下一个／上一个模型 | `Ctrl+P` / `Ctrl+Shift+P` | Windows、WSL 的上一个模型默认用 `Alt+P` |
+| 等本轮结束再发 | `Alt+Enter` | <span className="caution">Windows、WSL 默认用 Ctrl+Q</span>；不是所有平台都把 Alt+Enter 当换行 |
+| 粘贴图片／文本 | `Ctrl+V`；Windows／WSL 也支持 `Alt+V` | 终端拦截时使用备用键；别与 Ctrl+Y 的删除缓冲区混淆 |
+| 复制最近 AI 回复 | `Ctrl+X` | `/tree` 或全屏选择状态中可能复制选中的内容 |
+| 会话树／分支／恢复会话 | `/tree` / `/fork` / `/resume` | 动作表未给直接组合键；双 Esc 手势见主表；树选择不等于代码回滚 |
+| 清输入／退出 | `Ctrl+C` | 第一次清编辑区，第二次退出；停止生成优先 `Esc` |
+
+### omp：不要把它当成换了名字的 pi
+
+这里的 omp 指 Oh My Pi。**这份表采用 omp.sh 当前文档，不把旧版安装的行为冒充当前默认值。**[O]
+
+| 目标 | 按键／入口 | 条件或提醒 |
+| --- | --- | --- |
+| 循环角色模型／临时选模型 | `Ctrl+P` / `Alt+P` | 前者循环 slow、default、smol；长期角色配置入口为 `Alt+M` |
+| 等本轮结束再发 | `Ctrl+Q` / `Ctrl+Enter` | <span className="caution">Windows Terminal 用 Ctrl+Q</span>；它通常区分不了 Ctrl+Enter |
+| 换行 | `Shift+Enter` / `Ctrl+J` / `Alt+Enter` | <span className="diff">Alt+Enter 在这里是换行，不是 pi 的通用平台跟进键</span> |
+| 打开 Agent Hub | `Alt+A` | 也支持旧的 `Ctrl+S`；这不是 Claude 的暂存草稿 |
+| 进入／退出计划模式 | `Alt+Shift+P` | <span className="diff">不是 Shift+Tab</span>，后者调思考档位 |
+| 取回最近一条排队消息 | `Alt+↑` / `Shift+↑` | 放回输入框；macOS Option 被拦截时可试 Shift 备用键 |
+
+### CodeBuddy：复制回复与权限切换
+
+以腾讯 CodeBuddy Code CLI 的专门快捷键映射页为主，而不是插件快捷键。官方文档之间存在不一致，见下一节。[B]
+
+| 目标 | 按键／入口 | 条件或提醒 |
+| --- | --- | --- |
+| 换模型／扩展思考开关 | `Meta+P` / `Meta+T` | Windows、Linux 一般为 Alt；macOS 为 Option，需终端正确传递 Meta |
+| Windows 粘贴图片／长文本 | `Alt+V` | 官方推荐；macOS、Linux 列 `Ctrl+V` |
+| 将前台任务放后台 | `Ctrl+B` | tmux 需按两次；任务管理用 `/bashes` |
+| 回退代码和／或对话 | 空输入 `Esc → Esc` | 打开 `/rewind` 选择，不是无条件立即撤销 |
+| Windows 切权限模式 | `Alt+M` | 是 `Shift+Tab` 的 Windows 别名；`!` 内 Shift+Tab 改为切本地 shell 子模式 |
+
+## 05 · OpenCode 补充：先认出前缀键
+
+OpenCode 默认前缀是 `Ctrl+X`。“`Ctrl+X → M`”表示先按 Ctrl+X，松开后按 M，**不是三个键一起按**。以下按当前官方 CLI 文档，不混用旧的配置文件示例。[Q]
+
+| 目标 | 按键 | 与其他工具的差别 |
+| --- | --- | --- |
+| 命令面板／模型列表 | `Ctrl+P` / `Ctrl+X → M` | <span className="diff">Ctrl+P 不是 pi／omp 的循环模型</span> |
+| 切换 Agent／模型变体 | `Shift+Tab` / `Ctrl+T` | 不分别等同于“权限模式”和“待办清单” |
+| 新会话／会话列表 | `Ctrl+X → N` / `Ctrl+X → L` | `Ctrl+O` 打开最近会话和项目 |
+| 外部编辑器／复制消息 | `Ctrl+X → E` / `Ctrl+X → Y` | 跟 pi 的单次 Ctrl+X 复制不同 |
+| 撤销／重做消息及后续工作 | `Ctrl+X → U` / `Ctrl+X → R` | 对应 `/undo`、`/redo`；先看所选回退范围 |
+| 生成中引导／下一轮排队 | `Enter` / `Ctrl+X → Enter` | <span className="diff">下一轮队列不使用 Codex 的 Tab</span> |
+
+## 06 · 终端限制与文档冲突
+
+**Windows 先记 Ctrl+J 换行。**Claude 的 Shift+Enter 在 Windows Terminal 1.25 起有原生支持；CodeBuddy 文档要求先跑 `/terminal-setup`；其他 CLI 仍取决于终端能否传递独立按键。macOS 的 Alt 往往叫 Option，部分组合需要把 Option 设为 Meta；不要把文档里的 Ctrl 统一替换为 Command。[C][P][O][B]
+
+**CodeBuddy 的 Ctrl+R 文档冲突没有被本次调研“修好”。**专门 keybindings 页和交互页写“历史搜索”，快速入门却写“展开／收起输出”；Ctrl+O 也同时出现“详细转录”和“思考面板”两种描述。本表优先专门映射页，保留橙色提醒。`Tab` 的思考开关在交互页被注明仅部分支持，查思考绑定时优先看 `Meta+T` 和当前帮助，别照旧攻略盲按。[B]
+
+## 07 · 查本机绑定，比死记这篇更可靠
+
+| 工具 | 查看当前帮助／绑定 | 自定义入口 |
+| --- | --- | --- |
+| Claude Code | 空输入 `?`、`/keybindings` | `~/.claude/keybindings.json`；部分固定编辑键不能在此重绑 |
+| Codex | `?`、`/keymap` | `~/.codex/config.toml` 的 `tui.keymap`；以 CODEX_HOME 为准 |
+| pi | `/hotkeys` | `~/.pi/agent/keybindings.json`；改完 `/reload` |
+| omp | `/hotkeys` | `~/.omp/agent/keybindings.yml`；改完重启，命名 profile 路径另算 |
+| CodeBuddy | `?`、`/help`、`/keybindings` | `~/.codebuddy/keybindings.json`；自动应用，部分保留键不能改 |
+| OpenCode | `Ctrl+P` 打开命令面板，选择 Open settings | 当前 CLI 文档使用 `cli.json` 的 `keybinds`，前缀默认 Ctrl+X |
+
+低成本核验顺序：先查看帮助确认版本和当前绑定；在**未发送的空白草稿**里试 Ctrl+J；再检查终端是否拦截目标组合。不要用退出、实时语音或回退键做随意试按，也不要在没有备份的真实改动上测试代码回退。
+
+## 08 · 官方来源与核对口径
+
+- **[C] Claude Code：**[交互模式](https://code.claude.com/docs/en/interactive-mode)、[自定义快捷键](https://code.claude.com/docs/en/keybindings)。Ctrl+D、Esc 双击和消息队列均按当前页面的上下文整理。
+- **[X] Codex：**[CLI 交互快捷键与 /keymap](https://learn.chatgpt.com/docs/developer-commands.md?surface=cli)、[提示词编辑器](https://learn.chatgpt.com/docs/cli-customization)；补核 [rust-v0.172.0 官方源码](https://github.com/openai/codex/tree/rust-v0.172.0/codex-rs/tui/src)。源码版本不是对你本机版本的保证。
+- **[P] pi：**[当前官方默认键位](https://docs.pi.dev/latest/keybindings)、[交互用法](https://docs.pi.dev/latest/usage)、[双 Esc 设置](https://docs.pi.dev/latest/settings)。latest 是会变化的文档入口，本篇记录核对日所见，不宣称未来版本不变。
+- **[O] omp：**[完整默认键位、上下文和平台说明](https://omp.sh/docs/keybindings)；双 Esc 补查 [v19.4.0 文档](https://github.com/can1357/oh-my-pi/blob/v19.4.0/docs/keybindings.md)。特别区分主编辑区、会话树、选择器和 Agent Hub。
+- **[B] CodeBuddy：**[自定义快捷键映射](https://www.codebuddy.cn/docs/cli/keybindings)、[交互模式](https://www.codebuddy.cn/docs/cli/interactive-mode)、[存在冲突的快速入门](https://www.codebuddy.cn/docs/cli/quickstart)、[终端配置](https://www.codebuddy.cn/docs/cli/terminal-config)。
+- **[Q] OpenCode：**[默认快捷键](https://opencode.ai/docs/cli/keybinds/)、[TUI 使用说明](https://opencode.ai/docs/cli/tui/)、[当前 CLI 配置](https://opencode.ai/docs/cli/config/)。
+
+[C]: https://code.claude.com/docs/en/interactive-mode
+[X]: https://learn.chatgpt.com/docs/developer-commands.md?surface=cli
+[P]: https://docs.pi.dev/latest/keybindings
+[O]: https://omp.sh/docs/keybindings
+[B]: https://www.codebuddy.cn/docs/cli/keybindings
+[Q]: https://opencode.ai/docs/cli/keybinds/
+
+</div>
+
+## 我还没搞懂的部分
+
+本次没有逐项启动六家 CLI 验证按键，也没有读取或改动你的自定义键位。CodeBuddy 文档冲突的具体版本分界尚不能确定；Codex、pi、omp 和 OpenCode 的旧版本也可能与本表不同。若本机提示不一致，以当前版本的帮助和配置为准，不把差异直接判成软件故障。

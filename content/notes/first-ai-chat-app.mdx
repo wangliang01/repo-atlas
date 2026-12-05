@@ -1,0 +1,158 @@
+---
+title: Postman 里那个 422，问题不在 message
+summary: 第一版代码是 AI 写的。我跑通之后开始读，卡在两个 422 上：一次是 JSON 包了两层，一次是 Pydantic 的 min_length 抢在 endpoint 前面。
+kind: rebuild
+publishedAt: 2026-12-01
+---
+
+这个项目的代码，第一版是 AI 生成的。我把需求写清楚，让它输出一个 `main.py`；后来又让 Gemini 生成了一版，最后让 AI 把两版合并成 `main_best.py`。
+
+代码不是我一行一行敲的，但我得能跑它、读它、改它，还得在面试里解释它。下面这几个地方，就是我读这份代码时卡住的。
+
+浏览器里打一句话，FastAPI 接住，转给 magpie 的 `auto/hy4flash`，答案一个字一个字流回来。
+
+先跑通的是 curl。命令贴进去，模型回了一句：
+
+> 我是腾讯开发的大模型混元，专注于基础信息处理与逻辑响应。
+
+能出字，说明链路通了。
+
+但命令行里看不到状态码。我想看看 422 到底长什么样，就换到了 Postman。
+
+## 第一个 422：JSON 包了两层
+
+Postman 里第一次点 Send，422：
+
+```
+Input should be a valid dictionary or object to extract fields from
+```
+
+我第一反应是 `message` 字段有问题，改了几次，还是 422。
+
+后来才看到 Body 里写的是：
+
+```
+"{\"message\":\"你好\"}"
+```
+
+外面那层引号把整个 JSON 变成了一个字符串。FastAPI 要的是一个对象，它没法从字符串里取 `message`。
+
+去掉外层引号，改成 raw JSON，通了。
+
+看 `loc` 能分清是哪种 422：里面只有 `body`，是整个 body 没送到，或者根本不是对象；是 `body.message`，才是 `message` 这个字段的问题。我当时不知道，白改了几次。
+
+我还在 Postman 里同时设了 Body 和 Pre-request Script，它优先用了 Body。脚本没生效，我一度以为是脚本写错了，其实是 Body 里的 JSON 本来就不对。这个优先级我记一下，免得下次又踩。
+
+## 第二个 422：min_length 抢在 endpoint 前面
+
+空字符串我想返回 400。代码里 `ChatRequest` 上是 `Field(..., min_length=1, max_length=4000)`，还有一个 `field_validator(mode="before")` 做 `strip()`。
+
+我以为顺序是：先 strip，`"   "` 变成 `""`，然后进 endpoint，我在 endpoint 里判断空字符串，返回 400。
+
+结果还是 422。
+
+为什么？
+
+因为 `mode="before"` 的 validator 确实先跑，strip 也生效了；但 `min_length=1` 紧接着就把 `""` 判为不合法。异常在进 endpoint 之前就抛了，代码里那句 `raise HTTPException(400, "message 不能为空")` 根本没执行。
+
+这段是 AI 加的，我当时没看懂它为什么没走到 400。顺序是：before validator → 字段约束 → endpoint。我的 400 排在最后，轮不到。
+
+后来发现，在 endpoint 里再判一次空字符串是多余的，根本走不到那里。
+
+最后定下来的边界是：空字符串和纯空格 400，超长和缺字段 422，没配 API Key 500。就算最后选 422，`message` 也得控制一下，不然前端不好处理。
+
+## 那两个 handler，我搜不到调用点
+
+`main_best.py` 里有两个 handler，是 AI 加的。我在代码里搜函数名，一个调用点都没有，就问了一句：这两个方法没看到哪里用，有作用吗？
+
+```python filename="main_best.py"
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    ...
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    ...
+```
+
+我当时以为白写了。后来让 AI 解释了一遍，才知道它们被注册进了 `app.exception_handlers`，不是被手动调用的。
+
+所以 `raise HTTPException(400, ...)` 会走到 `http_exception_handler`，Pydantic 校验失败抛的 `RequestValidationError` 会走到另一个。`HTTPException` 是 `StarletteHTTPException` 的子类，所以注册父类就能接住；`RequestValidationError` 不是，得单独注册。少一个，返回形状就不统一。
+
+前端最后拿到的是 `{code, message, errors}` 这一套，不用再去猜 FastAPI 默认的 `{"detail": "..."}` 长什么样。
+
+至于怎么验证，我一开始也不知道。后来在 Postman 里发了一条超长 message，422 回来了，形状是对的。少传字段也能触发。这个比看代码直观。
+
+## Postman 能通，浏览器不行
+
+前端跑在 `localhost:5173`，后端在 `127.0.0.1:8000`。端口不同、主机名也不同，浏览器判定为跨域。
+
+前端一调，控制台报跨域。同样的请求放到 Postman，200。
+
+浏览器在发 `Content-Type: application/json` 的 POST 之前，会先发一个 `OPTIONS` 预检请求。它不会直接发，先问一句能不能发。后端要在 `CORSMiddleware` 里允许这个来源、这些方法和请求头，预检才会通过。
+
+Postman 和 curl 不执行同源策略，所以它们根本不会问这一句。
+
+「Postman 能通、浏览器不行」基本可以先查 CORS。反过来，CORS 配好了也不代表业务逻辑没问题，它只解决浏览器放行。
+
+## 流到一半，状态码已经发出去了
+
+`StreamingResponse` 先把响应头发出去，再一段一段写 body。
+
+头发出去之后，HTTP 状态码就定死了。后面发现模型挂了，也改不了状态码，只能往流里写一段错误文本。
+
+代码里在 `event_stream()` 里 `yield` 了一句 `[服务暂时不可用，请稍后重试]`。我读的时候才明白，为什么这里只能 `yield` 一段错误文本，不能直接返回 500。
+
+演示用 `text/plain; charset=utf-8` 够用。生产环境更常见的是 SSE（`text/event-stream`），它能在流里区分 `message`、`error`、`done`，也能带 `id` 做断线重连。纯文本流做不到这些。
+
+还有一个细节：不是每个 chunk 都有 `choices`。开了 usage 统计之后，最后一个 chunk 可能只有用量、没有内容。所以取值前要判断：
+
+```python
+delta = chunk.choices[0].delta.content if chunk.choices else None
+```
+
+## 中文偶尔变成 �
+
+前端用 `TextDecoder` 解码时，如果没加 `{ stream: true }`，中文偶尔会变成 `�`。
+
+UTF-8 里一个常用汉字占 3 个字节，而网络分块不保证按字符边界切。一个 chunk 可能在汉字的第二个字节处结束，剩下的字节在下一个 chunk 里。
+
+默认的 `decode(value)` 会把不完整的字节当成非法序列，直接替换成 `�`。
+
+`{ stream: true }` 就是告诉解码器：先别急着下结论，等下一块到了再一起解。
+
+```js
+const decoder = new TextDecoder('utf-8')
+messages.value[idx].content += decoder.decode(value, { stream: true })
+```
+
+这个问题只在中文、只在分块恰好切在汉字中间时出现。用英文测试，很难发现。
+
+## 6 个测试，是 AI 补的
+
+测试文件是 AI 补的。我跑 `uv run pytest -q`，6 passed。
+
+它先把环境变量设成假值，再 `import main_best`：
+
+```python filename="test_main_best.py"
+os.environ.setdefault("MAGPIE_API_KEY", "test-key")
+os.environ.setdefault("MAGPIE_BASE_URL", "http://127.0.0.1:9/v1")
+
+from fastapi.testclient import TestClient
+import main_best
+
+client = TestClient(main_best.app)
+```
+
+顺序不能反。先 import 的话，客户端初始化时拿不到 base URL，后面请求会出错。
+
+测试只打 `/chat` 的边界，不调真实模型。空字符串、纯空格、超长、缺字段，看状态码和 `{code, message, errors}` 的形状。
+
+6 passed 之后我才敢改前端。不然前端一调，400 和 422 的返回形状不一样，排查起来更乱。
+
+## 我还没搞懂的部分
+
+- RAG 还没开始。magpie 支不支持 `/embeddings`，我还没试。
+- 切块大小、重叠长度、召回条数，一个都没实测过。
+- 多轮对话没做。历史全传进去会超长，裁掉又怕丢上下文。怎么裁、怎么计费、什么时候摘要，我还没想清楚。
+- SSE 我只知道概念。断线重连具体怎么带 `id`、事件格式怎么写，没写过。

@@ -22,10 +22,11 @@
 | 构建 | `pnpm build` |
 | 图片 alt 检查（扫构建产物） | `pnpm check:alt` |
 | 同步 AI 精选快照（GitHub API） | `pnpm sync:picks [--dry-run]` |
+| 同步榜单数据（一手源抓取） | `pnpm sync:rank` |
 | 部署到线上 | `bash scripts/deploy.sh` |
 
 ## 信息架构
-主导航最多四项：首页 `/`、榜单 `/rankings`、笔记 `/notes`、测验 `/quiz`。测验频道随 Ticket 08 接入，尚未上线前导航保持三项。`/picks` 整条列表路由已删（T-014）：列表页 308 到 `/`，详情页 404。
+主导航四项：首页 `/`、榜单 `/rankings`、笔记 `/notes`、测验 `/quiz`。旧的表格榜单 `/rank` 保留（数据由 `pnpm sync:rank` 维护），线上 308 重定向到 `/rankings`。`/picks` 与 `/projects` 两条旧列表路由已删（T-014）：列表页 308 到 `/`，详情页 404。
 
 三个列表页共用 `components/site-shell.tsx` 的三栏（左索引 / 中 feed / 右个人信息）：`md` 起出左栏，`xl` 起才出右栏，更窄时右栏内容降级到 feed 末尾的 `ShellStrip`。宽度常量在 `lib/layout.ts`，但栅格 className 必须写字面量——Tailwind v4 不扫模板字符串。
 
