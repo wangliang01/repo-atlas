@@ -57,8 +57,9 @@ export function PickRow({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {/*
               链接只包名字，再用 after 铺满整行：整行可点，但可访问名只有一个项目名。
-              截断放在内层 span：line-clamp 自带 overflow-hidden，若加在 Link 上会把
-              铺满整卡的 after 伪元素裁掉，整行点击就没了；Link 只加 min-w-0 让它能收缩。
+              截断放在内层 span，Link 只留 min-w-0 负责在 flex 行里收缩。
+              不是为了躲 after 被裁：after 是绝对定位，包含块是 relative 的 li，
+              不在 Link 的 overflow 裁剪范围内（原注释这条理由是错的，code review 指出）。
             */}
             {href ? (
               <Link

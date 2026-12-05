@@ -101,11 +101,14 @@ test("窄容器页用 data-container 标记，页头页脚靠 :has() 一起收�
 test("宽页在 md 档回落到 968：右栏已隐藏，容器不能还按 1248 撑满", () => {
   // 实测过：只有 narrow 页收窄时，1024 下榜单页容器撑满成 1009、中栏 761，
   // 与 feedWidth(1024,"md")===720 对不上。md 档必须同样用 968。
+  // 断点必须和 Tailwind 的 xl 同源（80rem），不能写 1279px：默认字号不是 16px
+  // 时两者会错开，容器停在 1248 但只有两栏，中栏被撑到 1000。
   assert.match(
     css,
-    /@media\s*\(max-width:\s*1279px\)\s*\{[\s\S]*?\.wrap\s*\{[\s\S]*?max-width:\s*var\(--container-narrow\)/,
-    "缺 md 档宽页回落 968 的规则",
+    /@media\s*not\s+all\s+and\s*\(min-width:\s*80rem\)\s*\{[\s\S]*?\.wrap\s*\{[\s\S]*?max-width:\s*var\(--container-narrow\)/,
+    "缺 md 档宽页回落 968 的规则，或断点不是与 xl 同源的 80rem",
   );
+  assert.equal(/max-width:\s*1279px/.test(css), false, "回落断点又写回了像素值");
   // 1279 是 xl（1280）的下沿，两档在此交接
   assert.equal(feedWidth(1279, "md"), 720);
 });
