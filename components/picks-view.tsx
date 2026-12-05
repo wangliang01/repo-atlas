@@ -110,6 +110,7 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
 
   return (
     <SiteShell
+      feed="bare"
       left={
         <RailList
           title="用途"
@@ -122,8 +123,8 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
         />
       }
     >
-      {/* 掘金把排序/筛选放在白卡顶部当标签行，滚动时吸附在 header 下面 */}
-      <div className="sticky top-[60px] z-30 flex items-center gap-4 rounded-t-[4px] border-b border-line bg-surface/95 px-5 backdrop-blur">
+      {/* 掘金把排序/筛选做成独立白卡，滚动时吸附在 header 下面 */}
+      <div className="sticky top-[60px] z-30 panel mb-2 flex items-center gap-4 rounded-[4px] px-5">
         <button
           type="button"
           aria-pressed={filter.risingOnly}
@@ -160,7 +161,8 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
         </p>
       </div>
 
-      <ul>
+      {/* 卡片之间留 8px 灰缝：与左栏内边距、卡片内边距同一套刻度 */}
+      <ul className="space-y-2">
         {shown.map((entry) => {
           const detail = details[entry.repo.toLowerCase()];
           return (
@@ -180,11 +182,11 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
       </ul>
 
       {visible.length === 0 ? (
-        <p className="px-5 py-10 text-small text-muted">这个筛选下还没有条目。</p>
+        <p className="rounded-[4px] bg-surface px-5 py-10 text-small text-muted">这个筛选下还没有条目。</p>
       ) : null}
 
       {remaining > 0 ? (
-        <div ref={sentinelRef} className="border-t border-line px-5 py-4 text-center">
+        <div ref={sentinelRef} className="mt-2 rounded-[4px] bg-surface px-5 py-4 text-center">
           {/* 滚动到底自动追加；按钮是给键盘和关掉 IntersectionObserver 的环境兜底 */}
           <button
             type="button"

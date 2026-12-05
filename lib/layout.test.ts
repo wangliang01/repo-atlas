@@ -109,3 +109,23 @@ test("宽页在 md 档回落到 968：右栏已隐藏，容器不能还按 1248 
   // 1279 是 xl（1280）的下沿，两档在此交接
   assert.equal(feedWidth(1279, "md"), 720);
 });
+
+test("中栏外观开关：默认白卡面板，只有首页传裸容器", () => {
+  // 榜单是表格、笔记是分组列表、测验是题卡列表，都不做卡片流，默认必须还是白卡。
+  const panel = shell.match(/FEED_PANEL_CLASS\s*=\s*"([^"]*)"/)?.[1] ?? "";
+  assert.ok(panel.includes("panel"), "默认中栏不是白卡面板");
+  // 首页把这一层白卡让给每一行自己，裸容器不能再套 panel，否则白卡套白卡。
+  const bare = shell.match(/FEED_BARE_CLASS\s*=\s*"([^"]*)"/)?.[1] ?? "";
+  assert.ok(bare.length > 0, "缺裸容器常量");
+  assert.equal(bare.includes("panel"), false, `裸容器还带着白卡面板：${bare}`);
+
+  const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+  assert.ok(read("components/picks-view.tsx").includes('feed="bare"'), "首页没给壳层传裸容器");
+  for (const page of [
+    "components/ranking-page-shell.tsx",
+    "app/notes/page.tsx",
+    "components/quiz-view.tsx",
+  ]) {
+    assert.equal(read(page).includes('feed="bare"'), false, `${page} 不该传裸容器`);
+  }
+});

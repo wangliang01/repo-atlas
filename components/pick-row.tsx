@@ -51,20 +51,26 @@ export function PickRow({
   const titleClass = "break-words text-body font-semibold leading-6 text-ink";
   const summary = summaryZh ?? entry.description;
   return (
-    <li className="relative border-b border-line transition-colors duration-150 last:border-b-0 hover:bg-surface-2">
+    <li className="relative rounded-[4px] bg-surface transition-colors duration-150 hover:bg-surface-2">
       <div className="flex gap-4 px-5 py-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {/* 链接只包名字，再用 after 铺满整行：整行可点，但可访问名只有一个项目名 */}
+            {/*
+              链接只包名字，再用 after 铺满整行：整行可点，但可访问名只有一个项目名。
+              截断放在内层 span：line-clamp 自带 overflow-hidden，若加在 Link 上会把
+              铺满整卡的 after 伪元素裁掉，整行点击就没了；Link 只加 min-w-0 让它能收缩。
+            */}
             {href ? (
               <Link
                 href={href}
-                className={`${titleClass} after:absolute after:inset-0 after:content-[''] hover:text-accent-ink`}
+                className={`${titleClass} min-w-0 after:absolute after:inset-0 after:content-[''] hover:text-accent-ink`}
               >
-                {entry.name}
+                <span className="line-clamp-1">{entry.name}</span>
               </Link>
             ) : (
-              <span className={titleClass}>{entry.name}</span>
+              <span className={`${titleClass} min-w-0`}>
+                <span className="line-clamp-1">{entry.name}</span>
+              </span>
             )}
             {fresh ? (
               <span className="shrink-0 rounded-[2px] bg-accent-soft px-1.5 py-0.5 text-micro font-medium text-accent-ink">

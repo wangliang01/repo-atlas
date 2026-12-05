@@ -12,14 +12,23 @@ const SHELL_CLASS =
 const SHELL_NO_RIGHT_CLASS =
   "grid grid-cols-1 gap-4 md:grid-cols-[180px_minmax(0,1fr)] md:gap-5";
 
+/*
+  中栏外观：榜单/笔记/测验是一整块白卡里的表格、分组列表、题卡列表，默认沿用面板；
+  首页要把这层白卡让给每一行自己，传裸容器，否则白卡套白卡。
+*/
+const FEED_PANEL_CLASS = "panel min-w-0";
+const FEED_BARE_CLASS = "min-w-0";
+
 type SiteShellProps = {
   left: ReactNode;
   /** 右栏是可选的：首页只放精选，不再塞个人信息 */
   right?: ReactNode;
+  /** 中栏外观，默认白卡面板 */
+  feed?: "panel" | "bare";
   children: ReactNode;
 };
 
-export function SiteShell({ left, right, children }: SiteShellProps) {
+export function SiteShell({ left, right, feed = "panel", children }: SiteShellProps) {
   return (
     <div data-shell className={right ? SHELL_CLASS : SHELL_NO_RIGHT_CLASS}>
       {/*
@@ -38,7 +47,7 @@ export function SiteShell({ left, right, children }: SiteShellProps) {
         里面 top-[60px] 的筛选行就按面板顶算，被推下去 60px 盖住第一行。
         圆角靠 panel 自己的 border-radius，不靠裁剪。
       */}
-      <div data-shell-feed className="panel min-w-0">
+      <div data-shell-feed className={feed === "bare" ? FEED_BARE_CLASS : FEED_PANEL_CLASS}>
         {children}
       </div>
 
