@@ -97,3 +97,15 @@ test("窄容器页用 data-container 标记，页头页脚靠 :has() 一起收�
   assert.ok(home.includes('data-container="narrow"'), "首页没标窄容器");
   assert.ok(quiz.includes('data-container="narrow"'), "测验页没标窄容器");
 });
+
+test("宽页在 md 档回落到 968：右栏已隐藏，容器不能还按 1248 撑满", () => {
+  // 实测过：只有 narrow 页收窄时，1024 下榜单页容器撑满成 1009、中栏 761，
+  // 与 feedWidth(1024,"md")===720 对不上。md 档必须同样用 968。
+  assert.match(
+    css,
+    /@media\s*\(max-width:\s*1279px\)\s*\{[\s\S]*?\.wrap\s*\{[\s\S]*?max-width:\s*var\(--container-narrow\)/,
+    "缺 md 档宽页回落 968 的规则",
+  );
+  // 1279 是 xl（1280）的下沿，两档在此交接
+  assert.equal(feedWidth(1279, "md"), 720);
+});

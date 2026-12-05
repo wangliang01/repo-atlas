@@ -156,6 +156,16 @@
     max-width: var(--container-narrow);
   }
 
+  /*
+    1248 只在 xl 且有右栏时成立；md 档（768–1279）右栏已隐藏，宽页也必须回落
+    到 968 两栏档，否则容器撑满视口、中栏随之膨胀（1024 实测 1009/761）。
+  */
+  @media (max-width: 1279px) {
+    .wrap {
+      max-width: var(--container-narrow);
+    }
+  }
+
   @media (min-width: 768px) {
     .wrap {
       padding-inline: 24px;
