@@ -6,7 +6,7 @@ const root = new URL("../", import.meta.url);
 const read = (p: string) => readFileSync(new URL(p, root), "utf8");
 const has = (p: string) => existsSync(new URL(p, root));
 
-test("列表行：标题 16px 600 + 两行描述 + 一行 meta，三种行共用一套字号", () => {
+test("列表行：标题 16px 600 + 13px 描述 + 12px meta，三种行共用一套字号", () => {
   for (const file of ["components/pick-row.tsx", "components/note-card.tsx"]) {
     assert.ok(has(file), `${file} 不存在`);
     const row = read(file);
@@ -16,6 +16,14 @@ test("列表行：标题 16px 600 + 两行描述 + 一行 meta，三种行共用
     assert.equal(row.includes("font-serif"), false, `${file} 还在用衬线`);
     assert.equal(row.includes("border border-line"), false, `${file} 还是旧的外框卡片写法`);
   }
+});
+
+test("精选行摘要单行截断：两行会让行高 114/135 混排", () => {
+  // 实测过：1440 下摘要两行时，有长描述的行走 135、短描述走 114，列表一眼看过去不齐。
+  // 只锁精选行——笔记卡是另一套内容，不跟着改。
+  const row = read("components/pick-row.tsx");
+  assert.ok(row.includes("line-clamp-1"), "精选行摘要没有单行截断");
+  assert.equal(row.includes("line-clamp-2"), false, "精选行摘要还在两行截断");
 });
 
 test("区块标题组件：标题 + 可选的右侧动作", () => {

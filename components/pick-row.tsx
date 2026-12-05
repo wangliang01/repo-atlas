@@ -35,7 +35,7 @@ type PickRowProps = {
 };
 
 /**
- * 掘金式条目：标题 / 两行描述 / meta 一行（头像 + 仓库 + 语言 + 标签），
+ * 掘金式条目：标题 / 单行描述 / meta 一行（头像 + 仓库 + 语言 + 标签），
  * 右侧一列放星数与涨速当扫描锚点。原来右下角那个大衬线数字跟着衬线一起没了。
  */
 export function PickRow({
@@ -78,7 +78,7 @@ export function PickRow({
             ) : null}
           </div>
 
-          <p lang={summaryZh ? undefined : "en"} className="mt-1 line-clamp-2 text-small text-muted">
+          <p lang={summaryZh ? undefined : "en"} className="mt-1 line-clamp-1 text-small text-muted">
             {summary}
           </p>
 
