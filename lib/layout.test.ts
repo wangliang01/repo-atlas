@@ -94,7 +94,7 @@ test("窄容器页用 data-container 标记，页头页脚靠 :has() 一起收�
   assert.match(css, /body:has\(\[data-container="narrow"\]\)\s+\.wrap/, "缺窄容器收窄规则");
   const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
   const quiz = readFileSync(new URL("../app/quiz/page.tsx", import.meta.url), "utf8");
-  assert.ok(home.includes('data-container="narrow"'), "首页没标窄容器");
+  assert.equal(home.includes('data-container="narrow"'), false, "首页已放宽到 1248，不再标窄容器");
   assert.ok(quiz.includes('data-container="narrow"'), "测验页没标窄容器");
 });
 

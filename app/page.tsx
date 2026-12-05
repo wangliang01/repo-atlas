@@ -26,7 +26,7 @@ export default function Home() {
   const syncedAt = snapshot?.syncedAt ?? new Date(0);
 
   return (
-    <div data-container="narrow" className="wrap py-4 md:py-5">
+    <div className="wrap py-4 md:py-5">
       {/* 首屏只放收藏库：标题留给读屏和 SEO，视觉上让列表自己说话 */}
       <h1 className="sr-only">我收藏的 GitHub 项目</h1>
 

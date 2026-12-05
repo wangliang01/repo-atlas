@@ -149,8 +149,8 @@
   }
 
   /*
-    窄容器页（首页、测验）在根节点打 data-container="narrow"，页头、页脚、内容
-    三处共用的 .wrap 一起收窄，四频道左缘才对齐。用 :has() 让页头自己不必知道路由。
+    窄容器页（测验）在根节点打 data-container="narrow"，页头、页脚、内容
+    三处共用的 .wrap 一起收窄。用 :has() 让页头自己不必知道路由。
   */
   body:has([data-container="narrow"]) .wrap {
     max-width: var(--container-narrow);
