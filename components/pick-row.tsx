@@ -26,12 +26,10 @@ type PickRowProps = {
   href?: string;
   /** 详情页里的中文一句话；没有就退回 GitHub 原文 */
   summaryZh?: string;
-  /** 主用途：决定左栏和筛选 */
+  /** 主工位：决定左栏和筛选 */
   domains?: string[];
   /** 形态标签：Skill / MCP 服务 / CLI 等，不参与主分类 */
   forms?: string[];
-  /** 身份标签：前端 / 自媒体 / 安全等；没有就不显示 */
-  identities?: string[];
 };
 
 /**
@@ -46,7 +44,6 @@ export function PickRow({
   summaryZh,
   domains = [],
   forms = [],
-  identities = [],
 }: PickRowProps) {
   const titleClass = "break-words text-body font-semibold leading-6 text-ink";
   const summary = summaryZh ?? entry.description;
@@ -126,7 +123,7 @@ export function PickRow({
               更新 {formatDate(entry.pushedAt)}
             </span>
 
-            {/* 一行三枚，每层只取首项：用途（灰）/ 形态（蓝）/ 身份（描边） */}
+            {/* 一行两枚，每层只取首项：工位（灰）/ 形态（蓝） */}
             <span className="ml-auto flex shrink-0 gap-1.5">
               {domains[0] ? (
                 <span className="hidden rounded-[2px] bg-surface-2 px-1.5 py-0.5 sm:inline">
@@ -136,11 +133,6 @@ export function PickRow({
               {forms[0] ? (
                 <span className="hidden rounded-[2px] bg-accent-soft px-1.5 py-0.5 text-accent-ink sm:inline">
                   {forms[0]}
-                </span>
-              ) : null}
-              {identities[0] ? (
-                <span className="hidden rounded-[2px] px-1.5 py-0.5 ring-1 ring-inset ring-line sm:inline">
-                  {identities[0]}
                 </span>
               ) : null}
             </span>

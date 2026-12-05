@@ -21,7 +21,7 @@ export function risingRepos(entries: PickLike[]): Set<string> {
   return new Set(top.map((entry) => entry.repo));
 }
 
-/** 详情页里人工写的领域；没有详情的项目先归到「其他」 */
+/** 详情页里人工写的工位；没有详情的项目先归到「未分类」 */
 export type DetailSource = Record<string, PickDetailInfo | undefined>;
 
 /** 列表用的详情摘要；由服务端从 content/repos 生成，客户端只消费 */
@@ -30,21 +30,16 @@ export type PickDetailInfo = {
   summary: string;
   domains: string[];
   forms: string[];
-  identities: string[];
   peers: string[];
   verdict: "recommend" | "watch" | "avoid";
 };
 
 export function domainsOf(entry: PickLike, details: DetailSource): string[] {
-  return details[entry.repo.toLowerCase()]?.domains ?? ["其他"];
+  return details[entry.repo.toLowerCase()]?.domains ?? ["未分类"];
 }
 
 export function formsOf(entry: PickLike, details: DetailSource): string[] {
   return details[entry.repo.toLowerCase()]?.forms ?? [];
-}
-
-export function identitiesOf(entry: PickLike, details: DetailSource): string[] {
-  return details[entry.repo.toLowerCase()]?.identities ?? [];
 }
 
 export type PickDomain = { label: string; count: number };
@@ -72,7 +67,7 @@ function pickFacet(
   ];
 }
 
-// 首页只按「用途」单轴筛选（ADR-0002）；涨得快和最早优先是叠加在上面的排序开关
+// 首页只按「工位」单轴筛选；涨得快和最早优先是叠加在上面的排序开关
 export type PickFilter = {
   domain: string;
   risingOnly?: boolean;

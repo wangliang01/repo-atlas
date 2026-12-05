@@ -28,7 +28,6 @@ export function buildSearchIndex(): SearchEntry[] {
       detail.data.repo,
       ...detail.data.domains,
       ...detail.data.forms,
-      ...detail.data.identities,
       ...detail.data.peers,
     ].join(" "),
   }));

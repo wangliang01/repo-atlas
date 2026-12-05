@@ -8,7 +8,6 @@ import {
   filterPicks,
   formatPerDay,
   formsOf,
-  identitiesOf,
   pickDomains,
   RISING_TOP,
   risingRepos,
@@ -33,52 +32,44 @@ const like = (over: Partial<PickLike> = {}): PickLike => ({
 const detail = (
   domains: string[],
   forms: string[] = ["CLI"],
-  identities: string[] = [],
 ): PickDetailInfo => ({
   slug: "owner--repo",
   summary: "中文摘要",
   domains,
   forms,
-  identities,
   peers: [],
   verdict: "watch",
 });
 
-test("领域来自详情页，没有详情才归到「其他」", () => {
+test("工位来自详情页，没有详情才归到「未分类」", () => {
   const entry = like({ repo: "a/b" });
-  const details = { "a/b": detail(["编码与开发", "设计与创意"]) };
-  assert.deepEqual(domainsOf(entry, details), ["编码与开发", "设计与创意"]);
-  assert.deepEqual(domainsOf(like({ repo: "c/d" }), details), ["其他"]);
+  const details = { "a/b": detail(["前端", "设计"]) };
+  assert.deepEqual(domainsOf(entry, details), ["前端", "设计"]);
+  assert.deepEqual(domainsOf(like({ repo: "c/d" }), details), ["未分类"]);
 });
 
-test("形态和领域分开：Skill 只做标签，不占主领域", () => {
-  const details = { "a/b": detail(["编码与开发"], ["Skill"]) };
-  assert.deepEqual(domainsOf(like({ repo: "a/b" }), details), ["编码与开发"]);
+test("形态和工位分开：Skill 只做标签，不占主工位", () => {
+  const details = { "a/b": detail(["前端"], ["Skill"]) };
+  assert.deepEqual(domainsOf(like({ repo: "a/b" }), details), ["前端"]);
   assert.deepEqual(formsOf(like({ repo: "a/b" }), details), ["Skill"]);
 });
 
-test("身份单独成轴：没有身份的项目返回空数组", () => {
-  const details = { "a/b": detail(["编码与开发"], ["Skill"], ["前端"]) };
-  assert.deepEqual(identitiesOf(like({ repo: "a/b" }), details), ["前端"]);
-  assert.deepEqual(identitiesOf(like({ repo: "c/d" }), details), []);
-});
-
-test("领域计数：全部排第一，只出非空领域，按领域表顺序", () => {
+test("工位计数：全部排第一，只出非空工位，按工位表顺序", () => {
   const a = like({ repo: "a/one" });
   const b = like({ repo: "b/two" });
   const c = like({ repo: "c/three" });
   const details = {
-    "a/one": detail(["编码与开发"]),
-    "b/two": detail(["编码与开发", "设计与创意"]),
-    "c/three": detail(["视频与音频"]),
+    "a/one": detail(["设计"]),
+    "b/two": detail(["设计", "前端"]),
+    "c/three": detail(["视频音频"]),
   };
   const domains = pickDomains([a, b, c], details);
   assert.deepEqual(
     domains.map((domain) => domain.label),
-    [ALL_DOMAINS, "编码与开发", "设计与创意", "视频与音频"],
+    [ALL_DOMAINS, "设计", "前端", "视频音频"],
   );
   assert.equal(domains[0].count, 3);
-  assert.equal(domains.find((domain) => domain.label === "编码与开发")!.count, 2);
+  assert.equal(domains.find((domain) => domain.label === "设计")!.count, 2);
 });
 
 test("涨得快：取 stars/天 最高的前 10 个，不是固定阈值", () => {
@@ -89,59 +80,55 @@ test("涨得快：取 stars/天 最高的前 10 个，不是固定阈值", () =>
   assert.equal(rising.has(entries[RISING_TOP].repo), false);
 });
 
-test("涨得快只排序、不裁剪：用途筛选仍正常", () => {
+test("涨得快只排序、不裁剪：工位筛选仍正常", () => {
   const entries = [
     ...Array.from({ length: 6 }, (_, i) => like({ repo: `agent/${i}`, starsPerDay: 100 - i })),
     ...Array.from({ length: 6 }, (_, i) => like({ repo: `mcp/${i}`, starsPerDay: 94 - i })),
   ];
   const details: Record<string, PickDetailInfo> = {};
-  for (const entry of entries) details[entry.repo] = detail([entry.repo.startsWith("agent/") ? "编码与开发" : "办公与效率"]);
+  for (const entry of entries) details[entry.repo] = detail([entry.repo.startsWith("agent/") ? "Agent" : "AI 工具"]);
 
-  // 变更理由：筛选模型收敛为「用途」单轴（ADR-0002），filterPicks 不再接受 identity 字段。
   const count = (domain: string, risingOnly: boolean) =>
     filterPicks(entries, { domain, risingOnly }, details).length;
 
   assert.equal(count(ALL_DOMAINS, false), 12);
   assert.equal(count(ALL_DOMAINS, true), 12);
-  assert.equal(count("编码与开发", false), 6);
-  assert.equal(count("编码与开发", true), 6);
-  assert.equal(count("办公与效率", false), 6);
-  assert.equal(count("办公与效率", true), 6);
+  assert.equal(count("Agent", false), 6);
+  assert.equal(count("Agent", true), 6);
+  assert.equal(count("AI 工具", false), 6);
+  assert.equal(count("AI 工具", true), 6);
 });
 
-test("不认识的领域返回空，不会退化成全部", () => {
+test("不认识的工位返回空，不会退化成全部", () => {
   const entries = [like({ repo: "a/b" })];
   assert.equal(
-    filterPicks(entries, { domain: "不存在的领域", risingOnly: false }, {}).length,
+    filterPicks(entries, { domain: "不存在的工位", risingOnly: false }, {}).length,
     0,
   );
 });
 
-// 变更理由：原断言「用途与身份同时生效、身份计数按全集算」测的是被 ADR-0002 删除的双轴互斥；
-// 现改为断言首页只按「用途」单轴筛选，身份不再参与过滤（仍作为行内徽章展示）。
-test("首页只按用途单轴筛选：身份不参与过滤", () => {
+test("首页只按工位单轴筛选：不再有身份轴和重复标签", () => {
   const entries = [like({ repo: "a/one" }), like({ repo: "b/two" }), like({ repo: "c/three" })];
   const details = {
-    "a/one": detail(["编码与开发"], ["Skill"], ["前端"]),
-    "b/two": detail(["编码与开发"], ["CLI"], ["后端"]),
-    "c/three": detail(["逆向工程"], ["CLI"], ["安全"]),
+    "a/one": detail(["前端"], ["Skill"]),
+    "b/two": detail(["前端"], ["CLI"]),
+    "c/three": detail(["逆向安全"], ["CLI"]),
   };
   const filter = (domain: string) =>
     filterPicks(entries, { domain, risingOnly: false }, details).map((entry) => entry.repo);
-  assert.deepEqual(filter("编码与开发"), ["a/one", "b/two"]);
-  assert.deepEqual(filter("逆向工程"), ["c/three"]);
+  assert.deepEqual(filter("前端"), ["a/one", "b/two"]);
+  assert.deepEqual(filter("逆向安全"), ["c/three"]);
   assert.deepEqual(filter(ALL_DOMAINS), ["a/one", "b/two", "c/three"]);
 });
 
-test("首页左栏只剩用途单轴：没有身份分组，也没有跨轴互斥", () => {
+test("首页左栏只剩工位单轴：没有身份分组，也不向行组件传身份标签", () => {
   const view = read("components/picks-view.tsx");
-  assert.ok(view.includes('title="用途"'), "左栏丢了用途列表");
+  assert.ok(view.includes('title="工位"'), "左栏丢了工位列表");
   assert.equal(view.includes('title="身份"'), false, "左栏还留着身份分组");
   assert.equal(view.includes("pickIdentities"), false, "还在算身份计数");
   assert.equal(view.includes("setIdentity"), false, "还留着身份筛选回调");
   assert.equal(view.includes("filter.identity"), false, "筛选状态里还留着身份轴");
-  // 行内三枚徽章不受影响：身份仍作为展示信息传给每一行
-  assert.ok(view.includes("identities={"), "行内身份徽章被误删");
+  assert.equal(view.includes("identities={"), false, "行内还在传已撤掉的 identities");
 });
 
 test("涨速格式：整数不拖小数，小数保留一位", () => {

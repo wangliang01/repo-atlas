@@ -10,7 +10,6 @@ import {
   domainsOf,
   filterPicks,
   formsOf,
-  identitiesOf,
   pickDomains,
   risingRepos,
   sameDay,
@@ -79,7 +78,7 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
     setLimit(visible.length);
   }, [filter.domain, filter.risingOnly, filter.ascending, visible.length]);
 
-  // 首页只保留「用途」单轴筛选（ADR-0002）：身份留在行内徽章，不再参与过滤
+  // 首页只保留「工位」单轴筛选；切换工位或排序开关后页面滚回列表顶
   const setDomain = (domain: string) => setFilter((current) => ({ ...current, domain }));
 
   // 换任何筛选都把页面滚回列表顶。不能用 scrollIntoView(筛选行)：筛选行是 sticky，
@@ -113,7 +112,7 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
       feed="bare"
       left={
         <RailList
-          title="用途"
+          title="工位"
           items={domains.map((domain) => ({
             label: domain.label,
             count: domain.count,
@@ -175,7 +174,6 @@ export function PicksView({ entries, syncedAt, details }: PicksViewProps) {
               summaryZh={detail?.summary}
               domains={detail?.domains ?? domainsOf(entry, details)}
               forms={detail?.forms ?? formsOf(entry, details)}
-              identities={detail?.identities ?? identitiesOf(entry, details)}
             />
           );
         })}
