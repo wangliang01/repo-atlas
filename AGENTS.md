@@ -26,18 +26,19 @@
 | 部署到线上 | `bash scripts/deploy.sh` |
 
 ## 信息架构
-导航只有三项：首页 `/`、榜单 `/rank`、笔记 `/notes`。`/projects` 整条路由已删（T-014）：列表页 308 到 `/`，详情页 404。
+主导航四项：首页 `/`、榜单 `/rankings`、笔记 `/notes`、测验 `/quiz`。旧的表格榜单 `/rank` 保留（数据由 `pnpm sync:rank` 维护），线上 308 重定向到 `/rankings`。`/picks` 与 `/projects` 两条旧列表路由已删（T-014）：列表页 308 到 `/`，详情页 404。
 
 三个列表页共用 `components/site-shell.tsx` 的三栏（左索引 / 中 feed / 右个人信息）：`md` 起出左栏，`xl` 起才出右栏，更窄时右栏内容降级到 feed 末尾的 `ShellStrip`。宽度常量在 `lib/layout.ts`，但栅格 className 必须写字面量——Tailwind v4 不扫模板字符串。
 
 ## 视觉语言
-掘金式信息流：灰画布 + 白卡片（`.panel`，4px 圆角）+ 蓝主色 + 无衬线。所有数值都是从 juejin.cn 实测来的，记在 `app/globals.css` 顶部的注释里。
+掘金式信息流：灰画布 + 白卡片（`.panel`，4px 圆角）+ 蓝主色 + 无衬线。掘金改版后实测：外层 1000、中栏 720、右栏 260、行高约 99px、摘要单行、每行独立白卡。本项目多保留一条 180 左栏，所以外层容器不是照抄 1000，而是按「24 + 180 + 20 + 720 [+ 20 + 260] + 24」换成两档：有右栏 1248、无右栏 968，中栏恒 720。数值以 `app/globals.css` 顶部注释和 `lib/layout.ts` 为准。
 
 - 蓝色分三个 token，别混用：`--accent` 只做填充和装饰；`--accent-ink` 是所有 ≤16px 的蓝字；`--accent-fill` 是实心按钮/徽章底（配白字）。一个 `#1e80ff` 当文字只有 3.76:1，过不了 AA。
 - 没有衬线字体。`--font-serif` 已经删掉，别再加回来。
 - 字号六档：28 / 24 / 18 / 16 / 13 / 12。
 - 两个实测踩过的坑：aside 不能加 `self-start`（sticky 失去行程）；feed 面板不能加 `overflow-hidden`（它会变成 sticky 的包含块，`top-[60px]` 改成从面板顶算）。两条都有测试锁着。
 - 正文插图两条产线：示意图写内联 `<svg>`（外部 svg 文件拿不到 CSS 变量，暗色会糊），套 `components/figure.tsx` 的 `<Figure>`；截图走 `public/shots/<slug>/` + `![]()`，`proseComponents` 的 `img` 已带懒加载和宽度约束。技术示意图不许用 AI 生图。
+- 榜单频道例外：品牌 Logo 用官方原色（Gemini 四色渐变等），不改写成站点 token，暗色下也要能看清；占比条以真实最大值为基准，不人为放大微小分差。榜单专属配色收在 `app/ranking-colors.css`，不污染全局 token。
 
 ## 分类规范（详情页 frontmatter）
 
@@ -55,7 +56,7 @@
 - 三层都不写「通用」这类兜底值。身份确实不面向特定人群时可以空着，空着不等于兜底类；用途的「其他」只留给无法核实、无法归类的个例（全站 ≤2 篇，有测试锁着）。
 - 三个维度在页面上用 `、` 连接，不用 `/`。列表行固定显示每层首项：用途（灰）、形态（蓝）、身份（描边）。
 - 标签是编辑判断：依据 README 与详情页正文逐篇人工给出，不跑脚本批量算。读者指出某篇归属不对时，改那一篇并说明依据，不要顺手重洗全站。
-- 首页两组分类互斥：选身份就清掉用途，反之亦然，同一时刻只高亮一个；切换任何筛选后页面滚回列表顶。
+- 首页左栏只保留「用途」单轴筛选（ADR-0002）：身份不参与筛选，只在行内徽章里出现；切换用途或排序开关后页面滚回列表顶。
 
 ## 写作规范（项目详情页）
 
@@ -106,3 +107,18 @@
 
 ## 验收
 见 `SPEC.md` 的验收标准；每个 Ticket 的 AC 见 `.scratch/tickets/` 对应文件。
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five canonical triage roles (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context repo (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+

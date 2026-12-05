@@ -55,17 +55,25 @@ test("移动端有可展开的导航，不是只能看到 logo", () => {
   assert.ok(/sm:hidden/.test(header), "移动端导航面板没有 sm:hidden 限定");
 });
 
-test("导航三项：首页 / 榜单 / 笔记，精选已并入首页", () => {
+// 变更理由：Ticket 08 正式上线 /quiz，导航从三项扩到四项；断言跟着行为走，
+// 从「不超过四项」收紧为「正好四项」，并继续锁住没有已删入口。
+test("主导航正好四项：首页 / 榜单 / 笔记 / 测验", () => {
   const header = read("components/site-header.tsx");
   const start = header.indexOf("const NAV");
   const block = header.slice(start, header.indexOf("];", start));
 
-  assert.equal((block.match(/href:/g) ?? []).length, 3, "导航不是三项");
-  for (const href of ['"/"', '"/rank"', '"/notes"']) {
+  const count = (block.match(/href:/g) ?? []).length;
+  assert.equal(count, 4, `导航应是四项（当前 ${count}）`);
+  for (const href of ['"/"', '"/rankings"', '"/notes"', '"/quiz"']) {
     assert.ok(block.includes(href), `导航缺 ${href}`);
   }
   assert.equal(block.includes('"/picks"'), false, "导航里还有已并入首页的 /picks");
   assert.equal(block.includes("/projects"), false, "导航里还留着 /projects");
+});
+
+test("桌面与手机菜单同源于 NAV，不复制两份", () => {
+  const header = read("components/site-header.tsx");
+  assert.equal((header.match(/NAV\.map\(/g) ?? []).length, 2, "桌面与移动菜单应各自遍历同一份 NAV");
 });
 
 test("当前栏目用 aria-current 标出来，不只靠颜色", () => {

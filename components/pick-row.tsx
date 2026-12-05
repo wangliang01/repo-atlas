@@ -35,7 +35,7 @@ type PickRowProps = {
 };
 
 /**
- * 掘金式条目：标题 / 两行描述 / meta 一行（头像 + 仓库 + 语言 + 标签），
+ * 掘金式条目：标题 / 单行描述 / meta 一行（头像 + 仓库 + 语言 + 标签），
  * 右侧一列放星数与涨速当扫描锚点。原来右下角那个大衬线数字跟着衬线一起没了。
  */
 export function PickRow({
@@ -51,20 +51,27 @@ export function PickRow({
   const titleClass = "break-words text-body font-semibold leading-6 text-ink";
   const summary = summaryZh ?? entry.description;
   return (
-    <li className="relative border-b border-line transition-colors duration-150 last:border-b-0 hover:bg-surface-2">
+    <li className="relative rounded-[4px] bg-surface transition-colors duration-150 hover:bg-surface-2">
       <div className="flex gap-4 px-5 py-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {/* 链接只包名字，再用 after 铺满整行：整行可点，但可访问名只有一个项目名 */}
+            {/*
+              链接只包名字，再用 after 铺满整行：整行可点，但可访问名只有一个项目名。
+              截断放在内层 span，Link 只留 min-w-0 负责在 flex 行里收缩。
+              不是为了躲 after 被裁：after 是绝对定位，包含块是 relative 的 li，
+              不在 Link 的 overflow 裁剪范围内（原注释这条理由是错的，code review 指出）。
+            */}
             {href ? (
               <Link
                 href={href}
-                className={`${titleClass} after:absolute after:inset-0 after:content-[''] hover:text-accent-ink`}
+                className={`${titleClass} min-w-0 after:absolute after:inset-0 after:content-[''] hover:text-accent-ink`}
               >
-                {entry.name}
+                <span className="line-clamp-1">{entry.name}</span>
               </Link>
             ) : (
-              <span className={titleClass}>{entry.name}</span>
+              <span className={`${titleClass} min-w-0`}>
+                <span className="line-clamp-1">{entry.name}</span>
+              </span>
             )}
             {fresh ? (
               <span className="shrink-0 rounded-[2px] bg-accent-soft px-1.5 py-0.5 text-micro font-medium text-accent-ink">
@@ -78,7 +85,7 @@ export function PickRow({
             ) : null}
           </div>
 
-          <p lang={summaryZh ? undefined : "en"} className="mt-1 line-clamp-2 text-small text-muted">
+          <p lang={summaryZh ? undefined : "en"} className="mt-1 line-clamp-1 text-small text-muted">
             {summary}
           </p>
 

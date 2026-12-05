@@ -22,6 +22,12 @@ blog.wlv587.top {
   redir /projects / 308
   # 精选已经并进首页；只拦精确的 /picks，/picks/<slug> 详情页保留
   redir /picks / 308
+  # /rank 是合并前 master 的表格榜单，数据管线（sync:rank）保留但导航改指 /rankings；
+  # 老链接不能死，精确匹配 /rank，308 到新榜单（/rank 与 /rankings 是两条不同路径，不冲突）
+  redir /rank /rankings 308
+  # /rankings 在 export 下只会产出一个客户端跳转的错误壳（<html id="__next_error__">），
+  # 禁 JS 时是空白页；和 /projects 一样交给 Caddy 直接 308
+  redir /rankings /rankings/models 308
   # 导出产物是 notes/foo.html，要能按 /notes/foo 访问
   try_files {path}.html {path} {path}/index.html
   file_server

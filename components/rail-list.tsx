@@ -17,15 +17,17 @@ export function RailList({
   title,
   items,
   className = "",
+  labelClassName = "text-muted",
 }: {
   title: string;
   items: RailItem[];
   className?: string;
+  labelClassName?: string;
 }) {
   return (
     <nav aria-label={title} className={className}>
-      {/* 左栏现在有两组（用途 / 身份），窄屏也必须带标题，否则两排按钮分不清 */}
-      <p className="block px-3 pb-1 pt-2 text-micro text-muted">{title}</p>
+      {/* 首页左栏只剩「用途」一组，标题保留：窄屏横排时仍要能看出这排按钮筛的是什么 */}
+      <p className={`block px-3 pb-1 pt-2 text-micro ${labelClassName}`}>{title}</p>
       <ul className="flex gap-1.5 overflow-x-auto p-0 md:mt-0 md:flex-col md:gap-0 md:overflow-visible md:p-0">
         {items.map((item) => {
           const on = item.pressed ?? false;
