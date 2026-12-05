@@ -40,13 +40,21 @@ export function SiteHeader({ searchIndex }: { searchIndex: readonly SearchEntry[
     >
       <div className="wrap flex h-[60px] items-center gap-7">
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          {/* 2×2 方块 = 索引/地图的意象，比一个纯色方块像标志 */}
-          <span aria-hidden className="grid size-[22px] grid-cols-2 gap-[2px]">
-            <span className="rounded-[1px] bg-accent" />
-            <span className="rounded-[1px] bg-accent/35" />
-            <span className="rounded-[1px] bg-accent/35" />
-            <span className="rounded-[1px] bg-accent/35" />
-          </span>
+          {/* 与 app/icon.svg 同一个标志：蓝底圆角方块 + 白色 R，标签页与页头不打架 */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 32 32"
+            width="22"
+            height="22"
+            className="shrink-0"
+          >
+            <rect width="32" height="32" rx="7" fill="#1e80ff" />
+            <path
+              fill="#ffffff"
+              fillRule="evenodd"
+              d="M9 7h8.5a5.5 5.5 0 0 1 0 11H14l6.5 7h-5L9 18V7zm4 4v4h4.5a2 2 0 0 0 0-4H13z"
+            />
+          </svg>
           <span className="text-body font-semibold tracking-tight text-ink">Repo Atlas</span>
         </Link>
 
