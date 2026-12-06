@@ -14,6 +14,7 @@ export const DOMAINS = [
   "后端",
   "测试",
   "运维",
+  "工作流",
   "Agent",
   "AI 工具",
   "逆向安全",
