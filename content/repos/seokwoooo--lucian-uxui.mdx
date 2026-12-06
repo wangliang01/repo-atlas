@@ -52,7 +52,7 @@ Claude Code 也可以走插件市场：
 
 复杂度放在「检索与搬运」的数据层，不在你的运行时：Skill 本身没有依赖，页面里也不会多出一个包。README 说整个技能由一个 SKILL.md、一份移植指南和一个无依赖的 CLI 组成，CLI 只做四类事——search 搜一个 UI 部件、list 列分类或某类全部元素、get 取指定元素代码、tokens 取 --ux-* 亮暗主题变量与共享基础规则。
 
-素材层是 CDN 上的静态文件。README 列出的结构是：index.json 存版本、元素数量和分类；{en,ko}/catalog.tsv 每行一个元素，含 id、分类、标题、标签、形状、哈希和摘要；{en,ko}/e/{id}.txt 是单个元素的许可证行、描述、style、标记和 script；{en,ko}/tokens.css 是主题 token 和 .ux 基础规则。同一份数据在 GitHub 有镜像，因此即使主站挂掉也还有退路。
+素材层是 CDN 上的静态文件。README 列出的结构是：index.json 存版本、元素数量和分类；`{en,ko}/catalog.tsv` 每行一个元素，含 id、分类、标题、标签、形状、哈希和摘要；`{en,ko}/e/{id}.txt` 是单个元素的许可证行、描述、style、标记和 script；`{en,ko}/tokens.css` 是主题 token 和 .ux 基础规则。同一份数据在 GitHub 有镜像，因此即使主站挂掉也还有退路。
 
 缓存策略决定第二次运行的成本。README 说目录缓存 6 小时，之后用 ETag 重新校验；元素按内容哈希缓存，重复运行几乎不下载；断网时缓存仍可用。三个环境变量可以改默认值：LUCIAN_UXUI_CACHE 默认 ~/.cache/lucian-uxui（不可用时退到临时目录），LUCIAN_UXUI_TTL 默认 21600 秒，LUCIAN_UXUI_BASE 可以给一组逗号分隔的替代数据源，例如本地副本。
 
@@ -64,7 +64,7 @@ Claude Code 也可以走插件市场：
 
 运行环境也不宽松：需要 Node.js 18 以上和到 lucianlabs.dev 的网络，主站失败要能访问 raw.githubusercontent.com；没有 Node 时走 curl，但 README 未说明 curl 路径的完整行为和各平台差异。许可证方面没有悬念：项目与元素都是 MIT，© 2026 Seokwoooo，唯一义务是保留每个移植元素顶部的一行注释。
 
-隐私上 README 的说法比较克制：CLI 只下载上述文件，从不上传任何项目信息，请求用 lucian-uxui-skill/<version> 标识自己。编辑判断：这只覆盖 CLI 的请求，不等于对元素内容做了安全审计；把第三方 HTML/CSS/JS 搬进项目前，仍应自己过一遍。最后是设计取向问题：如果你的产品需要强烈独立的视觉识别，或者已经有一套成熟的内部组件库，480 个通用元素带来的同质化可能大于省下的时间；这类团队更适合把它当参考 gallery，而不是直接移植。README 也未说明商业支持、服务条款或元素投稿审核流程，想深度定制只能看仓库和在线文档。
+隐私上 README 的说法比较克制：CLI 只下载上述文件，从不上传任何项目信息，请求用 `lucian-uxui-skill/<version>` 标识自己。编辑判断：这只覆盖 CLI 的请求，不等于对元素内容做了安全审计；把第三方 HTML/CSS/JS 搬进项目前，仍应自己过一遍。最后是设计取向问题：如果你的产品需要强烈独立的视觉识别，或者已经有一套成熟的内部组件库，480 个通用元素带来的同质化可能大于省下的时间；这类团队更适合把它当参考 gallery，而不是直接移植。README 也未说明商业支持、服务条款或元素投稿审核流程，想深度定制只能看仓库和在线文档。
 
 ## 来源
 
