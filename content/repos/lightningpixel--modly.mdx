@@ -1,0 +1,80 @@
+---
+repo: "lightningpixel/modly"
+title: "一张照片生成 3D 网格：Modly 把开源模型装进本地桌面工作台"
+summary: "开源桌面应用，用本机 GPU 上的开源模型把照片生成 3D 网格；模型以 GitHub 扩展安装、权重从 Hugging Face 下载，工作流和 CLI 都能调用。"
+banner: "https://raw.githubusercontent.com/lightningpixel/modly/HEAD/docs/app-screenshot.png"
+domains: ["3D"]
+forms: ["桌面应用", "CLI"]
+verdict: recommend
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "57b12bc32f95996a0c38db3e123391fdd94c27c1"
+readmeFetchedAt: 2026-12-06
+sources: [github]
+---
+
+## 它是什么
+
+Modly 是一个把照片变成 3D 网格的本地桌面应用，不是一套要自己拼装的模型脚本。README 称它「Local, open source, AI-powered image-to-3D mesh generation」，所有推理都在你的 GPU 上完成，支持 Windows、Linux 和 Apple Silicon macOS。它由 Lightning Pixel 维护，安装包放在 GitHub Releases，也可以克隆仓库直接运行。
+
+它由桌面应用、Python 后端、扩展系统、工作流图和命令行助手组成。README 说扩展分模型与流程两类，每个扩展是一个带 `manifest.json` 和运行时入口文件的 GitHub 仓库。官方已有五个扩展仓库：Hunyuan3D 2 Mini、它的 Turbo 与 Fast 版本、TripoSG，以及 Trellis2 GGUF。用户在工作流里把「图片输入 → 生成网格 → 加入场景」连起来，导入的网格可在应用内平滑与减面，优化结果写回工作区。
+
+编辑判断：它适合想把照片快速变成 3D 资产的独立开发者、游戏与设计小团队，也适合希望通过脚本或 Agent 调用生成能力的工程师。README 另提供只依赖 Python 标准库的 CLI，用来调起正在运行的桌面应用。README 未说明项目的用户规模或成熟度；编辑判断：它更像一个已经能用的本地工作台，而不是只演示一次推理的科研样机。
+
+## 它替掉了什么麻烦
+
+它替掉的是「图片转 3D 只能上传云端排队」和「自己把开源模型逐个接进命令行」这两类麻烦。README 未说明作者做它之前的具体工作流；编辑判断：常见替代方案一是 SaaS 图片转 3D 服务，照片要出境、按次计费、结果受服务商队列和额度限制；二是在本地装模型仓库，自己处理 Python 环境、权重下载、推理脚本和网格查看，模型换一个就要重接一遍。
+
+Modly 的取舍是把这些步骤收进一个桌面应用：模型以扩展形式从 GitHub 安装，权重按声明从 Hugging Face 下载，工作流用节点图连起来，生成结果直接在工作区里查看和优化。README 说工作流接线会在运行前校验，非法图不会被静默丢弃，而是保留当前网格视图并给出提示。
+
+和同类方案的差别，README 只描述了自身能力，没有做横向对比。编辑判断：它真正的差异不是某个模型更强，而是把「模型管理、权重版本、工作流编排、结果预览」做成了同一套界面；代价是你要接受它的扩展清单格式，而不是随手写一段 Python。README 也没有给出与商业工具的质量或速度对比，因此这里不对生成效果下结论。
+
+## 跑起来要几步
+
+跑起来分两条路：普通用户下载安装包，开发者从源码拉起本地环境。README 说 Releases 提供 Windows、Linux 与 Apple Silicon macOS 安装包；也可以克隆仓库后用 `launch.bat` 或 `launch.sh` 直接启动。从源码开发要先装 JS 依赖，再给 `api` 目录建 Python 虚拟环境并安装 requirements，最后跑 `npm run dev`：
+
+```bash
+npm install
+cd api
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux / macOS: source .venv/bin/activate
+pip install -r requirements.txt
+cd ..
+npm run dev
+```
+
+首跑之后，到 Models 页点「Install from GitHub」，填扩展仓库的 HTTPS 地址；如果扩展带模型节点，再下载模型或某个变体。README 建议先在 Workflows 页搭一条最简单的「Image → Generate Mesh → Add to Scene」，确认每步连好，再到 Generate 页选工作流、点生成；出错看 Settings/Logs/Errors。
+
+脚本或 Agent 调用的是正在运行的桌面应用，README 给出的示例是：
+
+```bash
+python tools/modly-cli/agent.py health
+python tools/modly-cli/agent.py generate --image ./input.png --output ./export.glb
+```
+
+常见卡点：README 未说明最低显存、内存和磁盘空间，只提到变体可以标注下载体积与显存需求；模型越大，下载和首次加载越久。AMD 显卡在 Linux 和 Windows 上通过 ROCm 支持，README 说会自动识别 Radeon 并把扩展指向 ROCm 版 PyTorch 轮子，不需要自己装 ROCm。macOS 只支持 Apple Silicon。README 未说明 Windows 最低版本，也未说明安装包是否签名；编辑判断：SmartScreen 是否拦截要以实际下载的版本为准。
+
+## 它把复杂度放在哪
+
+复杂度放在扩展清单和工作流图这两层约定上，而不是藏进一次性的推理脚本。README 说每个扩展是 GitHub 仓库，带 `manifest.json` 和该类型所需的运行时入口文件；模型节点的权重可以来自多个 Hugging Face 仓库，用 `model_sources` 逐一声明，Modly 会校验每个来源并按顺序下载，所有声明的检查文件都存在才算安装完成。README 明确只有 `huggingface` 这一种 provider。
+
+第二层是权重复用与变体。多节点扩展可以声明 `weight_groups`，把共享权重只下载一次，放在 `models-dir/<extension-id>/_shared/<group-id>`；删除某个节点的私有数据不会删共享组，移除共享组是单独动作。同一个节点还能声明 `weight_variants`，把量化或精度版本列成可单独安装、删除的选项，并可选标注 `size_gb` 与 `vram_gb`；若选中的变体没装，生成会直接报错，而不是悄悄换模型。
+
+第三层是工作流与场景契约。README 说工作流会在运行前校验，非法连接保留在原地并给出提示。场景是包含 `scene-manifest.json`（schema 为 `modly.scene-manifest.v1`）的工作区目录，不是任意 JSON；通用的 from-artifact 接口目前只接受 scene，且 scene 必须作为模型节点唯一的 input 声明，流程节点与混合输入节点会被拒绝。编辑判断：这些约束让扩展和自动化有稳定边界，代价是写扩展的人要读懂 manifest 的字段与路径规则，不能只丢一个模型文件了事。
+
+第四层是 CLI 的边界。README 把 `health`、`model`、`workflow-run`、`capability`、`process-run` 定为规范命令，把 legacy、`dev serve-api`、`experimental comfy-image` 等标成兼容或辅助面；隐藏的 `status`、`export`、`batch` 别名仍可被脚本解析，但不作为规范根命令。编辑判断：这是一次有意识的「先划稳定面，再留实验面」，好处是自动化接口不容易随版本漂移，坏处是新能力要等它被正式收编。
+
+## 什么时候别用它
+
+硬件不够、需要可复现的生产级产出，或者想在无头服务器上批处理时，都别先选它。README 没有给出最低 GPU、显存、内存、磁盘和操作系统版本要求，只在权重变体里可选标注 `vram_gb`；因此「我的机器能不能跑」必须自己用目标模型试，而不是从 README 推。它也明确 macOS 只支持 Apple Silicon，AMD 走 ROCm；编辑判断：这两类平台的驱动与性能差异需要先验证，不能假设和 NVIDIA 一致。
+
+它也不是无头服务。README 说 CLI 是用来调用「正在运行的 Modly 桌面应用」的，所以脚本和 Agent 仍需要有人把应用开起来；README 未说明是否有独立服务端或批处理模式。需要多机、多人协作、权限与审计的团队，README 也没有对应方案。
+
+许可证方面，Modly 本体是 MIT。README 另外「希望」基于它做新应用的人在界面或文档里保留可见署名，这是请求而非额外许可条件。README 未说明官方扩展里各模型权重的许可证与商用条件；编辑判断：真正商用时，需要逐个扩展仓库和上游模型确认，不能只看 Modly 的 MIT。
+
+隐私上，README 强调推理在本地 GPU 完成；但安装扩展会访问 GitHub，下载权重会访问 Hugging Face，所以完全离线不是默认状态。README 未说明遥测或使用数据上报。生成质量方面，README 没有基准、样例对比或失败率数据；编辑判断：如果要拿它产出可交付资产，应先用自己的图片跑一轮，检查网格拓扑、贴图与减面结果，再决定是否接进生产流程。
+
+## 来源
+
+GitHub：[lightningpixel/modly](https://github.com/lightningpixel/modly)（README sha 57b12bc32f95）

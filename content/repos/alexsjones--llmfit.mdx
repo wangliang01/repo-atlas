@@ -1,0 +1,63 @@
+---
+repo: "AlexsJones/llmfit"
+title: "在下载之前就告诉你，哪个开源大模型真能在你机器上跑"
+summary: "llmfit 探测 CPU、内存、GPU 与后端，按显存适配、估算速度、质量和上下文给模型打分排序，提供 TUI、CLI、Web 面板与 API，并支持对接 Ollama 等本地运行时。"
+banner: "https://raw.githubusercontent.com/AlexsJones/llmfit/master/assets/demo.gif"
+domains: ["AI 工具", "运维"]
+forms: ["CLI", "自托管服务"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "5f8fb05e5b3d48fdeb03b4970637406f3a281b76"
+readmeFetchedAt: 2026-12-06
+sources: [github]
+---
+
+## 它是什么
+
+llmfit 是一个先探测你的硬件、再从模型目录里挑出「这台机器能舒服跑」的开源大模型的命令行工具。README 说它会检查 CPU 核心数、系统内存、可用独显与核显、显存以及统一内存架构，后端覆盖 NVIDIA CUDA、Apple Silicon、AMD ROCm 和 Intel OneAPI；然后针对 GGUF、AWQ、GPTQ、EXL2 等量化格式，按参数量、上下文长度和量化方式估算内存占用与每秒 token 数。
+
+它默认打开一个交互式 TUI，顶栏显示检测到的硬件，下面把每个模型按显存适配、速度、质量、上下文四个维度打分排序；也保留经典 CLI 模式，另有 `llmfit serve` 启动的 Web 面板和 REST API，端点包括 `/api/v1/system` 与 `/api/v1/models`。README 说它支持多 GPU、MoE 架构和动态量化选择，并能对接 Ollama、llama.cpp、MLX、Docker Model Runner、LM Studio 这些本地运行时。它自带一份内置模型目录，README 称覆盖数百个模型与提供方，也支持自定义模型；目录的原始来源与更新频率，README 未说明，只指向 How it works 与 Custom models 文档。平台覆盖 macOS（Apple Silicon 与 Intel）、Linux（x86_64 与 ARM64）和 Windows（x86_64）。
+
+给谁用？手边只有一台机器、想在下载几个 GB 之前知道哪些模型值得试的人；以及要规划多机部署、想先确认模型能不能在多张卡上切开的小团队。编辑判断：它更像选型与容量规划工具，不是推理框架。
+
+## 它替掉了什么麻烦
+
+它替掉的是「先凭参数量和量化格式猜显存，下载完跑不动再换」的试错循环。以前要判断一个模型能不能跑，通常得把参数量、量化位数、上下文长度和显卡显存心算一遍，再赌内存带宽够不够；MoE 模型还要额外知道激活参数和专家分布，多卡时还得算切分是否合法。换一台机器，就得重算一遍。
+
+README 把速度估算的依据写得很明确：不是拍脑袋，而是以内存带宽模型为基础，结合运行时采样和社区真实测量；每条估算都带着输入，`llmfit info` 会显示某个数字假设了什么、以及怎么在自己机器上验证。它还允许把本机实测的 tok/s 回传，合并后进入下一个版本，让相同硬件的用户直接看到实测值而不是估算值。这种「给出假设、允许复核」的做法，比榜单式推荐更容易验证。
+
+README 也直接点了同类：llm-checker 会通过 Ollama 真的把模型跑起来，而 llmfit 主要是从规格估算，且后者支持 MoE，前者会把 Mixtral、DeepSeek-V3 这类模型按总参数量算。编辑判断：llmfit 省掉的是下载与试跑的时间，但它给出的是预测，不是保证；真正决定体验的仍是运行时、驱动和实际负载。
+
+## 跑起来要几步
+
+装一个二进制，然后直接敲 `llmfit` 就能看到结果。Windows 可用 `winget install --exact --id AlexsJones.llmfit` 或 `scoop install llmfit`；macOS 与 Linux 有 Homebrew（`brew install AlexsJones/llmfit/llmfit`）、homebrew-core、MacPorts、`curl` 一键脚本和 GitHub Releases 预编译包；也能用 `uv tool install -U llmfit` 或 `uvx llmfit`，或者用 `cargo build --release` 从源码构建。容器用户可以直接跑 `ghcr.io/alexsjones/llmfit`，加 `--tui` 进交互界面，不加则输出 `recommend` 的 JSON。
+
+首跑预期是：TUI 顶部列出 CPU、内存、GPU 与后端，中间是按适配度排序的模型表；按 `/` 过滤，按 `b` 看社区实测，按 `I` 看实时推理基准，按 `h` 看快捷键。脚本场景用 `llmfit recommend --json`，看单个模型的依据用 `llmfit info "<model>"`，硬件探测有异常时用 `llmfit doctor` 生成报告。要 Web 面板或 API 就 `llmfit serve --host 0.0.0.0 --port 8787`，Docker 一行 `-p 8787:8787` 即可。
+
+常见卡点 README 交代了一部分：集群模式还是 preview，只用 mock 的 Ray Dashboard 测过；Windows 的二进制从 v1.1.19 起才保证签名后才发布，更早的版本要自己验签名。README 未说明首次运行需要多少内存、目录里内置多少模型、以及检测失败时各平台的具体排查步骤；这些只能靠 `doctor` 和 issue 反馈。
+
+关于「能不能直接下载和运行模型」，README 的说法需要拆开看：TUI 指南列了 downloads，benchmark 流程也让你「下载模型、把它服务起来、测真实 tok/s」，说明下载是工具能力的一部分；但运行不是——`llmfit bench` 测的是你已经跑起来的 provider，README 把推理交给 Ollama、llama.cpp、MLX、Docker Model Runner、LM Studio，姊妹项目 llmserve 才负责挑模型、挑后端并启动服务。编辑判断：不要把它当成 Ollama 的替代品，它坐在运行时之上做选型和测量。
+
+## 它把复杂度放在哪
+
+复杂度集中在「把硬件参数翻译成显存与速度预测」的模型层，而不是推理执行层。它的数据流大概是：探测 CPU、内存、GPU、显存与后端，读取模型目录里的参数量、上下文、量化和架构信息，再按显存适配、估算速度、质量、上下文四项打分并排序。MoE 要看激活参数而不是总参数，多卡要看切分后每张卡的实际负担，量化格式不同则权重和 KV cache 的占用也不同；这些判断都压在估算器里。
+
+第二个设计是「估算可审计」。README 说速度估算来自内存带宽模型，叠加运行时采样与社区测量，并且每条估算都公开输入；`llmfit info` 既给结论也给验证命令。这让推荐从黑箱榜单变成可以质疑的推导。`llmfit storage --keep 3 --selection largest` 还能反推硬盘容量，`serve` 则把同一套结果通过 `/api/v1/system` 和 `/api/v1/models` 暴露给编排器和看板。
+
+第三个设计是「只读、不改动」。集群模式从 Ray 的 dashboard 读一次节点信息，写出一份可审阅的 `cluster.toml`，帮你判断一个模型能不能按 vLLM 接受的方式切开，或者直接说没有可行切分；README 明确说它不启动、不调度任何东西。这种克制让它可以安全地放进现有部署流程。
+
+代价也在这里：预测的上限取决于硬件探测和目录元数据的准确度，目录里没有的模型只能自定义补；社区实测只在相同硬件且提交被合并后才生效，冷门配置仍然只有估算。README 正文把目录构成与估算公式交给 How it works 文档，未说明目录的原始数据源与更新频率，也未说明各 provider 的测量差异如何归一。编辑判断：它适合在动手前做第一轮筛选，不适合替代真实的加载与压测。
+
+## 什么时候别用它
+
+如果你只想尽快把模型跑起来、不在乎选型，别用它：它给建议，不负责推理。它需要你已经有或愿意装一个本地运行时；没有 Ollama、llama.cpp、MLX、Docker Model Runner 或 LM Studio 时，它能做的只是推荐和估算，bench 也无从谈起。
+
+平台边界要看清。README 只列了 macOS（Apple Silicon 与 Intel）、Linux（x86_64 与 ARM64）和 Windows（x86_64）；Windows ARM 及其他系统 README 未说明支持。GPU 后端覆盖 CUDA、Apple Silicon、ROCm 与 OneAPI；README 未说明各后端能力是否完全对齐，只把平台与 GPU 细节放在它链接的文档里，正文没有展开。
+
+集群模式仍是 preview，README 说目前只对着 mock 的 Ray Dashboard 测过，真跑 Ray 的用户需要自己验证并反馈。想要真实跑分的人也要接受：实测来自社区，只有相同硬件且提交被合并后才会显示，其余仍是估算。隐私方面 README 承诺除非用户明确要求，否则不向其他联网系统传输信息；llmfit 只在使用模型下载、provider 查询或社区榜单时联系外部服务，但 README 未说明 `bench --share` 提交内容的具体字段与脱敏方式，介意的话先看提交内容再分享。
+
+许可证是 MIT。Windows 用户还要注意签名策略：发布流程只有在 `sign-windows` 作业完成签名、重打包和重新校验后才挂出 Windows 资产，签名失败时会被扣住；v1.1.19 之前的版本可能发出未签名文件，需要自己验证。编辑判断：愿意接受「预测而非实测」、并且已经有本地运行时的人，它很省事；想要开箱即用跑模型的人，应该直接去看 llmserve 或 Ollama 这类工具。
+
+## 来源
+
+GitHub：[AlexsJones/llmfit](https://github.com/AlexsJones/llmfit)（README sha 5f8fb05e5b3d）

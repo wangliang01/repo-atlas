@@ -1,0 +1,65 @@
+---
+repo: "macro-inc/macro"
+title: "把邮件、聊天、文档、任务和 CRM 并进一个带团队记忆的工作区"
+summary: "Macro 把邮件、聊天、文档、任务、CRM、数据库、通话和日历收进一个共享后端的工作区，用双向链接和团队级记忆把上下文串起来；AGPLv3 全量开源，可自托管，但 README 对自托管只给入口不给步骤。"
+banner: "https://raw.githubusercontent.com/macro-inc/macro/HEAD/.github/readme/header-top-light.png"
+domains: ["学习办公", "Agent"]
+forms: ["Web 应用", "自托管服务"]
+verdict: watch
+featuredAt: 2026-12-06
+readmeSha: "8adf9f3757168cce654e6f6ebbf9f96580155d03"
+readmeFetchedAt: 2026-12-06
+sources: [github]
+---
+
+## 它是什么
+
+Macro 是一个把邮件、聊天、文档、任务、通话、Agent、CRM 和数据库收进同一个界面的团队工作区，README 称它为「团队的操作系统」。README 说它是从底层重做的工作软件：每个表面按任务专门设计，但共享同一个后端；文档与任务之间、频道消息与邮件之间的互相引用，原生存成一张双向链接图。
+
+功能面上 README 列了十二块：多账号统一收件箱 Email、频道与私信 Messages、贴着聊天生长的 Tasks、基于 CRDT 的 Markdown 文档 Docs、二维白板 Canvas、能跨工作区干活的 Agents、自动录制转录的通话 Calls、可从邮件和频道自动导入的文件存储、与任务联动的 Pull requests、原生 CRM、带类型列和关联的 Databases，以及能连 Google/Outlook 的 Calendar。它适合想把 Slack、Linear、Notion、HubSpot、Superhuman 合并成一套系统的创业团队，也适合愿意为团队记忆买单的个人。README 说产品由纽约和多伦多的团队设计，内部约十五人 dogfood 了两年，技术栈是 SolidJS 加 Rust。托管版在浏览器和 iOS、Android 应用里都能用；仓库以 AGPLv3 开源。README 未说明移动端源码是否也包含在这个仓库里。
+
+## 它替掉了什么麻烦
+
+它替掉的是「每个团队各买一套工具、再用 MCP 和 Zapier 把它们粘起来」的做法。README 的 Why 一节写得很直接：作者上一家公司做到约二十人时，每个团队都有了各自的工具，公司靠 MCP 和 Zapier 维持连接，结论是「公司不可计算，很混乱」。他们点名用过 Slack、Linear、Notion、HubSpot 和 Superhuman，认可各自的价值，但不认为它们能作为一个系统协同工作。
+
+README 给了两条痛点。任务跟踪器会过期，因为它和真正发生对话的团队聊天是两个系统，除了记录工作之外帮助有限，用起来像只有长期收益、短期全是成本的杂事；CRM 也会过期，因为关于交易的关键对话发生在消息里而不是 CRM 里，想知道最新进展仍要去问销售。Notion、Airtable 里 DIY 的 CRM 又缺少按公司、联系人、交易聚合邮件的核心能力。编辑判断：这些问题最后都会变成同一件事——同一段上下文要在多个工具里重复录入，而每次切换都在丢信息。
+
+和同类方案的差别在「合进一个后端」。README 说 Macro 把聊天当成中心，让任务、邮件、文档围着它生长；Agent 和人类用户一样是一等公民；CRM 与团队聊天、邮件放在一起，@ 一下公司记录就建立双向链接，之后能从记录反查当时的对话。它还强调自己完整开源、不是只开放外围的 open core。README 给了 Switch to Macro 的迁移入口，但未说明导入的完整度和第三方集成的覆盖范围。
+
+## 跑起来要几步
+
+README 给了两条上手路径：用托管版大约十五分钟，跑本地则只有入口文档，没有可直接照抄的命令。
+
+托管版最快。README 给的步骤是打开 macro.com/app 注册，连上 Gmail 或 Outlook 账号，用任意现代浏览器使用；手机端有 iOS 和 Android 应用。getting started 指南声称能从空账号带到可用配置，约十五分钟，没有额外运行时要求，也没有浏览器版本下限。
+
+本地运行分两种模式。README 说可以让前端连托管服务，也可以跑完整本地栈，具体步骤在 `docs/development/running-locally.md`；想贡献代码则看 `CONTRIBUTING.md`。自托管在许可证上被明确允许：README 说可以按 AGPLv3 的条款自托管，FAQ 会说明这涉及什么。但 README 没有给出安装命令、依赖版本、数据库、对象存储、OAuth 回调配置、端口或环境变量，也未说明需要多少机器资源、如何升级和备份，以及 Cloudflare durable objects、模型服务、邮件与日历同步在自托管时如何替换。
+
+如果只是想让编码 Agent 接进来，README 给了一条可直接执行的命令：
+
+```bash
+claude mcp add --transport http macro https://mcp-server.macro.com/mcp
+```
+
+这条命令连的是托管 MCP 端点，README 未说明自托管部署是否另有 MCP 地址。常见卡点集中在两处：邮件和日历要先有 Gmail/Outlook 授权；Agent 要模型来源，要么用 Macro 提供的模型，要么自带 API key，要么用 macrod 接本机 Agent。
+
+## 它把复杂度放在哪
+
+复杂度放在「所有表面共享一个后端和一张双向链接图」这件事上，而不是给每个功能造一个独立系统。README 说每个表面都专门设计，但文档与任务、频道消息与邮件、CRM 记录与讨论之间的引用都原生写进同一张图，可以双向导航；@ 一个对象，两边都知道彼此存在。权限也跟着链接走：在频道里 @ 的内容自动共享给频道成员，加入频道就获得访问权，离开就失去，不需要再走审批。
+
+第二个复杂度在文档的实时协作。README 说 Docs 是 Markdown 原生，用 CRDT 加 Cloudflare durable objects 做到接近本机编辑的手感，支持历史、分叉和拖动时间线回看，离线编辑后能对账合并。Agent 不是旁观者，而是作为 CRDT 协作系统里的对等参与者直接改文档，开着或关着都能改；人已经改过时，Agent 能知道并放弃覆盖，冲突交给 CRDT。
+
+第三个复杂度在团队级记忆和 Agent 接入面。README 说记忆从对话、邮件、任务和文档里长出来，每晚刷新，Agent 由此知道团队在做什么；Agent 还能搜工作区、调用 Macro 的 SDK 写代码执行请求，支持定时 routine、可复用 skills，也能通过 MCP 接入 Claude Code、Codex 或其他客户端。代价是价值与「把所有东西搬进来」绑定：只放一两类数据，双向图和团队记忆就发挥不出来。编辑判断：频道级权限把共享做得太顺，反而要求团队更小心「在哪个频道 @ 了什么」，否则一次提及就可能把敏感对象扩散给不该看的人。
+
+## 什么时候别用它
+
+想要一个单点小工具、或者不愿把邮件、聊天和 CRM 数据集中到一个系统里的团队，不该用它；认真考虑自托管的人，也得先补上 README 没写的运维细节。
+
+许可证是第一道门槛。Macro 采用 AGPLv3，README 强调自己 fully open source、不是 open core，允许按条款自托管；想换许可证构建，或需要托管与商业安排，README 给了 licensing@ 和 self-host@ 两个入口。编辑判断：AGPL 的网络使用条款对把修改版作为服务提供的一方有源码开放义务，打算嵌入商业产品前应让法务确认，不能因为「开源」就默认可以闭源分发。
+
+外部依赖是第二道门槛。README 描述的完整体验依赖 Gmail/Outlook 邮箱、Google/Outlook 日历、WhatsApp、Cloudflare durable objects，以及 Macro 或自带的模型服务；编码 Agent 还默认连托管 MCP 端点。README 未说明这些依赖在自托管环境里分别怎么配置或替换，也未说明哪些功能在离线或纯内网环境可用。
+
+数据敏感度和运维成本是第三道。托管版承载公司邮件、聊天、客户记录和通话录音，README 声称有 SOC 2 Type II、ISO 27001，模型供应商零数据保留、不用客户数据训练；但 README 未说明数据驻留地区、保留期限、备份与恢复、SSO/SCIM、审计日志和密钥管理。通话自动录音转录还涉及各地同意录音的合规问题，README 未说明相关提示与保留策略。自托管把控制权交回自己，也把升级、备份、邮件同步、对象存储和模型接入的责任一并接过来，而 README 只给了 FAQ 和 running-locally 入口。README 的 star history 标注到 2026-12-01 为 6,681 星，但未说明发布节奏与支持 SLA。编辑判断：它更适合愿意把工作方式整体迁进来的小团队，而不是想先拿一个模块试水、或对数据隔离有硬性要求的组织。
+
+## 来源
+
+GitHub：[macro-inc/macro](https://github.com/macro-inc/macro)（README sha 8adf9f3757168cce654e6f6ebbf9f96580155d03）

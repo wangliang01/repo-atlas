@@ -1,0 +1,82 @@
+---
+repo: "harry0703/MoneyPrinterTurbo"
+title: "输入一个主题，自动写稿、配音、找素材并合成短视频"
+summary: "MoneyPrinterTurbo 把主题交给大模型写脚本，再串起 TTS 配音、Pexels 等素材匹配、字幕和配乐，用 ffmpeg 合成 9:16、16:9 或 1:1 的短视频，提供 WebUI、API、CLI 和桌面版。"
+banner: "https://raw.githubusercontent.com/harry0703/MoneyPrinterTurbo/main/docs/webui.jpg"
+domains: ["视频音频"]
+forms: ["Web 应用", "CLI"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "cf5d70fa0ba2352435953b11ead342886efd1001"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+MoneyPrinterTurbo 是一个把「视频主题或关键词」自动做成短视频的开源流水线，README 称它为一站式 AI 短视频生成工具。它串起六件事：用大模型写脚本、用 TTS 生成配音、从素材站匹配画面、按配音时间轴做字幕、铺背景音乐、用 ffmpeg 合成 9:16、16:9 或 1:1 的成片。README 展示的样片长度在 14 到 59 秒之间，面向的是短视频，不是长片或专业剪辑。
+
+它不是剪辑软件，而是「输入一句话，输出一条能发的片子」的自动化产线。入口有四种：AI Agent（读仓库里的 SKILL.md）、WebUI、HTTP API 和 CLI；另外提供 macOS、Windows、Ubuntu 桌面包、PyPI 的 mpt 包、Docker 镜像和 Google Colab。WebUI 负责填主题、选模型、试听音色、看进度和下载结果；API 与 CLI 面向批量脚本和二次开发。README 没有明确写目标用户，只强调快速上手和能接入自动化流程。编辑判断：它适合想快速做短视频、不愿从头学剪辑的自媒体和知识科普作者，也适合愿意配置 API Key、接受自动拼装结果的人；不适合要逐帧控制画面的人。README 未说明准确用户规模，也没有给出成片质量评测。
+
+## 它替掉了什么麻烦
+
+它替掉的是「写脚本、找画面、配音、对字幕、配乐、剪辑」这条要在多个软件间来回切换的手工链路。README 没有讲项目诞生前的历史，以下旧流程是编辑判断：通常先用聊天模型写稿，再去素材站逐段下载，用 TTS 或真人录音，手动把字幕卡到时间轴，最后在剪辑软件里拼接、加乐、导出。
+
+三个麻烦被收进一条流水线。第一是工具链分散：脚本、配音、素材、字幕、成片各占一个界面，文件名和时长容易对不上。第二是时间轴对齐：字幕要跟配音逐句对应，手工卡点最耗时间；README 说默认用 TTS 时间戳生成字幕，也支持本地 Whisper 重新转写。第三是素材搜索：按脚本关键词去 Pexels、Pixabay 找画面，再逐段裁切、调速、加转场，这条重复劳动被自动化。
+
+「一键生成」的边界要说清。README 说从主题自动完成脚本、配音、素材、字幕、配乐和剪辑，也支持每个环节用自定义内容；但自动写稿需要可用的 LLM（云端 Key 或本地 Ollama 等），找库存素材需要 Pexels/Pixabay 的 Key，只有 Edge TTS 免费且免 Key。没有 Key 仍可手写脚本、上传素材和配音，但那已不是全自动。README 没有提到 Pixelle-Video 等同类项目，也没有给出逐项质量对比；编辑判断：这类工具的差别更多在供应商覆盖、界面和扩展方式，而不是谁一定生成得更好。
+
+## 跑起来要几步
+
+最省事的是下载桌面版或装官方 pip 包，配置好 Key 后就能在 WebUI 里生成；源码、Docker 和 Colab 是另外三条路。README 给的桌面包覆盖 macOS 14+（Apple Silicon）、Windows x64 和 Ubuntu 22.04 x64，解压即用；pip 路线要求 Python 3.11+：
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\Activate.ps1；macOS/Linux: source .venv/bin/activate
+python -m pip install mpt
+mpt webui
+```
+
+`mpt webui --port 8503 --headless` 可指定端口且不自动开浏览器，CLI 用 `mpt cli --help` 查看参数。源码部署先用 uv 固定 Python 3.11 和依赖，再启动 WebUI 或 API：
+
+```bash
+git clone https://github.com/harry0703/MoneyPrinterTurbo.git
+cd MoneyPrinterTurbo
+uv python install 3.11
+uv sync --frozen
+# Windows: .\webui.bat；macOS/Linux: sh webui.sh
+# API：uv run python main.py
+# CLI：uv run python cli.py --video-subject "人工智能如何改变日常生活"
+```
+
+Docker 路线先复制 `config.example.toml` 为 `config.toml`，再执行 `docker compose -f docker-compose.release.yml up`，WebUI 在 8501，API 文档在 8080/docs。首次启动会自动生成 `config.toml`；到「基础设置」填 LLM、素材站等 Key，选主题和画幅，点生成。README 说进度分脚本、配音、素材下载、片段处理、最终渲染几个阶段显示，产物落在 `storage/tasks`（安装版在系统数据目录下）。
+
+常见卡点 README 列了四个：ffmpeg 自动下载失败时手动指定 `ffmpeg_path`；Whisper 模型从 Hugging Face 下载失败时手动放到 `models/whisper-large-v3`；Linux 打开文件数不够时调 `ulimit -n`；Windows 项目路径避免中文、特殊字符和空格。WebUI 空白时 README 建议换 Chrome 或 Edge。
+
+## 它把复杂度放在哪
+
+复杂度不在剪辑算法，而在「把一条创作流程拆成可替换的供应商接口」，并让同一套参数在 WebUI、API、CLI 和批量任务里保持一致。README 的主流程很直白：脚本 → 配音 → 素材 → 字幕 → 配乐 → 渲染，每一步都有进度状态。
+
+第一层是供应商抽象。同一条流水线可接 Kimi、OpenAI、Claude、Gemini、DeepSeek、通义千问、火山方舟、Grok、MiniMax、讯飞星火、小米 MiMo，也能接 OpenRouter、OneAPI、LiteLLM、Ollama 等网关或本地模型；配音可换 Edge TTS、Azure、SiliconFlow、ElevenLabs、Chatterbox、Kokoro、Fish Audio、VoxCPM；画面可换 Pexels/Pixabay/Coverr、本地上传、文生图、文生视频。代价是用户要自己理解每家服务的 Key、额度、模型名和计费方式。
+
+第二层是字幕双路径。默认 `edge` 用 TTS 时间戳，速度快、不需要 GPU；切到 `whisper` 会用本地 faster-whisper 转写，时间轴更准，但要下载约 3 GB 的 large-v3 或约 1.6 GB 的 turbo，首次还要从 Hugging Face 拉模型。这是省事和准确之间的直接取舍。
+
+第三层是素材匹配。README 说可按随机或顺序模式匹配素材，调整片段时长、播放速度、转场，选择裁剪填满或留边适配；还能接 TwelveLabs 按主题重排搜索词，或用 MiniMax H3、Seedance、WaveSpeed、OFox、MuAPI 等生成原创画面。README 未说明匹配算法的排序逻辑和失败率，成片贴题程度要自己试。
+
+第四层是自动化一致性。CLI 支持最多 100 条、1 MiB 以内的批量清单，启动前统一预检，单条失败不阻断后续，结束输出 JSON 汇总。README 明说 CLI 的字幕和配音参数优先级是「命令行显式参数 > WebUI 保存值 > 内置默认值」，其余设置不会自动沿用 WebUI；上传自备音频必须显式传 `--custom-audio-file`。这说明自动化路径和界面路径并不完全等价。
+
+## 什么时候别用它
+
+它不适合追求帧级剪辑、品牌级成片或稳定商业交付的人，也不适合不愿为外部服务付费、或不能把素材交给第三方的场景。README 只写了「点击查看 LICENSE」，仓库里的 LICENSE 是 MIT；README 未在正文说明许可证名称。
+
+成本要自己算。README 说 Edge TTS 免费且免 Key，Pexels 和 Pixabay 标为免费素材源（仍要申请 Key）；但自动写稿的 LLM、部分配音、文生图、文生视频都按供应商计费。README 没有单价表、单条成本或额度保护，批量 100 条会把这个成本直接放大。编辑判断：先用 Edge TTS、免费素材和低价模型跑一条样片，确认效果再批量，更稳。
+
+隐私和安全有空白。脚本、主题、参考音频、图片会发给你选中的云端服务；README 只说 VoxCPM 的参考素材仅用于当前浏览器会话和任务，不写入配置、预设、历史或日志，其他供应商怎么处理数据没有说明。API 默认只允许同源网页访问，跨域要配置 `CORS_ALLOWED_ORIGINS`，但 README 未说明 API 自身的鉴权方式；编辑判断：不要把 8080 端口直接暴露到公网，至少加反向代理和访问控制。
+
+版权最容易被忽略。README 明说 `resource/songs` 里的默认音乐来自 YouTube，「如有侵权，请删除」；README 未说明 Pexels/Pixabay 素材的授权范围；发布到 TikTok、Instagram、YouTube Shorts 还要过平台审核，这是编辑判断。README 说支持一键跨平台发布，也支持用 LLM 生成标题、文案和话题标签，但没有说明账号授权、发布频率限制和平台风控，这部分要自己验证。
+
+最后是能力和硬件边界。README 没有承诺最长时长、生成成功率或画面准确率，演示片都在 14 到 59 秒；README 没有承诺帧级编辑、多人协作或精细调色。最低配置是 4 核 CPU、4 GB 内存，GPU 非必需；但批量、Whisper 和本地渲染会明显吃 CPU/GPU，README 没有给单条渲染耗时。编辑判断：它适合短平快的口播、科普和素材混剪，不适合当唯一的生产工具。
+
+## 来源
+
+GitHub：[harry0703/MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo)（README sha cf5d70fa0ba2）

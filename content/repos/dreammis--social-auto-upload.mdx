@@ -1,0 +1,74 @@
+---
+repo: "dreammis/social-auto-upload"
+title: "把一条视频或文章自动发到十几个内容平台"
+summary: "social-auto-upload 用本地账号会话和浏览器自动化，把视频、文章、图文发布到抖音、B站、小红书、快手、YouTube 等 18 个平台，提供统一的 sau CLI 和面向 Codex、Claude Code 等 Agent 的 Skill。"
+banner: "https://raw.githubusercontent.com/dreammis/social-auto-upload/HEAD/media/show/tkupload.gif"
+domains: ["视频音频", "文案写作"]
+forms: ["CLI", "Skill"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "6b92128e2975ac48e8cea0e24470b39e4b0d0114"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+social-auto-upload 是一个用本地账号会话把视频、文章和图文发到多个内容平台的开源工具，当前主线是统一的 `sau` CLI 加一套给编码 Agent 用的 Skill。README 的能力表列了 18 个平台：抖音、Bilibili、小红书（浏览器版）、快手、视频号、百家号、大鱼号、支付宝生活号、微博、虎扑、TikTok、雪球、YouTube、知乎、微信公众号、Facebook、Facebook Page 和 Instagram，覆盖视频、文章、图文三种内容形态。CLI 命令按平台放在 `sau_commands/`，发布流程在 `uploader/`。
+
+它不做内容生成和选题，只负责把做好的文件发出去。README 面向内容创作者和运营者，提供两条入口：人用的 `sau` 命令行，以及给 Codex、OpenClaw、Claude Code 等 Agent 读的 `skills/`。README 的快速开始已经从 CLI 和 Skill 讲起，Web 界面只在「历史 Web 版本说明」里出现。编辑判断：它适合手里有多个自有账号、愿意在终端里跑 Python 工具的人，不适合想要一个开箱即用网页后台的团队。
+
+## 它替掉了什么麻烦
+
+它替掉的是同一个视频或文章按平台逐个登录、改标题、传封面、点发布的重复劳动。README 没有讲项目出现前大家怎么做，以下旧流程是编辑判断：运营人员维护一张平台清单，逐个打开后台，视频要重传、文章要重排版，图文要重新选图，定时发布还得守着时间；账号一多，漏发和格式错误比内容本身更耗精力。
+
+README 把重复劳动收成三条命令：`upload-video`、`upload-article`、`upload-note`。视频覆盖绝大多数平台，文章支持大鱼号、雪球、知乎和微信公众号，图文支持抖音、快手、小红书、Facebook、Facebook Page 和 Instagram。每个平台仍保留自己的参数，例如 Bilibili 要 `--tid`，微博标题最多 30 字，虎扑标题 4 到 40 字，这些差异没有被抹平。
+
+和走官方 API 的方案相比，它更依赖浏览器自动化和 Cookie 会话。README 用 YouTube 解释原因：未通过 Google 合规审核的 API 项目上传的视频会被强制锁为私享、无法改公开，浏览器自动化没有这个限制，也和其他平台的 cookie 方案一致。编辑判断：它更像替人点网页，不是稳定的平台集成；页面一改就可能坏，但官方接口的门槛也因此绕开了。
+
+## 跑起来要几步
+
+跑起来要先准备 Python 环境和每个平台的一次登录，再用平台命令发布；README 没有在正文里内联完整安装命令，只指向 `docs/install.md`。README 的 Python 徽章写的是 3.10–3.12；Agent 引导建议优先使用 `uv`、`sau` CLI 和 `skills/`。装好后先给账号起一个本地别名，登录并检查会话：
+
+```bash
+sau douyin login --account creator
+sau douyin check --account creator
+```
+
+然后把命令换成目标平台。视频发布的基本形态是：
+
+```bash
+sau douyin upload-video --account creator --file videos/demo.mp4 --title "示例标题" --desc "示例简介"
+```
+
+文章和图文分别用 `upload-article` 与 `upload-note`，参数里要带内容文件和图片。想交给 Agent 操作，可以把仓库和 `docs/agent-bootstrap.md` 一起交给 Codex、OpenClaw 或 Claude Code；单个 Skill 也能用 `npx skills add dreammis/social-auto-upload --skill douyin-upload` 安装。
+
+预期结果是：登录会走二维码、短信或网页账号验证，会话存进本地账号文件；大鱼号文章在平台确认发表后即返回成功，README 明说不等待审核。常见卡点 README 列了几条：抖音触发短信二次验证时优先读根目录的 `verify_code.txt`，本地终端也可以直接输入；Bilibili 首次运行会自动下载并更新 `biliup`，二维码显示不全就打开当前目录的 `qrcode.png`；YouTube 要交互式登录 Google 账号，上传要等进度到 100% 再点发布；YouTube 被墙的地区要在 `conf.py` 设 `YT_PROXY`，因为 chromium 不吃系统代理，Facebook 系平台则用 `--proxy` 或对应环境变量；公众号文章最后一步需要管理员扫码；Markdown 主题文章首次使用要 Node.js 22+，先跑 `sau article setup`。
+
+## 它把复杂度放在哪
+
+复杂度主要放在账号会话和每个平台各自的网页流程上，而不是发布算法。README 说浏览器平台统一约定视频用 `title + desc + tags`、图片笔记用 `title + note + tags`、文章用 `title + content-file + source`，但这只是把参数收齐；真正难的是 18 个平台各自的登录、上传控件、标题限制、定时发布和二次验证。
+
+第一个抽象是账号文件。`--account` 是本地会话别名，一个名字对应一个账号文件，可以准备多个账号并按账号名并发执行任务。README 没有说明这些文件如何加密、存在哪里、过期后怎么处理。编辑判断：这是把登录态当本地凭据管理，便利换来泄露风险，账号文件应按密码级别保管。
+
+第二个抽象是平台适配层。CLI 命令按平台维护在 `sau_commands/`，发布流程在 `uploader/`；TikTok 是 Chrome 版实现、没有 `sau` CLI，Bilibili 则封装 `biliup` 并在运行时自动下载更新。README 没有点名浏览器自动化用的具体框架，只说浏览器自动化和 cookie 方案，所以不能把它简单等同于 Playwright。编辑判断：每接一个平台就多一份要跟着网页改的代码，平台的富文本、封面、定时和审核流程越复杂，维护成本越高。
+
+第三个抽象是内容形态分流。视频、文章、图文各走一条命令，文章还能把 Markdown 按 `default/grace/simple/modern/plain` 主题渲染成 HTML，但大鱼号只保留文字颜色、背景和近似字号，圆角和精确间距会走样。README 明确说 `sau article render` 只生成本地 HTML，`upload-article` 才真正发布。编辑判断：分流让参数更清楚，但同一条内容跨平台仍要按平台规则准备不同版本。
+
+第四个抽象是 Skill 分发。README 提供跨平台总入口和 18 个平台 Skill，`skills.sh` 已收录抖音 Skill；Skill 是给 Agent 读的操作说明，具体执行仍靠 CLI 或脚本。README 没有说明 Skill 与 CLI 的能力是否完全等价，只按平台分列「CLI / Skill」两栏，TikTok 就是有 Skill 没有 `sau` CLI 的例子。编辑判断：Skill 降低了让 Agent 代操作的门槛，但 Agent 最终仍要调用本地命令和真实账号，权限边界并没有因为包了一层 Skill 而变小。
+
+## 什么时候别用它
+
+不适合不能承担账号风险、需要官方 API 合规、或要求稳定 SLA 的场景。许可证本身不严：仓库主体是 MIT，18 个产品 Skill 按各自 `SKILL.md` 声明为 MIT-0，Bilibili 能力依赖的 `biliup` 和第三方运行时仍受各自许可证约束。
+
+最先要算的是平台风险。README 只写了短信二次验证、公众号管理员扫码这类流程性检查，没有给出各平台的频率限制、风控规则、封号处理或申诉路径。编辑判断：用浏览器自动化批量发布、尤其按账号名并发跑多账号，正好落在平台风控最敏感的区域；主账号、商业账号和需要长期积累权重的账号，不应直接拿它做无人值守发布。
+
+第二是凭据安全。README 说一个账号一个文件、可以多账号并发，但没有说明会话文件的加密、权限和清理方式。编辑判断：cookie 等同于登录态，拿到文件就能操作账号；共用电脑、备份目录、CI 缓存和 Git 仓库都可能成为泄露点，使用前要确认文件落点和访问权限。
+
+第三是维护成本。README 用 GitHub Release 和 CHANGELOG 记录版本，欢迎提交 Bug 和 PR，但没有承诺维护节奏、平台失效时的响应时间或兼容矩阵。编辑判断：这类项目真正的成本不在首次安装，而在平台改版后逐个修选择器；选择前先看它最近是否还在跟进你要用的平台。
+
+还有能力边界。Web 界面被标为历史版本，README 未说明它是否继续更新；TikTok 只有 Skill 没有 `sau` CLI；YouTube 定时发布标为「开发中」，知乎定时标为「实验性」；微信公众号发表末步仍要人工扫码，所以不是全自动。想完全离线、不能装 Python、或要一个网页后台搞定全部平台的用户，应另找方案。
+
+## 来源
+
+GitHub：[dreammis/social-auto-upload](https://github.com/dreammis/social-auto-upload)（README sha 6b92128e2975）

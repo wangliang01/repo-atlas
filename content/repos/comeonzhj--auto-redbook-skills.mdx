@@ -1,0 +1,84 @@
+---
+repo: "comeonzhj/Auto-Redbook-Skills"
+title: "给 Agent 装上小红书图文笔记的写作、排版与发布流水线"
+summary: "Auto-Redbook-Skills 用一套 Agent 技能加 Python/Node 脚本，把 Markdown 排成 8 套主题的小红书 3:4 卡片，并可通过创作服务平台 Cookie 可选地自动发布。"
+domains: ["文案写作", "设计"]
+forms: ["Skill", "CLI"]
+verdict: watch
+featuredAt: 2026-12-06
+readmeSha: "7ee54683b986d34d7f8a91d2b0d6952c468494ee"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+banner: "https://raw.githubusercontent.com/comeonzhj/Auto-Redbook-Skills/main/demos/playful-geometric/card_1.png"
+---
+
+## 它是什么
+
+Auto-Redbook-Skills 是一套给 AI Agent 用的小红书图文笔记生产技能，覆盖写文案、把 Markdown 排版成多张卡片，以及可选的自动发布。README 把它概括为一句话：自动撰写小红书笔记、生成多主题卡片、可选自动发布。它不是独立的 SaaS，也不是带界面的 App，而是一个装进 Agent 技能目录的仓库，外加几组可直接运行的 Python 和 Node.js 脚本。
+
+拆开看有三块。第一块是 SKILL.md，用来说明 Agent 该怎么用这套技能；编辑判断：写作环节由宿主 Agent 按这份说明完成，README 本身没有展开写作方法论，细节留给 SKILL.md 和 references/params.md。第二块是渲染脚本 scripts/render_xhs.py 和 scripts/render_xhs.js，把 Markdown 转成封面 cover.png 和正文卡片 card_1.png、card_2.png。第三块是发布脚本 scripts/publish_xhs.py，借小红书创作服务平台的登录态把图文发出去。
+
+README 称当前版本对渲染脚本和样式系统做过一次完整重构，并感谢 Cursor 辅助开发。它把 8 套主题（default、playful-geometric、neo-brutalism、botanical、professional、retro、terminal、sketch）和 4 种分页模式（separator、auto-fit、auto-split、dynamic）做成命令行参数，默认输出 1080×1440 的 3:4 图片。适合已经在用 Claude Code 等支持 Skills 的客户端、想让 Agent 批量产小红书图文的人。
+
+README 的结构清单还列了 scripts/render_xhs_v2.py，标注为 7 渐变色彩风格；正文只给了 render_xhs.py 的参数说明，没有给 V2 的命令示例，也未说明两套脚本的取舍。编辑判断：V2 更像实验分支，首次使用先走主脚本。README 也没有给出版本号或更新日期，只说明做过这次重构；编辑判断：它覆盖的工作流是「写一份 Markdown，然后渲染、发布」，不包括选题和数据复盘。
+
+## 它替掉了什么麻烦
+
+它替掉的是写文案、做图片、发笔记三头来回切换的手工活。按 README 的说明，原本一条小红书图文要先写稿，再用设计工具排成 3:4 的封面和多张正文图，最后登录创作服务平台逐张上传；图文一长就要手动拆页，主题一换就要重做模板，封面和正文还容易风格不一致。这个项目把 Markdown 当唯一源文件，渲染脚本负责拆页、缩放和套主题，封面与正文共用一套样式，发布脚本负责上传并填写标题、描述。
+
+痛点可以归成三条。第一是格式返工：正文超过一张图就要手工切，切完还常出现溢出或大块留白；README 用 auto-fit 的整体缩放和 auto-split 的按高度拆分来应对。第二是主题一致性：封面背景、标题渐变和正文卡片要分别配；README 称重构后封面、标题和正文背景都按主题自动匹配。第三是发布重复：标题、描述、图片顺序每次都要重填，脚本把它们收成命令参数。
+
+和同类方案的差别在打包方式。README 没有列竞品对照，也没有声称比谁快；编辑判断：它的特点是把渲染样式系统和小红书发布链路放在同一个技能仓库里，既能给 Agent 调用，也能当普通命令行脚本跑。要注意「自动撰写」并不是仓库内置了写作模型，README 没有说明它会调用任何模型服务，写作能力来自宿主 Agent，仓库负责的是排版和发布这两段确定性更强的工序。
+
+旧工作流还有一个隐性成本：内容锁在导出的图片里，改一句话就要重做整套图；Markdown 源文件让文案、分页和主题都能跟着 Git 版本化，重渲染的成本很低。README 未说明多语言和字体适配，编辑判断：目前主要按中文排版场景设计。
+
+## 跑起来要几步
+
+最少三步：装技能、装两套运行时依赖、按需配 Cookie；只做图可以跳过 Cookie。README 给了三种安装方式。Claude Code 用户先把本仓库添加为 marketplace，再装插件，然后执行 /reload-plugins：
+
+```bash
+/plugin marketplace add comeonzhj/Auto-Redbook-Skills
+/plugin install auto-redbook-skills@comeonzhj-Auto-Redbook-Skills
+```
+
+也可以直接对 Agent 说「拉取这个项目并安装其中的技能」，或者手动 clone 后把目录放进支持 Skills 的客户端，例如 Claude 的 ~/.claude/skills/、Alma 的 ~/.config/Alma/skills/、TRAE 的 .trae/skills/。
+
+依赖要装两套。Python 侧执行 pip install -r requirements.txt 和 playwright install chromium；Node.js 侧执行 npm install 和 npx playwright install chromium。README 说 Node.js 18+ 同时用于图片渲染和内置的小红书 Creator 请求签名。只渲染图片时，一条命令就够：
+
+```bash
+python scripts/render_xhs.py demos/content.md -m auto-split
+```
+
+产出是 cover.png 和 card_1.png 等文件。主题和分页怎么选，README 没有给决策表。编辑判断：内容长短难控先用 auto-split，想保持固定版式或做封面用 auto-fit，需要按段落精确控制用 separator，图片高度要跟着内容走再用 dynamic；主题更多是视觉口味，正式发布前挑一套在手机预览里确认字号和对比度。
+
+要发布，先把 env.example.txt 复制成 .env，填入 XHS_CREATOR_COOKIE。README 说明获取方式是浏览器登录小红书创作服务平台，F12 打开 Network 刷新页面，挑一个发往 creator.xiaohongshu.com 的请求，复制 Request Headers 里的完整 Cookie。然后运行 scripts/publish_xhs.py，传入标题、描述和图片。默认仅自己可见，加 --public 才公开；还支持 --post-time 定时、--topics 话题、--location 地点、--proxy 代理和 --dry-run 本地校验参数。README 说发布前要确保 pip 和 npm 两套依赖都已安装。
+
+常见卡点 README 列了几项：Cookie 过期后发布会失败，重新抓一次即可；短时间高频发布可能触发平台风控；图片默认尺寸为 1080×1440。编辑判断：首次运行还要下载 Chromium，渲染依赖本机中文字体，Windows 上最好先跑一遍 demo，看字体和换行是否符合预期。
+
+依赖安装里还有两个 README 未说明的点：Python 版本要求，以及不同系统的中文字体差异。编辑判断：Playwright 下载 Chromium 是最容易卡住的一步，发布参数里的 --proxy 只作用于发布请求，不解决浏览器下载；网络受限时要先单独把 Chromium 装好。
+
+## 它把复杂度放在哪
+
+复杂度集中在两层：把 Markdown 稳定渲染成 3:4 图片的样式系统，以及绕开官方开放平台的小红书 Creator 发布链路；写作本身反而被留在仓库之外。渲染这一层，README 的目录清单显示 assets 下有 cover.html、card.html、styles.css，致谢里写明 Playwright 负责浏览器自动化渲染；编辑判断：流程是把 Markdown 填进 HTML 模板，再由 Playwright 加载后截图。主题样式只控制排版和内层背景，统一结构分三层：外层浅灰 card-container、内层主题背景 card-inner、纯排版 card-content。
+
+分页模式是这个工具最需要理解的部分。separator 按 `---` 手动切；auto-fit 固定尺寸后整体缩放内容，避免溢出和大面积留白；auto-split 按渲染后的高度自动拆成多张；dynamic 让图片高度随内容变化，并受 --max-height 限制。默认 1080×1440、--dpr 2，可调宽度、高度和像素比。代价是每次渲染都要起 Chromium 进程，样式和字体问题也只能靠试渲染发现。
+
+发布这一层更重。README 说发布脚本已内置 Creator 纯 HTTP 签名、素材上传和发布链路，不依赖浏览器自动化、外部 API 服务或其他项目目录；仓库里的 vendor/xhs_publish_runtime 就是这套运行时。README 的致谢写明当前实现参考 Spider_XHS，基于提交 2030f5d 提取并内置，原来的 xhs 客户端发布实现已停用。编辑判断：这意味着发布能力建立在平台给网页端用的私有接口上，没有公开文档兜底，接口或签名一变就可能整体失效；定时发布 README 只说按本机时区处理时间并支持 13 位毫秒时间戳，未说明脚本是常驻等待还是交给平台调度，使用前应自行确认。
+
+渲染脚本有 Python 和 Node.js 两套，README 说参数基本一致，但没有说明两者在产物或速度上的差异；编辑判断：选一套维护即可，Node 侧反正要装，因为内置签名运行时依赖它。
+
+## 什么时候别用它
+
+账号风险优先于技术风险：README 在开头就要求使用前先了解小红书官方 3 月 10 日发布的「关于打击AI托管运营账号的治理公告」，链接指向 xhslink 短链；README 没有复述公告条款，也没有写年份。编辑判断：AI 生成内容加脚本自动发布，正是这类治理公告重点针对的形态，公开发布存在限流、删帖或封号风险；脚本默认仅自己可见，可以理解为作者留的风险缓冲，而不是合规背书。
+
+登录态是第二个约束。发布只支持小红书，且必须提供创作服务平台的 Cookie，这个 Cookie 基本等于账号控制权。README 提醒不要把 .env 提交或共享、过期要重抓、避免高频发布。编辑判断：Cookie 一旦泄露或被平台判定异常，损失的是账号本身，不只是这一条笔记。
+
+平台依赖是第三个。编辑判断：发布链路来自第三方对私有接口的复刻，README 未说明它会跟进接口变更，也未给出失败重试、发布日志或多账号方案；从 GitHub 仓库信息看，最近一次推送在 2026-08-13，距写这篇页面已近四个月，用之前应先跑 --dry-run 和一条仅自己可见的测试。依赖层面，Python、Node.js 两个运行时和 Chromium 都得装，维护成本高于纯 Python 或纯 Node 的单栈工具。
+
+内容质量同样要人把关。README 没有说明生成文案的准确性、事实核查或图片素材版权；编辑判断：把 Agent 产出直接公开发布前，至少人工过一遍标题、事实和敏感表述。如果只是偶尔把一篇现成图文搬到小红书，平台自带的创作工具更省事；这个项目的价值在批量、模板化和 Agent 自动化，单篇使用反而要付装两套环境的成本。
+
+许可证也要留意。README 末尾标注 MIT License © 2026，但仓库根目录没有 LICENSE 文件，GitHub 也未识别出许可证；编辑判断：真要商用或二次分发，最好先向作者确认。最后，README 未说明发布内容是否有合规审核或敏感词检查，也不适合需要企业级审批和多平台同步的团队；只想稳定写文案、不想碰账号的人，用它的渲染部分就够了。
+
+## 来源
+
+GitHub：[comeonzhj/Auto-Redbook-Skills](https://github.com/comeonzhj/Auto-Redbook-Skills)（README sha 7ee54683b986）

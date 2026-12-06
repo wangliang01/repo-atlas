@@ -1,0 +1,37 @@
+---
+repo: "OpenMontageInc/OpenMontage"
+title: "让编码 Agent 从研究一路做到成片的开源视频流水线"
+summary: "OpenMontage 把研究、脚本、素材、剪辑和合成拆成 12 条流水线，交给 Claude Code 等编码 Agent 用 100+ 工具驱动，最后由 Remotion、HyperFrames 或 FFmpeg 渲染成片。"
+banner: "https://raw.githubusercontent.com/OpenMontageInc/OpenMontage/HEAD/docs/images/backlot/board-live.png"
+domains: ["视频音频", "Agent"]
+forms: ["Skill", "CLI"]
+verdict: watch
+featuredAt: 2026-12-06
+readmeSha: "add26aa3313c01b3e9ff4cec52dbae0bfa0e58ff"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+OpenMontage 是一套让 AI 编码助手变成视频制作组的开源系统，README 自称「第一个开源、智能体驱动的视频制作系统」。它不是网页端的一键出片产品，也不是视频模型；仓库交付的是给 Claude Code、Cursor、Copilot、Windsurf、Codex 这类能读文件、能跑 Python 的助手使用的生产资料：Python 工具、YAML 流水线清单、Markdown 技能文件，以及 Remotion、HyperFrames、FFmpeg 三条渲染路径。README 的流水线表列了 11 条，分别是动画讲解、动画、数字人代言、电影感、切片工厂、纪录片蒙太奇、混合、本地化配音、播客再利用、屏幕演示和口播头；正文在免费能力一节又提到 character-animation，相加正好是 12 条，但宣传语只写「10+ production pipelines」。工具方面 README 称有 100+，按 video、audio、graphics、enhancement、analysis、avatar、subtitle 七个目录登记；另有 60+ 供应商集成和 700+ 技能与制作知识文件。它给已经在用编码 Agent、愿意用自然语言下单并接受中途审批的人用，而不是想找零代码 SaaS 的团队。
+
+## 它替掉了什么麻烦
+
+它替掉的是「一个提示词换一段视频」的单点工具，以及把研究、脚本、素材、剪辑、合成拆给不同软件手工接力的流程。README 说多数 AI 视频工具只给单条片段，OpenMontage 给的是一条端到端流水线；它还特意区分：很多「免费 AI 视频」其实是把静止图做成幻灯片，而它可以从 Pexels、Archive.org、NASA、Wikimedia Commons 等免费或开放素材建立 CLIP 可检索的语料，剪出真正有运动镜头的成片。第二个替掉的是「提示词猜谜」：README 称你可以丢给它一条喜欢的 YouTube Short、Reel、TikTok 或本地片段，它会分析转写、节奏、场景、关键帧和风格，先给 2–3 个差异化概念、工具路径、成本估算和一个小样。第三个是流程失控：研究被做成正式阶段，README 称写脚本前会跑 15–25 次以上网络搜索并把出处写进研究简报；提案、脚本、分镜、素材、发布都设人工审批门，检查点写入器会拒绝没有审批记录的「已完成」阶段。和同类方案的差别在编辑判断：它卖的不是模型，而是把模型和工具编成可审计流程的那层组织；代价是它不是全自动，而是持续找人签字。
+
+## 跑起来要几步
+
+装它需要四样东西：Python 3.10+、FFmpeg、一个打过补丁的 Node（22.x 的 22.23.4+、24.x 的 24.22.1+ 或 26.x 的 26.12.1+，`.node-version` 默认选 22.23.4），以及一个 AI 编码助手。README 的最短路径是克隆仓库、进入目录、跑 `make setup`；没有 make 的平台要手动建 venv、装 `requirements.txt`、进 `remotion-composer` 跑 `npm install`、装 `piper-tts`，再复制 `.env.example`。装完把目录交给编码助手，用一句自然语言下单即可。API key 全部可选：FAL、Atlas Cloud、Kling、Pexels、Pixabay、Unsplash、Suno、ElevenLabs、OpenAI、xAI、Google、火山 Ark、HeyGen、Runway 各管一段能力，加得越多工具越全；零 key 也能跑，靠 Piper 离线配音、开放档案素材、Remotion 或 HyperFrames 和 FFmpeg。首跑预期是助手做研究、生成图或找素材、写脚本配音、找免版税音乐、烧字幕、渲染，最后跑一遍 ffprobe、抽帧、音频和字幕自检才把成片交出来。README 点名的卡点只有一个：Windows 上 `npm install` 报 `ERR_INVALID_ARG_TYPE` 时改用 `npx --yes npm install`。它另外要求 pip≥26.2.2、certifi≥2026.10.19 并重启长跑进程，理由是 eMudhra 中间 CA 被攻破、需要更新证书库。README 未说明安装体积、首次安装耗时，也没有给出各平台的磁盘和内存门槛。
+
+## 它把复杂度放在哪
+
+复杂度主要不在代码，而在「让 Agent 按规矩干活」的那套文件。README 明确说没有代码编排器，AI 编码助手就是编排器；Python 只负责工具和持久化，所有创作决策、编排逻辑、评审标准和质检要求都写在可读的 YAML 清单和 Markdown 技能里。三层知识架构是：`tools/` 与 `pipeline_defs/` 说明「有什么」，`skills/` 说明「OpenMontage 要求怎么用」，`.agents/skills/` 放外部技术的深度知识，每个工具声明自己依赖哪些第三层技能。流水线固定走 research、proposal、script、scene_plan、assets、edit、compose，每一段配一个 stage director skill，Agent 读技能、调工具、自评、写检查点，并在创作节点找你要审批。新增工具只需继承 `BaseTool`，注册表自动发现；新增流水线是加一个 YAML 清单和一组分镜技能。渲染器在提案时二选一并锁定：Remotion 适合数据驱动、React 场景栈和逐词字幕，HyperFrames 适合 HTML/GSAP 动效、动态字排和 SVG 角色；中途静默更换被 README 定义为治理违规。供应商由一套七维评分器挑选，任务匹配占 30%、输出质量 20%、控制力 15%、可靠性 15%、成本效率 10%、延迟 5%、连续性 5%，结果和备选一起写进决策日志。预算也做成流程：先估、再预留、后对账，模式分 observe、warn、cap，默认单次超过 0.50 美元要确认、总额默认 10 美元封顶。代价是系统的「正确性」取决于模型是否真的读完并遵守几百个技能文件；README 未说明 700+ 技能如何按需加载、会占多少上下文或 token，也没有给出各流水线的实测成功率。编辑判断：可调试性做得很足，清单、检查点、日志都是明文，但稳定性押在 Agent 的服从度上，换助手可能换一套体验。
+
+## 什么时候别用它
+
+不适合想要不写命令、不配环境、点一下出片的人。它也并非自带大脑：README 说 Ollama、LM Studio 的本地大模型支持只是「coming soon」，当前必须外接一个能读文件、能执行 Python 的编码助手，助手本身的能力和计费不在项目内。许可证是 GNU AGPLv3，编辑判断：若打算嵌进闭源产品或提供网络服务，需要先让法务确认 AGPL 的传染范围，README 没有给商业授权入口。平台条件也硬：特定补丁版本的 Node、FFmpeg、Python 3.10+，Windows 还有 npm 的已知坑。成本上，零 key 能出片，但多数生成式路径要付费 API；README 展示的样例里有一条短片约 1.33 美元，另外两条 showcase 约 4 和 5 美元，预算按单次 0.50 美元审批、总额 10 美元默认封顶设计，长片或反复重生成会不断触碰审批门。隐私方面 README 未说明 API key、提示词、素材和生成结果如何存储与传输；能确定的是，用云供应商时内容会发往相应服务，敏感素材要自己评估。维护成熟度也要打折：README 自己说项目「built nights and weekends」，页面顶部在招早期用户，未给出版本号、支持周期或兼容矩阵，也未说明 12 条流水线是否逐条实测过。还有一个仓库身份疑问：README 里的克隆地址和社区链接仍指向 `calesthio/OpenMontage`，本次收录的是 `OpenMontageInc/OpenMontage`，README 未解释两者关系，编辑判断这可能是改名或迁移遗留，动手前先确认哪个是主仓库。最后，它不适合把人工审批当负担的自动化流水线，提案、脚本、分镜、素材、发布都默认停下来等人。
+
+## 来源
+
+GitHub：[OpenMontageInc/OpenMontage](https://github.com/OpenMontageInc/OpenMontage)（README sha add26aa3313c01b3e9ff4cec52dbae0bfa0e58ff）

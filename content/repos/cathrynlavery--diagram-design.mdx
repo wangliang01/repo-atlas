@@ -1,0 +1,67 @@
+---
+repo: "cathrynlavery/diagram-design"
+title: "让编码 Agent 画出 54 种不土味的自包含图表"
+summary: "一个给编码 Agent 用的图表设计 Skill：覆盖 54 种图型，用 4px 网格和语义化品牌 token 约束输出，交付可双击打开的自包含 HTML + SVG，并能重画 Mermaid、draw.io、Excalidraw 与 PlantUML。"
+domains: ["设计"]
+forms: ["Skill", "文档与模板"]
+verdict: recommend
+license: "MIT"
+banner: "https://raw.githubusercontent.com/cathrynlavery/diagram-design/main/docs/hero/hero-light.webp"
+featuredAt: 2026-12-06
+readmeSha: "1516918d8e5040d73135ee9f1efcc0942a0f66ab"
+readmeFetchedAt: 2026-12-06
+sources: [github]
+---
+
+## 它是什么
+
+它是给编码 Agent 用的一款图表设计 Skill，交付物是一个自包含的 HTML 文件，里面内联 SVG，双击就能在浏览器里打开。README 称它覆盖 54 种图表（架构、流程图、时序、状态机、象限、甘特、桑基、Wardley 等），每种有 minimal light、minimal dark、full-editorial 三套静态变体。它强调「无阴影、没有 Mermaid 味」，主张把图表做成有编辑设计感的成品，而不是渲染器的默认样式。
+
+从仓库结构看，它不只是几段提示词。README 的 Architecture 列出四层：`SKILL.md` 负责哲学、选型清单和检查表；`references/` 放着 style-guide、语义模式、动画、导入导出和每种图型的独立说明；`assets/` 有模板、54 种图各三个变体的示例和可在本地翻看的 gallery；`scripts/` 用 Python 做 draw.io / Mermaid / Excalidraw / PlantUML 解析、SVG/PNG/PDF 导出、几何校验和 MCP 服务。
+
+README 说它适配任何读取 Agent Skills 的宿主，列出的包括 Cursor、Claude Code、Codex、Qoder、GitHub Copilot、Gemini CLI、Cline、Windsurf、Amp、Pi、Kiro、OpenCode、Claude Desktop 和 Claude Cowork。目标用户是想把架构图、流程图、汇报图放进博客、幻灯片或文档，又不满意通用主题的人。README 说作者是 Cathryn Lavery，官方构建只来自这个仓库。
+
+## 它替掉了什么麻烦
+
+它替掉的是「向通用模型要一张图，拿回一个跟站点风格完全不搭的白底圆角框，然后要么去 Figma 手拖半小时、要么干脆不放图」的循环。README 的 Why I built it 把这套经历写得很直白：模型其实已经理解了内容，缺的是品味，于是作者把品味写成规则——一个强调色只给一两处重点、1px 细线、无阴影、所有坐标落在 4px 网格上。
+
+和 Mermaid / PlantUML 相比，差别在输入和产出：前者写文本、自动布局、用渲染器自带主题，产出的是能在 GitHub 上渲染的代码；Diagram Design 是对 Agent 描述，由 Agent 在 4px 网格上摆放，产出一个带内联 SVG 的 HTML，需要时再导出 SVG 或 PNG。和 draw.io / Excalidraw 相比，后者是手动画布、手动拖拽，改的时候回到画布；Diagram Design 是「再问一次 Agent」或直接改 SVG，并且能把已有的 draw.io、Mermaid、Excalidraw、PlantUML 文件重画成这套风格。
+
+它替掉的核心痛点不是「没有画图工具」，而是「产出的图没有统一视觉，且每次都要重新做排版决策」。设计规则固定成单一风格指南后，图与图之间才有了一致性。代价也写在 README 里：输出质量取决于所跑的模型，同一个提示词两次可能排出不同结果；成品不是可编辑的源格式，没有文本可在 PR 里 diff，也没有画布可拖框。README 自己说得很清楚：如果图要放在 Git 里、每个 sprint 都改，Mermaid 仍然更合适；Diagram Design 面向的是「准备发布出去的那张图」。
+
+## 跑起来要几步
+
+最少两步：把 Skill 装进一个能读 Agent Skills 的宿主，然后用一句自然语言让 Agent 画图。跨宿主安装用 `npx skills add cathrynlavery/diagram-design`；Claude Code 则走插件市场：
+
+```bash
+/plugin marketplace add cathrynlavery/diagram-design
+/plugin install diagram-design@diagram-design
+```
+
+Codex、GitHub Copilot、Factory Droid 各有自己的 `plugin marketplace add` 加 `plugin install` 组合，Pi 用 `pi install`，Kiro 从仓库子目录 URL 导入，OpenCode 则是把 `skills/diagram-design/` 复制或软链到对应 skills 目录。Claude Desktop 有一个额外门槛：它的 Skill 上传拒绝超过 200 个文件的 ZIP，所以要先在 checkout 里跑 `python3 scripts/build-claude-skill-zip.py` 生成裁剪包，再从 Customize → Skills 上传。
+
+装好后直接说话即可，例如「画一张我的应用架构图：前端、后端、数据库、Redis 缓存」，Agent 会先报出选用的图型、语义模式、尺寸和计划删减的内容，再写文件。预期结果是得到一个 `.html`，双击可离线打开；README 说常规输出除了 Google Fonts 没有别的网络请求，改用系统字体后连这一条也没有。
+
+常见卡点也写在 README 里：Claude Code 对第三方市场的自动更新默认关闭，需要在 `/plugin` 里手动打开；用 `npx skills add` 的独立安装不会跟随市场更新，要用 `npx skills update diagram-design`；Windows 没有开发者模式时软链会退回复制；PNG / PDF 导出和 MCP 的 `render` 需要 Playwright 与 Chromium，`check` 与 SVG 导出则只依赖 Python 3.9 以上。
+
+## 它把复杂度放在哪
+
+复杂度主要压在「渐进式披露的参考文件、一套不容商量的设计规则、以及输出后的几何自检」三处。README 说 Agent 启动时只看到 Skill 的名字和描述，命中请求才加载 `SKILL.md`；常规流程图只再加载一份 `type-flowchart.md`，行为复杂的图才加语义模式，动画再加动画契约。这样 54 种图型不会一次性塞满上下文，新增图型也不用改动其它文件。
+
+设计规则是这套东西的灵魂。README 的「设计系统」一段给出硬约束：一个强调色、每张图一到两个焦点、三套字体（Instrument Serif 做标题和斜体旁注，Geist 做节点名，Geist Mono 做端口、URL、字段类型等技术副标签）、1px 发丝线、无阴影、圆角不超过 10px、所有坐标宽度间距都能被 4 整除，目标密度 4/10。品牌适配不是让你猜十六进制色值，而是让 Agent 抓你的网站首页，抽出背景、正文色、次要文字色、卡片色、主品牌色和字体栈，映射成 paper / ink / muted / paper-2 / accent 等语义 token，写入 `style-guide.md`，并自动做 WCAG AA 对比度检查；README 说它还会生成一份 fidelity receipt，记录采样了哪些 URL、用了哪些颜色和字体、有没有回退。
+
+输出侧也把复杂度前置成了契约。静态产物是单文件 HTML + 内联 SVG，模板自带 `role="img"`、`aria-labelledby`、`<title>` / `<desc>`，ID 按图和变体加前缀，多个 SVG 内联到同一页也不撞名。动画是可选模式，默认 `none`；开启时只能用 `template-motion.html` 里那份经过审查的控制器，任意内联脚本会被拒绝，并遵守 `prefers-reduced-motion`。导入侧先把源文件解析成结构化中间层，再用 Format、Size、Detail、Audience 四个旋钮决定产物，最后给一份 fidelity ledger，明确列出合并、折叠、丢弃了什么；源坐标、源配色、源字体和渲染器布局一律不继承。
+
+这些复杂度并不是白拿的：你需要 Python 3.9+ 来跑几何校验、MCP 和 CI，需要 Playwright 才能导 PNG / PDF；54 种图型的参考文件和 gallery、README 计数之间还要靠 `verify-docs-sync.py` 保持同步。编辑判断：它把「好看」拆成了可执行、可校验的规则，所以比纯提示词稳定，但稳定性仍然建立在模型愿意遵守这些规则的前提上。
+
+## 什么时候别用它
+
+如果你的图要频繁改动、要进 Git diff、要拖拽编辑，就不该用它。README 自己在 When not to use 里划了边界：活在 Git 里、每个 sprint 都变的图用 Mermaid，因为它能 diff、GitHub 能直接渲染；推文或终端里的快速 Unicode 图用 wiretext 一类 Skill；列表用表格或要点；前后对比用表格；只有一个框的「图」直接写一句话。它还建议动笔前先问：读者从这张图里得到的信息，会比一段写好的文字更多吗？如果不会，就别画。
+
+模型依赖是第二个门槛。README 明确说输出质量取决于所跑的模型，同一个提示词两次布局可能不同。这意味着它不适合要求逐像素可复现、或者要把生成结果纳入严格快照测试的流程。它也不是可编辑的源文件：没有文本可 diff，没有画布可拖动，后续修改要么重新问 Agent，要么直接改导出的 SVG。
+
+许可证方面，README 的徽章标注 MIT，并链接到 LICENSE；图标部分注明取自 Tabler Icons（MIT）和 Simple Icons（CC0）。网络与隐私方面，README 说静态图默认只请求 Google Fonts，改用系统字体后不发起任何网络请求，并指向 PRIVACY.md 说明 Skill 会发送什么；品牌适配会主动抓取你给的网站首页，这是它的功能本身，不是隐藏行为。运行环境方面，几何校验、MCP 服务和 GitHub Action 都需要 Python 3.9+，GitHub 托管 runner 自带；PNG / PDF 导出要额外装 Playwright 和 Chromium；Claude Desktop 有 200 文件上限。README 未说明各宿主的最低版本要求，也未给出跨宿主的兼容矩阵；编辑判断：跨多个 Agent 使用的团队需要自己逐一验收，尤其是自动更新和软链行为。
+
+## 来源
+
+GitHub：[cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design)（README sha 1516918d8e5040d73135ee9f1efcc0942a0f66ab）

@@ -1,0 +1,87 @@
+---
+repo: "volcengine/OpenViking"
+title: "把 Agent 的知识、记忆和技能装进一个可浏览的 viking:// 文件系统"
+summary: "OpenViking 是火山引擎开源的 Agent 上下文数据库，用 viking:// 虚拟文件系统统一管理知识、记忆与技能，并提供目录级检索、会话归档和多种 Agent 接入。"
+domains: ["Agent", "后端"]
+forms: ["自托管服务", "CLI"]
+verdict: watch
+featuredAt: 2026-12-06
+readmeSha: "b6590c7b4a900b53ad924a159df0698997edf52c"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+banner: "https://raw.githubusercontent.com/volcengine/OpenViking/main/docs/images/studio-filesystem.png"
+---
+
+## 它是什么
+
+OpenViking 是火山引擎开源的 AI Agent 上下文数据库，把 Agent 的知识、记忆和技能统一放进一个挂载在 `viking://` 下的虚拟文件系统。README 说它用「一个文件系统装下 Agent 所知道的一切」：resources 放文档、代码和网页，memories 放用户偏好与经验，skills 放任务该怎么做；每一类都带 `viking://` URI，既能浏览也能检索。
+
+和普通数据库不同，README 强调 Agent 可以像操作文件一样用 `ls`、`tree`、`read`、`write`、`grep` 导航，人也能打开任意目录查看和编辑 Agent 到底记住了什么。每个目录都带生成的摘要，Agent 先扫摘要再决定读哪份全文。
+
+README 说它的组成包括：一个 OpenViking 服务、随 `openviking` 包附带的 `ov` CLI、Web Studio、面向 macOS 与 Windows x64 的桌面应用（beta）、构建在它之上的 VikingBot、Python / Go / TypeScript 三套 SDK、HTTP API，以及覆盖 Claude Code、Codex、Cursor、TRAE、OpenCode、Kimi Code 等十余个编码 Agent 的插件与 MCP 接入。README 未说明各组件各自的版本节奏，只在 benchmark 里点出当前评估版本为 0.3.22。
+
+它适合需要让编码 Agent 跨会话保留偏好的个人、要把知识库与 Agent 连起来的团队，以及想自建上下文存储的开发者。README 另外列出由火山引擎和 BytePlus 托管的两条商用服务。
+
+## 它替掉了什么麻烦
+
+它替掉的是「Agent 记忆是黑盒、检索只能扫整个向量池」。README 的原话是：大多数 Agent 记忆是黑盒，文本进去、embedding 出来，没人能看清究竟存了什么。
+
+旧做法有两个具体麻烦。其一是内容不可见也不可改：记忆混在向量库里，用户没法确认 Agent 记对了没有。其二是检索范围失控：扁平向量池无法限定到某个项目或某段记忆，查一次要翻全索引。OpenViking 把上下文变成可浏览、可编辑的目录，并让语义搜索只落在指定子树，README 称这就是「搜一个目录，而不是搜整个索引」。它还按 L0 一句话摘要、L1 概览、L2 全文三层加载，先读摘要再读原文。
+
+另一个被替换的习惯是「会话结束就散」。README 说提交一个 session 会把对话归档，并把记忆抽成可查看、可编辑、可合并的 Markdown；启用 VikingBot 后，`ov compile` 还能把素材整理成 wiki、知识图谱或报告。
+
+同类方案上，README 没有逐项对比其他记忆产品，只用自报 benchmark 说明收益：在 LoCoMo 长对话记忆上，OpenClaw、Hermes、Claude Code 三种集成接入后都到 80–83%，而原生记忆是 24–57%；输入 token 降 34.3–91.0%，查询延迟降 58.45–66.10%。tau2-bench 上，经验记忆让 retail 任务成功率提升 6.87 个百分点、airline 提升 11.87 个百分点。这些数字来自 README 自己的 0.3.22 评估，复现脚本在 `benchmark/` 目录。
+
+## 跑起来要几步
+
+最少两步：先有一个 OpenViking 服务，再把 Agent 接上去。
+
+自建服务的 README 前置条件是 uv、Python 3.10+，以及一个同时提供 embedding 模型和 VLM 的模型提供方。安装并初始化：
+
+```bash
+uv tool install openviking --upgrade && openviking-server init
+```
+
+`init` 会写 `~/.openviking/ov.conf`，支持 Volcengine、OpenAI、Codex OAuth、Kimi、GLM 和本地 Ollama。服务在前台运行，终端不能关。
+
+如果不想自己跑模型，README 给了托管入口：Volcengine 的 OpenViking Service 前 50 个文件免费，BytePlus 提供亚太（Johor）实例；在设置向导里选对应服务后填 API key，必须是 user key，root key 不能读写记忆。设置向导也能直连自建服务器。
+
+服务起来后先用 CLI 验证：
+
+```bash
+ov status
+ov add-resource https://github.com/volcengine/OpenViking
+ov task status TASK_ID
+ov ls viking://resources/
+ov find "what is openviking"
+```
+
+再装 Agent 接入。官方 installer 是 `curl -fsSL https://openviking.ai/install | bash`，它会检测本机已装的编码 Agent，逐个接好；装完重启 Agent。Claude Code 可用 `/openviking-memory:ov` 验证，Codex 首次启动会停在 `Hooks need review`，选 `Trust all and continue`。installer 需要 macOS 或 Linux、Node.js 18+ 和 curl，不需要 sudo；Windows 用户只能用 beta 桌面应用。
+
+常见卡点很明确：记忆在后台处理，刚说完马上去新会话找，找不到属正常；服务在前台运行，关掉终端就停了；README 未说明是否提供 systemd 或开机自启模板。
+
+## 它把复杂度放在哪
+
+复杂度放在「目录即上下文」的三层摘要与目录内检索，以及一整套模型依赖和多租户运维上。
+
+第一层是目录摘要。README 说语义处理过的目录会生成 `.abstract.md`（L0，一句话）和 `.overview.md`（L1，结构与要点），原文是 L2，只在需要时读取。这让 Agent 用摘要做相关性判断，减少把整份文件灌进上下文。第二层是目录内检索：`find` 直接执行查询，`search` 依据会话上下文规划检索；配合目录范围解析，搜索可以先锁定项目或记忆子树再排序。README 提到论文里的 TrieHI 就是负责在向量排序前解析目录范围。第三层是统一 URI：resources、memories、skills、peers 都在 `viking://` 下各有路径，Agent 用同一套文件命令访问。
+
+数据流上，会话被提交后归档成文件，记忆抽取在后台进行；VikingBot 作为建在其上的 Agent 框架，可以再跑 `ov compile` 做上下文编译。服务面则有账号与用户隔离、可选的 resource ACL、authentication，以及 HTTP API 和三语言 SDK。
+
+README 把代价写得很直白：它需要 embedding 模型和 VLM，摘要生成和记忆抽取都是模型的活，模型质量与调用成本直接影响体验。后台处理意味着写入不是立即可见的。编辑判断：把上下文做成文件系统确实换来了可读性，但也多出一层需要维护的派生物——摘要和索引是否随源内容同步更新，README 未说明，这是自托管时要自己验证的点。
+
+## 什么时候别用它
+
+如果你不愿长期跑一个依赖 embedding 与 VLM 的常驻服务，或者你的项目不能接受 AGPLv3，就不该选它。
+
+许可证是第一个门槛。README 说主项目（Server、Frontend、VikingBot）用 AGPLv3；SDK、CLI、plugins 与 examples、框架适配分别用 Apache 2.0，Hermes 插件保留 MIT。它还额外规定：禁止整体改写并重新开源，把全部或大部分代码翻译成另一种语言需要火山引擎书面授权。
+
+第二个门槛是模型与平台。服务没有 embedding 模型和 VLM 就起不来，README 的 benchmark 用的是 Doubao 2.0 Pro 加 Doubao-embedding-vision-251215。一键 installer 只覆盖 macOS 与 Linux，Windows 只能走 beta 桌面应用；README 未说明最低内存与磁盘配置，也没给各发行版兼容矩阵。
+
+第三个是隐私与运维。README 要求对外暴露前先配置 authentication，并支持用户隔离与可选 ACL；编辑判断：用 Volcengine 或 BytePlus 托管，等于把 Agent 的知识与记忆交给服务方，敏感项目需要先算清这笔账。自托管则要自己承担前台 Python 服务的部署与升级，README 给了 Docker 与部署指南，但未给出容量、并发和备份指标。
+
+最后是不适合谁：只想给单个聊天加一点记忆、又不愿维护服务的人，用更轻的本地记忆方案更划算；桌面应用目前是 beta，README 未说明 1.0 时间表，追求稳定交付的团队更适合先观望。
+
+## 来源
+
+GitHub：[volcengine/OpenViking](https://github.com/volcengine/OpenViking)（README sha b6590c7b4a90）

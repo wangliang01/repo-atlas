@@ -1,0 +1,78 @@
+---
+repo: "zenvyzenshiro/zenlink"
+title: "在 Windows 上投屏并控制 iPhone、iPad 与 Android"
+summary: "ZenLink 用一个 Rust 写的 exe 把 iPhone、iPad 和 Android 画面投到 Windows，支持 USB、Wi-Fi 与 AirPlay，带硬件解码、同步声音和 OBS 采集优化。"
+domains: ["视频音频", "学习办公"]
+forms: ["桌面应用"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "9d356aa51317b4e904b434ff2bc22b1bc109dc7f"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+ZenLink 是一个 Windows 桌面投屏应用，把 iPhone、iPad 和 Android 的屏幕投到电脑上，采集、硬件解码、渲染、声音和 Android 控制都收在一个 Rust 写的 ZenLink.exe 里。README 称 iPhone / iPad 能做到 60 fps，Android 最高 120 fps；有线和 Wi-Fi 都支持，Android 端不需要装 App，项目免费开源，许可证为 GPL-3.0。
+
+它提供五种连接路径：Apple Driver（有线或 Wi-Fi，用 Apple 自己的驱动，可触控、键盘和按键控制）、ZenLink Studio 有线（libusb0 走 QuickTime 采集，只有画面和声音）、ZenLink Studio 无线（把电脑变成 AirPlay 接收端，iPhone 在控制中心选 ZenLinkStudio）、Android 有线和 Android 无线。后两者走 Google 的 adb 和官方 scrcpy server，画面、声音、剪贴板、鼠标键盘和应用启动器都能用。README 只明确写了 Android 端不装 App；iPhone / iPad 侧描述的是 Apple 自带驱动、QuickTime 协议和系统 AirPlay，没有提到要安装 ZenLink 客户端。
+
+功能包括设备选择器、把 PC 文件拖进窗口、Alt+C 用 Windows OCR 复制手机屏幕文字、静默熄屏、唤醒解锁、系统托盘，以及为 OBS 的 Game Capture 做的帧节奏。README 说从 2.5.12 起不再带 Python helper，安装包 9.3 MB。作者是 Zenvy Zenshiro，当前版本 2.5.17。
+
+适合谁：需要在 Windows 上录手机画面、做直播、把手机当受控副屏，或者频繁在电脑和手机之间搬文字与文件的人。README 未说明它面向谁；编辑判断：从安装向导和多语言界面看，适合愿意按提示配置一次、之后日常使用的普通用户。
+
+## 它替掉了什么麻烦
+
+它替掉的是在 Windows 上投手机屏幕时，装一堆手机端 App、手敲 adb 命令，或者忍受掉帧、没声音和音画不同步的麻烦。README 没有回顾这些旧做法，只列了它依赖的上游项目；因此下面的痛点描述是编辑判断。
+
+过去 iPhone / iPad 投 Windows，常见路径是 iTunes 或 QuickTime 加第三方工具，不少商业方案还要求在手机装客户端；Android 的标准答案是 scrcpy，但要在命令行里开 USB 调试、准备 adb、记参数，对非技术用户门槛不低。三个痛点最典型：手机端依赖越少越好；投到 OBS 后窗口采集容易掉帧，设备一转屏画面就断；画面有了声音却对不上，或者干脆没有声音。
+
+ZenLink 的处理方式是把这些路径包进同一个界面。README 说 Android 端什么都不装，ZenLink 只在会话期间把官方 scrcpy server 推到手机，结束后移除；iPhone / iPad 走 Apple 自带驱动、QuickTime 协议和系统 AirPlay。OBS 方面它宣称 Game Capture 能保持顺滑并扛住旋转。声音走原生 WASAPI 并做唇形同步，README 在特性表写约 22 ms，实测环境写约 23 ms。
+
+和同类方案的差别是「一个 exe 里放五条路径」，并且明确分成「要控制」和「只要画面」两类：Apple Driver 能触控，ZenLink Studio 免开发者模式但不能控制。README 还列了上游项目：Pane、pymobiledevice3、quicktime_video_hack、scrcpy、UxPlay 和 playfair。编辑判断：它省掉的是拼装与调试成本，代价是把系统版本和驱动条件都收进了自己的支持矩阵。
+
+## 跑起来要几步
+
+最省事是下载 Setup.exe 或 Portable.exe，打开后选设备类型、把手机连一次、点开始；不用在手机装 App，但 iPhone 和 Android 各自要先满足调试或驱动条件。
+
+前置条件按平台分。README 说 Windows 侧需要 Windows 10 1809+ 或 Windows 11 的 64 位版本，不需要 WebView2 和 Visual C++ 运行时；Windows N 版要补装微软的 Media Feature Pack。iPhone / iPad 需要先装 Microsoft Store 的 Apple Devices 或 iTunes，提供 Apple 的 USB 驱动和 Apple Mobile Device Service；Apple Driver 模式还要求 iOS 17 以上并打开开发者模式，连接时点「信任此电脑」。Android 侧要求 5.0 以上、打开 USB 调试、接数据线并在手机上点允许，声音需要 Android 11 以上；第一次选 Android 时 ZenLink 会提示下载 Google 官方 adb，约 8 MB。
+
+安装有四条路：Setup.exe、被 Windows 11 Smart App Control 拦住时用 Setup-Direct.exe、绿色版 Portable.exe、以及下载 Manual.zip 后跑 Start ZenLink.bat。从源码跑要装 Rust：
+
+```powershell
+git clone https://github.com/zenvyzenshiro/zenlink.git
+cd zenlink
+.\"Start ZenLink.bat"
+```
+
+首次运行会编译（源码方式）、安装 Apple Devices，并申请 AirPlay 需要的防火墙放行。之后按五步走：选 iPhone / iPad 或 Android；按平台准备设备；点「开始投屏」；需要的话选择声音输出、切到 Wi-Fi、保存解锁密码，或把窗口加进 OBS。README 说每个缺项都会在界面上写明怎么补，日志在 %LOCALAPPDATA%\ZenLink-Next\logs。
+
+常见卡点有五类。Smart App Control 拦安装包，改用 Direct 版；iOS 17–26 的 Apple Driver 需要 Hybrid Control，README 标注实验性且只做过模拟测试，真机只验证了 iOS 27 的 iPad；iOS 16 及更早只能用 ZenLink Studio，没有触控；开发者模式开关不出现时，README 建议先用 3uTools 的实时屏幕功能触发一次；部分三星手机需要厂商 USB 驱动。想跑测试可执行 cargo test --workspace，不需要真机，README 提供了 AirPlay 模拟脚本。
+
+## 它把复杂度放在哪
+
+复杂度放在「五种采集路径各自的协议」和「把画面、声音、输入统一进同一条硬件解码与渲染管线」这两层。
+
+Apple Driver 模式走 Apple 的 CoreDevice：RemoteXPC / RSD 隧道取 DisplayService 的 HEVC 流，码率约 4–6 Mbps，这是 README 说的设备上限，触控和键盘走 CoreDevice HID。Wi-Fi 只需先用线连一次让 ZenLink 自动配置，之后它自己找设备，README 特别说 Windows 收不到 Bonjour 回应也能找到。
+
+ZenLink Studio 有线换了一条完全不同的路：用 libusb0 直接说 QuickTime 采集协议，拿 H.264 原分辨率，12–30 Mbps，README 实测 iPad 11 代 2360×1640、52–56 fps，最高约 56 fps。Studio 无线则把 ZenLink 做成 AirPlay 接收端，设备自己的 HEVC / H.264 流原样透传，实测 3108×2160、约 46 fps、画面延迟约 16 ms。Studio 两种模式都只传画面和声音，不传输入。
+
+Android 侧是 adb host 协议加 scrcpy 协议：ZenLink 把官方 scrcpy server v5.0.1 推到手机，通过 adb 读视频、音频和控制 socket，默认 H.264，只有手机和 Windows 都能解时才用 H.265，失败自动回退，最高 120 fps。渲染统一进 Media Foundation 硬件解码和 Direct3D 11 swap chain，界面用 Slint；声音走 WASAPI，带自适应缓冲、唇形同步和 Wi-Fi 抖动缓冲，这也是它敢把「音画一起到」写进特性表的原因。
+
+另一个关键抽象是 iOS 17–26 的 Hybrid Control：Apple 的屏幕服务从 iOS 27 才发帧，但旧系统仍接受流请求，而 CoreDevice HID 只有在这个流打开时才送触控。ZenLink 就开一条丢弃数据的流占住输入通道，画面改走 AirPlay，触控按设备方向映射；两条路径同时跑，libusb0 全程不参与。它会先查设备的服务列表，控制开不起来就保留画面并显示 Mirroring Only。驱动管理也做了保护：装 libusb0 前要 UAC、先备份、失败回滚，并承诺不会在 Apple 驱动上叠加过滤驱动。代价是路径多、失败面也多，Hybrid 这条还没有真机验证，且 README 明确说不能强制设备旋转、也不能让 Windows 冒充蓝牙键鼠。
+
+## 什么时候别用它
+
+如果你的电脑不是 Windows、手机是 iOS 16 及更早又需要触控，或者你要把代码并进闭源产品，就别把 ZenLink 当默认答案。
+
+平台边界很硬。README 写的是 Windows 10 1809+ / Windows 11 64 位，没有 macOS 或 Linux 宿主；Windows N 版还要补 Media Feature Pack。iOS 兼容矩阵里，iOS 16 及更早只能用 Studio，只有画面和声音；iOS 17–26 的 Apple Driver 是实验性的 Hybrid Control，README 注明只有模拟测试；真机验证的是 iOS 27 的 iPad 11 代。也就是说，主力设备停在 iOS 17–26、又必须触控的人，实际是在用未经验证的路径。
+
+Studio 有线会替换 Apple 驱动。README 说它把设备的驱动换成 libusb0，需要管理员权限；换完 iTunes 和 Apple Devices 看不到设备，要用设置里的「Restore Apple driver」还原，再拔插一次线。不愿意碰驱动、或有其他 Apple 工具依赖这台电脑的人，应该只用 Apple Driver，或者干脆不用。Studio 的两种模式都只能看不能控；README 也明确说不能强制旋转，Windows 也不允许应用冒充蓝牙键鼠。
+
+Android 的坑少一些，但声音要 Android 11 以上，个别厂商（如三星）要装 USB 驱动。许可证是 GPL-3.0-or-later，README 写明不提供任何担保；编辑判断：若要嵌入闭源分发，需要先确认 GPL 的义务，它不是那种可以随手塞进商业客户端的库。
+
+隐私方面 README 说视频、声音、OCR 和击键都不离开本机，没有遥测；Alt+U 保存的密码用 Windows DPAPI 按当前账户加密。首次选 Android 会从 Google 下载 adb，带 SHA-256 和签名校验，应用内更新也会查 GitHub，所以并非零联网。README 未说明最低 CPU / GPU、其他设备上的延迟，也没有给出 Windows 版本之外的完整兼容矩阵；编辑判断：这些数字来自作者自己的 iPad 和 PC，换设备后要复测。
+
+## 来源
+
+GitHub：[zenvyzenshiro/zenlink](https://github.com/zenvyzenshiro/zenlink)（README sha 9d356aa51317b4e904b434ff2bc22b1bc109dc7f）

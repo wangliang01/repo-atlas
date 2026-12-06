@@ -1,0 +1,73 @@
+---
+repo: "unslothai/unsloth"
+title: "在本地跑模型、做微调的桌面应用，底下是一套 Python 库"
+summary: "Unsloth 把本地模型推理、微调、数据集和导出包成桌面应用与 Web UI，底层仍是可 pip 安装的 Python 库；README 自报训练快 2 倍、显存省 70%。"
+banner: "https://raw.githubusercontent.com/unslothai/unsloth/main/images/unsloth-desktop-qwen4.png"
+domains: ["AI 工具", "后端"]
+forms: ["桌面应用", "SDK 与库"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "ffb9422243de08864bb853bce0d9d28726334031"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+Unsloth 现在是一套「桌面应用 + Web UI + Python 库」的三层产品，不再只是一套微调库。README 开篇自称它是第一个既能跑模型、又能训练模型的桌面应用；同一份 README 又说明它有三种用法：推荐的 Unsloth Desktop 桌面端、Unsloth Studio 网页界面，以及代码方式的 Unsloth Core。三者共用一套本地环境，不是三个互不相干的项目。
+
+README 说它支持运行和训练 LLM、MLX、GGUF、NVFP4、FP8、扩散模型、决策模型、嵌入模型和音频模型，举出的模型包括 Qwen4、Qwen3.8、GLM-5.3-Flash、Kimi K3、Qwen-Image-2.1、MiniMax-H3、DeepSeek-V4 和 Gemma 4。训练侧覆盖强化学习、LoRA、QLoRA、全量微调、预训练、GRPO、DPO 和 FP8，导出侧支持 GGUF、NVFP4、FP8 等格式。它还带数据集构建、图像与视频扩散、浏览器与电脑操作、RAG、局域网访问和 OpenAI 兼容 API。
+
+适合谁：想在自己电脑上跑开源模型、又不想从 transformers 和 CUDA 环境开始搭的人；想把本地模型接进 Claude Code、Codex 等编码 Agent 的人；以及要微调一个小模型再导出 GGUF 的个体开发者。README 的引用信息写明项目从 2023 年开始，作者是 Daniel Han、Michael Han 和 Unsloth 团队。
+
+## 它替掉了什么麻烦
+
+它替掉的是「为了跑一个本地模型、微调一个开源模型，先花半天折腾 Python 环境、显卡驱动和显存」的麻烦。README 没有回顾过去的具体做法，以下痛点描述是编辑判断：常见路径是直接写 transformers、TRL、PEFT 脚本，自己处理依赖冲突、混合精度、量化、显存不足和导出格式，每一步都能卡住不熟悉训练栈的人。
+
+三个具体麻烦。第一是显存：全量微调一个 7B 到 20B 模型，对个人显卡通常不够，量化又会带来精度和兼容性问题。第二是速度：朴素训练脚本的吞吐低，调一轮要等很久。第三是后端碎片化：NVIDIA、AMD、Intel、CPU、Vulkan 各自要装不同的 PyTorch 和推理后端，Windows 上尤其容易装错版本。
+
+它和同类方案的差别在「把跑和训放在同一个壳里」。README 感谢 llama.cpp 让用户运行和保存模型，感谢 Hugging Face 的 transformers 和 TRL，说明 Unsloth 并没有另起一套模型格式，而是在这些既有组件上做加速和封装。README 自报训练比常规方法快 2 倍、显存少 70%，并声称不损失精度；notebook 表里还列出不同模型 1.5 到 2 倍、省 20% 到 80% 的单项数字。这些都是 README 自报，不是独立评测。
+
+## 跑起来要几步
+
+三条路选一条：装桌面应用、跑一行安装脚本进 Web UI、或者用 uv 装 Python 库。桌面端最省事，README 提供 Windows x64/ARM64 的 exe、macOS 的 dmg、Ubuntu 的 deb 和 AppImage 下载，也可以用 winget 或 Homebrew 安装。Web UI 走安装脚本：
+
+```bash
+curl -fsSL https://unsloth.ai/install.sh | sh
+```
+
+Windows 用 `irm https://unsloth.ai/install.ps1 | iex`，装完执行 `unsloth studio` 启动。Docker 用户拉 `unsloth/unsloth` 镜像，AMD 用单独的 `unsloth/unsloth-rocm`；只跑 notebook 可以用 `unsloth/unsloth:core` 标签。
+
+只要库、不要界面的，用 Core 方式装。Linux 和 WSL：
+
+```bash
+uv venv unsloth_env --python 3.13
+source unsloth_env/bin/activate
+uv pip install unsloth --torch-backend=auto
+```
+
+Windows 要先装 Python 3.13 和 uv，激活环境后先 `uv pip install torchao`，再装 unsloth。README 特别提醒这个顺序：`--torch-backend` 只在 PyTorch 索引里找 torchao，Windows 索引没有新版，一步装会悄悄解析到旧版 Unsloth。装好后的第一个验证是启动界面或 `import unsloth`，再把一个模型名交给 `unsloth start claude --model ...`，看 Agent 能否连上本地模型。
+
+常见卡点：公司电脑的终端防护会拦 `irm ... | iex`，README 建议改用 winget；桌面端默认端口 8888，可用 `UNSLOTH_DESKTOP_PORT` 改到 1024–65515，端口被占会顺延 20 个；AMD 和 Intel 显卡要按各自的指南装，不要套 NVIDIA 的步骤。显存方面，README 没有给出最低显存或内存门槛，只给了「省 70% 显存」的自报数字和几个 16GB、24GB 显卡的选项说明；编辑判断：能跑多大的模型仍取决于具体模型和量化方式，别把「省 70%」当成任何显卡都能训 20B。
+
+## 它把复杂度放在哪
+
+它把复杂度放在后端选择和本地环境管理上，训练与推理的调用被收进界面和统一命令。README 没有展开内核实现，只说明底层依赖 llama.cpp、transformers、TRL、PyTorch 和 TorchAO；编辑判断：真正的工程难点不在界面，而在让同一套安装脚本识别 CUDA、ROCm、Vulkan、CPU 和 Apple MLX，并挑对 PyTorch 与 llama.cpp 的构建。
+
+具体机制可以看环境变量。`UNSLOTH_NO_TORCH=1` 跳过 PyTorch，进入纯聊天模式，只支持 GGUF 和 Apple Silicon 上的 MLX；`UNSLOTH_LLAMA_CPP_BACKEND` 单独选择 llama.cpp 的 vulkan、cpu、cuda、rocm 或 auto 构建，PyTorch 另算；AMD RDNA 4 显卡默认走更快的 Vulkan 解码，`UNSLOTH_RDNA4_VULKAN=0` 可以切回 ROCm。安装器还会装可选的 audio.cpp 处理语音和音乐模型，失败不阻塞主流程。
+
+数据流是「模型缓存 → 数据集 → 训练 → 导出 → 服务」。模型默认缓存在 Hugging Face 的 hub 目录，数据集可以从 PDF、CSV、DOCX 构建，训练完导出 GGUF、NVFP4 或 FP8，再通过 OpenAI 兼容 API、局域网或 Cloudflare 隧道提供给别的工具。代价是磁盘和环境体积：一套 Python 3.13 虚拟环境加 PyTorch 不小，安装器默认保留上一套环境以便回滚，除非加 `--no-rollback`。
+
+第二个代价是安全默认值。README 明确写「服务端工具默认开启，小心」，对外暴露时要设密码或用 `--disable-tools`；`--secure`、Cloudflare 或非 loopback 的 `-H` 会要求管理员密码。编辑判断：这是把便利放在安全前面的设计，本机自用没问题，放到公网前要手动收紧。
+
+## 什么时候别用它
+
+要闭源分发带界面的服务、或者手头没有可用 GPU，先别用它。许可证是双许可：README 说核心 Unsloth 包是 Apache 2.0，Unsloth Studio 这类可选组件是 AGPL-3.0。编辑判断：只调用核心库做闭源产品，Apache 2.0 比较宽松；改 Studio 界面并对外提供服务，就要按 AGPL 承担开源义务。README 没有说明是否提供商业授权，也没有写额外的商用限制，这一点要用之前自己确认。
+
+硬件上 README 说支持 Windows、Linux、WSL、macOS，多卡，以及 NVIDIA、AMD、Intel GPU、CPU 和 Vulkan；但没有给出最低显存、内存、磁盘和显卡架构清单。编辑判断：只用桌面端聊天，核显或 CPU 也能跑小量化模型；要认真微调，还是得有足够的显存，README 的「省 70%」不能替代具体模型的门槛。
+
+不适合谁：需要托管式多租户推理、弹性扩容和团队配额的人，应该用云训练或推理服务，而不是在一台机器上装全套；只想调 API、不愿维护 Python 环境的人，桌面端虽然降低门槛，但仍然要下载模型和管理缓存；把 AGPL 界面嵌进商业产品的人，要么接受开源义务，要么只取 Apache 2.0 的核心库。README 也未说明长期支持周期和各平台的版本要求，跨平台团队要自己验证。
+
+## 来源
+
+GitHub：[unslothai/unsloth](https://github.com/unslothai/unsloth)（README sha ffb9422243de08864bb853bce0d9d28726334031）

@@ -1,0 +1,91 @@
+---
+repo: "cactus-compute/cactus"
+title: "端侧模型运行时：一个 Python 包跑文本、语音和视觉"
+summary: "Cactus 用一个 Python 包在本机跑文本、语音和视觉模型：Needle 3 负责工具调用与结构化抽取，Whistle 转写七种语言，Mirage 理解图片，Mac 上另有 MLX CQ 检查点通道。"
+domains: ["后端", "AI 工具"]
+forms: ["SDK 与库", "CLI"]
+verdict: watch
+license: "Apache-2.0"
+featuredAt: 2026-12-06
+readmeSha: "f03af254934263f60d68975251ea267a7667dd5f"
+readmeFetchedAt: 2026-12-06
+sources: [github]
+---
+
+## 它是什么
+
+Cactus 是一个用 Python 在本机运行文本、语音和视觉模型的包，不是单独的模型，也不是带界面的推理软件。README 称它提供工具调用、结构化抽取、语音转写、图像理解和模型微调；首图把它概括为「Sub-50mb Super Intelligence For Consumer Devices」。这个数字是 README 的宣传语，README 未说明它指哪个模型、在什么任务上测得，也没有给出任何基准数据，读者不宜把它当成实测结论。
+
+它和用户清单里的 Needle 是同一项目的不同阶段。README 在迁移说明里写明：从 `cactus-needle` 迁过来后改用 `import cactus` 和 `cactus` 命令；Needle 2 留在 legacy 分支，需要搭配 `cactus-compute<4`；更早的通用推理 SDK 已拆到 PyPI 上的 `cactus-engine`。因此现在说的 Cactus 是包名，Needle 3 是包里负责工具调用、结构化抽取和文本嵌入的模型，二者不能当成两个独立项目。
+
+主体由四条产品线组成。Needle 3 走 Agent 路线，能用装饰器注册工具并执行调用；Whistle 做语音转写，README 说支持七种语言，并给出词级时间戳和语音嵌入；Mirage 负责描述图片和抽取结构化数据；Mac 上还有一条 MLX 通道，用 `cactus-mlx` 跑 CQ 检查点，并通过 `cactus-mlx server` 提供本地 OpenAI 兼容 API。README 另提到 Needle 和 Whistle 可以用 `cactus-compute[train]` 微调。
+
+README 未说明目标用户画像。编辑判断：它面向要把模型塞进本地应用或边缘设备的 Python 开发者，而不是想开箱聊天的一般用户；README 没有提供桌面端或移动端界面，也没有给出托管服务。许可证是 Apache 2.0，README 明确说预编译的运行时二进制也包含在内。
+
+## 它替掉了什么麻烦
+
+它替掉的是把文本、语音、视觉三条链路分别找模型、各自写胶水代码的麻烦。README 没有交代之前的标准做法；编辑判断：常见路径是文本用一家 API、语音用 Whisper 类模型、视觉再接一套视觉模型，分别管理密钥、额度和数据出口，或者在本地给每种模态各装一套运行时。
+
+README 的卖点是把这些收进一个 Python 包，并强调推理在本地完成、首次使用时才下载引擎和所需权重、不依赖 JAX。对开发者的直接差别是依赖清单变短；对产品来说，数据不必先离开设备，这是 README 用「consumer devices」定位所指向的场景。README 未说明离线是否完整可用，也未说明首次下载需要多大磁盘和带宽。
+
+和同类方案的差别，README 没有列竞品对比，也没有给出速度、精度或内存占用数据。编辑判断：能确认的差异只有交付形态——一个包同时覆盖文本、语音、视觉，并给工具调用留了 `run()` 与 `complete()` 两种执行方式；这更像「多模态本地推理的入口」，而不是某一模态做到最好的专用引擎。是否比 llama.cpp、Whisper 或专用视觉模型更合适，README 没有提供判断依据。
+
+## 跑起来要几步
+
+最少三步：装包、准备输入、调用对应模态。前置条件 README 只写了 Python 3.9 或更高；首次运行会自动下载并缓存引擎和请求的模型权重，推理在本地跑，不需要 JAX。
+
+```sh
+pip install -U cactus-compute
+```
+
+Agent 用法在 README 里有一个完整例子：用 `@cactus.tool` 装饰普通函数，把函数列表传给 `cactus.Cactus`，再调用 `run()`。
+
+```python
+import cactus
+
+@cactus.tool
+def get_weather(city: str):
+    "Get the current weather for a city."
+    return {"city": city, "temp_c": 27, "sky": "clear"}
+
+with cactus.Cactus(tools=[get_weather]) as agent:
+    print(agent.run("What's the weather in Lagos?")["results"])
+```
+
+README 说 `run()` 会真的执行这些函数并返回结果；如果只想先看模型打算调用什么，改用 `complete()`。语音要求 16 kHz WAV，最短调用是 `cactus.transcribe("clip.wav")["text"]`；其他采样率或麦克风采集要装 `cactus-compute[mic]`。视觉用 `cactus.Mirage().describe("photo.png")`。
+
+Mac 上的 MLX 通道是另一套前置条件：Apple silicon、macOS 26 或更新、Python 3.12 或更新，并安装 `cactus-compute[mlx]`。用 `cactus-mlx generate` 跑 CQ 检查点，`--model` 既接受模型 ID 也接受本地目录，配合视觉检查点可加 `--image`；默认走 README 所说的 verified MTP，`--no-mtp` 可关。需要本地 API 时：
+
+```sh
+cactus-mlx server --model Cactus-Compute/nemotron-3.5-120b-cq --port 8080
+```
+
+常见卡点 README 明确写了三个：其他采样率或麦克风要装 extra；装过独立 `cactus-mlx` wheel 的人要先卸载，因为 Python 导入从 `cactus_mlx` 迁到 `cactus.mlx`；Needle 2 用户不能直接升级，必须留在 legacy 分支并锁 `cactus-compute<4`。README 未说明首跑耗时、模型体积、失败时的报错和排查步骤，也未给出预期输出样例。
+
+## 它把复杂度放在哪
+
+复杂度放在「一个包管理两套运行时和多组模型」上。README 说推理在本地完成，引擎与权重按需下载并缓存；但包内并不只有一条执行路径：Needle、Whistle、Mirage 和原有 `cactus` 命令走原生引擎，Mac 的 `cactus-mlx` 则是另一套适配器，当前支持 Nemotron-H CQ 检查点。
+
+关键抽象分三层。第一层是模型入口：`cactus.transcribe()` 直接吃音频，`cactus.Mirage()` 直接吃图片，Agent 则用 `cactus.Cactus(tools=[...])` 建立带工具的会话。第二层是执行控制：`run()` 立即执行工具并返回结果，`complete()` 只返回拟议调用，把「模型想做什么」和「真的执行」拆开。第三层是运行后端：`cactus-mlx generate` 管单次生成，`cactus-mlx server` 在本机开 OpenAI 兼容 HTTP 服务，Python 侧则从 `cactus.mlx` 导入 `load`、`generate`、`stream_generate`。
+
+代价是理解成本。使用者要分清原生引擎与 MLX 适配器，知道哪些能力只在其中一边可用；README 说 MLX 适配器当前支持 Nemotron-H CQ 检查点，意味着模型选择受限，换模型前要先确认兼容性。MLX 路径还引入 MTP 开关，但 README 未说明 MTP 的含义、收益和适用条件，只给出了关闭参数。微调同样分叉：Needle 和 Whistle 走 `cactus-compute[train]`，`[mlx]` extra 还保留原有 MLX 训练后端；README 未说明数据格式、训练硬件和耗时。
+
+这种设计的收益是把「本地跑」和「Mac 上跑大检查点」放进同一个包，安装面和文档面统一；代价是抽象层变多，出问题时需要先判断卡在 Python API、原生引擎还是 MLX 适配器。
+
+## 什么时候别用它
+
+需要云端弹性、明确平台矩阵或经过独立验证的模型质量时，先别用它。它更像给本地推理场景准备的 SDK，而不是通用模型平台。
+
+许可证是 Apache 2.0，README 说预编译运行时二进制也适用，这对商业集成相对友好。但 README 未说明随包下载的模型权重各自采用什么许可证；编辑判断：权重可能有独立条款，嵌入产品前要逐个确认，不能只看到 Apache 2.0 就下结论。
+
+平台限制写得不完整。README 给出 Python 3.9 或更高，但正文没有逐一列出引擎支持哪些操作系统和架构，只把「运行时二进制与支持平台」链接到 Hugging Face 页面；Mac 的 MLX 通道则明确要求 Apple silicon、macOS 26 或更新和 Python 3.12 或更新。README 未说明 Windows、Linux、Android 或 iOS 的支持状态；编辑判断：非 Mac 用户应先查外链平台表，不要假设 `pip install` 成功就等于目标设备可跑。
+
+模型依赖也不透明。README 只点名了 Needle 3、Whistle、Mirage 和 `nemotron-3.5-120b-cq`，没有完整模型清单、上下文长度、量化等级、精度基准或内存占用。编辑判断：这意味着选型前只能自己拉起来测，无法从 README 判断某个模型是否满足业务质量。
+
+隐私方面，README 说推理在本地完成，匿名 Python 使用计数可用 `CACTUS_TELEMETRY=0` 关闭；README 未说明计数包含哪些字段、发往哪里，也未说明遥测之外还会收集什么。编辑判断：本地推理不等于经过审计的隐私承诺，合规场景仍需自行抓包或审查代码。
+
+维护状态同样未说明。README 没有版本节奏、issue 响应承诺或稳定 API 声明；相反，迁移说明显示包名、导入路径和分发方式发生过调整：`cactus-needle` 改到 `cactus`、Needle 2 进 legacy、通用 SDK 拆到 `cactus-engine`、独立 `cactus-mlx` wheel 并回主包。编辑判断：生产使用应固定版本，并预留迁移成本。
+
+## 来源
+
+GitHub：[cactus-compute/cactus](https://github.com/cactus-compute/cactus)（README sha f03af254934263f60d68975251ea267a7667dd5f）

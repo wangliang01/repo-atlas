@@ -1,0 +1,91 @@
+---
+repo: "semantica-agi/semantica"
+title: "把多源数据变成可推理、可溯源决策图谱的语义层"
+summary: "Semantica 用 Python 把多源数据摄取、抽取成带 W3C 溯源的知识图谱，并提供规则推理、决策记录、冲突消解与图分析，作为 LLM 和 Agent 下方的语义/上下文层。"
+domains: ["后端", "Agent"]
+forms: ["SDK 与库", "CLI"]
+verdict: watch
+featuredAt: 2026-12-06
+readmeSha: "dc1afca834476c8f487851bd1799dc20d3902cd3"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+banner: "https://raw.githubusercontent.com/semantica-agi/semantica/main/docs/assets/img/semantica-knowledge-explorer-demo.gif"
+---
+
+## 它是什么
+
+Semantica 是一个 Python 写的语义与上下文基础设施，核心交付物是一张可查询的 Context Graph（上下文图谱）。README 称它不是单个库套一个营销名字，而是一条端到端流水线：从文件、网页、数据库、Kafka 流、Git、邮件以及 Databricks、Snowflake、SAP 等来源摄取数据，经过解析、归一、切块、实体与关系抽取、冲突检测、去重，建成知识图谱，再在图谱上做规则推理、决策记录、本体校验、图分析和可视化。
+
+它的组成可以按模块数：README 列出的可独立导入模块包括 `semantica.ingest`、`semantica.semantic_extract`、`semantica.kg`、`semantica.reasoning`、`semantica.vector_store`、`semantica.split`、`semantica.provenance`、`semantica.ontology`、`semantica.conflicts`、`semantica.deduplication`、`semantica.normalize`、`semantica.pipeline`、`semantica.export` 和 `semantica.visualization`，另外还有时间智能与多 Agent 共享上下文。交付方式不止库：同一个包带 CLI、REST API、MCP server，以及一个基于 React 19 和 Sigma.js 的浏览器工作台 Knowledge Explorer。
+
+它面向的是要把 AI 决策放进可审计流程的团队。README 列出六类用户：要交付关键决策 Agent 的 AI/ML 平台团队、已经在 Databricks 或 Snowflake 上做数据的团队、合规与审计团队、金融医疗法律政府等受监管企业、想自托管并可替换后端的平台工程师，以及从杂乱多源数据建图谱的知识工程师。编辑判断：对能写 Python 的后端或数据工程师最有意义；前端背景的团队会把它当后端组件用，而不是开箱即用的产品。
+
+## 它替掉了什么麻烦
+
+它替掉的是「向量库加 RAG 只能回答相似，回答不了为什么和怎么连」的做法。README 开篇直接点出：多数 AI Agent 跑在 embedding 上而不是语义上，只有相似度分数，没有结构、没有关系，也无法解释一个结果为什么回来。Semantica 把召回方式换成图遍历加语义搜索，并把决策历史、事实来源、冲突记录、时间快照和合规导出放进同一张图。
+
+README 的对比表把痛点拆得很细：向量库和普通 LLM 记忆不存决策历史，没有来源，不做推理，冲突会被静默覆盖，不能按时间回放，也不能导出合规材料；Semantica 把这些逐项列为可查询的一等对象。它强调自己不替换现有 LLM、向量库和 Agent 框架，而是叠一层上下文与治理。对受监管场景，最直接的差别是每一次决策都能顺着因果链回到证据，而不是只剩一条日志。
+
+和同类方案的差别在「图」承担了多少职责。README 说后端是可替换的，RDF 三元组库、LPG 图库和向量库都能换，不用改业务代码；它也把自身定位成昂贵企业平台的替代品。这句属于 README 的宣传表述，编辑判断应打折看：README 未说明与 Neo4j、Stardog 这类成熟图平台的具体迁移路径和功能对照，只给了存储适配层和一张摘自述优势的对比表。旧做法到底怎么做、迁移成本多少，README 未说明。
+
+## 跑起来要几步
+
+最少两步：装包、跑自检。README 给出的前置条件是 Python 3.11.5 到 3.13；安装说明写明 0.8.0 起不再支持 Python 3.10，3.10 用户只能装到 0.7.x 且不再更新。
+
+```bash
+pip install semantica   # 核心只带 22 个直接依赖
+semantica doctor        # 5 秒自检
+```
+
+核心包刻意做轻，重依赖被拆成可选 extras；想要旧的完整安装用 `pip install "semantica[all]"`。文档解析、本地 embedding、spaCy、可视化、各类向量库与图库、Snowflake/Databricks/SAP 连接器、Explorer 都有各自的 extra。首跑可以直接在 Python 里验证图谱与决策记录：
+
+```python
+from semantica.context import ContextGraph
+
+graph = ContextGraph(advanced_analytics=True)
+decision_id = graph.record_decision(
+    category="vendor_selection",
+    scenario="Choose cloud provider for HIPAA workload",
+    reasoning="AWS offers BAA and existing team expertise",
+    outcome="selected_aws",
+    confidence=0.93,
+)
+chain = graph.trace_decision_chain(decision_id)
+```
+
+想用浏览器看图和决策链，装 Explorer extra 后指向一份图谱文件，默认在 `127.0.0.1:8000` 打开：
+
+```bash
+pip install "semantica[explorer]"
+semantica-explorer --graph my_graph.json
+```
+
+要接 MCP 客户端，则启动 `semantica-mcp` 或 `python -m semantica.mcp_server`，再把命令写进客户端的 `mcpServers` 配置。常见卡点是可选依赖没装：README 举例说 `WebIngestor` 需要 `semantica[documents]`；连接 Databricks、Snowflake 时要走环境变量传凭据，README 明确要求不要把 token、密码写进代码。README 还说生产部署不要直接用本地 pip 安装，应使用 Docker 或 Kubernetes，并配置持久化的图库、三元组库和 API key。
+
+## 它把复杂度放在哪
+
+复杂度主要放在「把杂乱数据变成可推理、可追溯的图」这条流水线，以及围绕它的本体、规则和后端配置上。README 给的数据流是：来源 → 摄取 → 解析 → 归一 → 切块 → 抽取 → 冲突检测 → 去重 → 知识图谱 → 本体/推理/溯源/决策 → 丰富后的图谱 → 向量库与多语言图存储 → 导出、可视化、REST、MCP 或 CLI。
+
+第一个设计是确定性与 LLM 解耦。README 说图构建、推理和溯源不需要 LLM；需要 LLM 的地方通过 `semantica.llms` 和 LiteLLM 接 OpenAI、Anthropic、Gemini 等，属于可选且厂商中立。这样做的好处是合规链路不依赖模型输出，代价是要自己承担抽取质量、规则和本体的正确性。
+
+第二个设计是模块独立导入。摄取、抽取、建图、推理、导出各自成包，可以只用一段，也可以串成完整流水线。README 的定位是「用一个或全部」，这让集成面很大，但也意味着每块的能力边界和成熟度要自己逐项验证。
+
+第三个设计是把来源和决策做成图里的一等对象。每条事实带 W3C PROV-O 溯源，每个决策是图节点，可加因果边、按先例检索、算下游影响；冲突在合并前被标记，重复实体走 blocking 加语义去重；双时态事实支持按任意历史日期取快照。README 说审计轨迹是结构的副产品而不是单独产品。
+
+第四个设计是存储可替换。RDF 侧支持内嵌 Oxigraph、Blazegraph、Jena、RDF4J，LPG 侧支持 Neo4j、FalkorDB、Apache AGE、Neptune，向量库支持 FAISS、Qdrant、Weaviate、Milvus、Pinecone、PgVector，统一接口下换后端不改代码。代价是选型、连接配置和运维成本都落在使用者身上。
+
+README 自己划了一条边界：当前版本的 `ReteEngine` alpha 节点条件匹配器「有意保持简单」，上生产合规门前要先拿自己的规则集验证 `match_patterns()` 输出，更精细的条件求值还在路线图里。性能表来自 11.8 万节点的图，README 也注明其中去重与候选生成数字是历史记录而非自动化测试断言。编辑判断：这套东西的复杂度不在安装，而在数据建模、本体设计、规则校验和多后端运维，前期投入接近一个独立的数据平台项目。
+
+## 什么时候别用它
+
+需求只是简单 RAG、想要稳定 API 的团队别用它。项目仍在 0.x：README 说 0.7.0 修了 40 多个正确性 bug，同时带破坏性变更，例如 `Entity.confidence` 改为可选、`PolicyEngine.check_compliance` 从返回 `False` 改为抛错；版本迭代会传导到调用方。许可证是 MIT，这一点没有附加限制。
+
+平台和语言上，它是 Python 包，README 未说明除 Python 外的原生 SDK；LlamaIndex、AutoGen、OpenAI Agents、Google ADK 的原生 SDK 集成在 README 的表里标着 Coming Soon，目前只能走 REST 或 MCP。README 未说明 Python 3.14 支持情况，只明确 3.11.5 到 3.13；Windows、macOS、Linux 由每周的 install matrix 验证。若你被锁在 Python 3.10，只能停在不再更新的 0.7.x。
+
+如果只是想在现有知识图谱上做查询，或需要厂商 SLA 的成熟企业平台，它未必合适。README 把本地 pip 安装明确排除在生产部署之外，生产要 Docker/K8s、持久化后端和 API key，运维成本不低；企业支持与托管方案要走 getsemantica.ai 的商业入口。README 未说明团队规模、长期维护承诺和遥测策略；编辑判断：一个仓库同时维护十几个模块、数十个连接器和浏览器工作台，覆盖面越宽，每块达到生产级的证据就越需要自己补。
+
+另外，规则引擎的已知限制已在 README 写明，直接拿它当合规判定网关有风险；如果用到 LLM 抽取，数据会发给所选模型厂商，README 未说明数据保留策略，受监管团队应自行评估。适合它的场景是有明确图谱、溯源或决策审计需求，且愿意投入数据工程的团队；只想给 Agent 加一点记忆的轻量项目，用更小的方案更省事。
+
+## 来源
+
+GitHub：[semantica-agi/semantica](https://github.com/semantica-agi/semantica)（README sha dc1afca83447）

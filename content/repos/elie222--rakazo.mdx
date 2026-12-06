@@ -1,0 +1,67 @@
+---
+repo: "elie222/rakazo"
+title: "给每个 AI Bot 配一台电脑的自托管工作台"
+summary: "Rakazo 是 README 自称的 Grok Bot 开源替代品：每个 Bot 有独立记忆、日程、应用和一台可用浏览器、终端、桌面接管的电脑，模型与沙箱都能自选。"
+banner: "https://raw.githubusercontent.com/elie222/rakazo/HEAD/docs/readme-hero.png"
+domains: ["Agent", "AI 工具"]
+forms: ["Web 应用", "自托管服务"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "0c02aab27d2fd4e5c19a8db4a334ea27da79faab"
+readmeFetchedAt: 2026-12-06
+sources: [github]
+---
+
+## 它是什么
+
+Rakazo 是一个可自托管的多 Bot 工作台，README 自称是 Grok Bot 的开源替代品。它把每个 AI Bot 当成一个独立成员：有自己的记忆、日程（Routines）、应用连接和一台电脑，跑在你自己的机器上，模型和密钥也由你选。README 还把 Meta Muse、OpenAI Dots、Instinct、OpenClaw、Hermes Agent、Claude Duet 列为它想替代的对象，但这属于宣传口径，不是第三方评测结论。
+
+按 README 的说法，一套 Rakazo 包含 Web 前端、API、worker、Electron 桌面端和 Expo 手机端，所有客户端连同一个 API；后端用 Hono + oRPC、PostgreSQL + Prisma、Better Auth 和 Graphile Worker，代码是 TypeScript。它适合想把 AI 助手从「聊天框」升级成「常驻同事」的人：能按日程自己开工、能进浏览器和终端干活、能在群里互相分工。项目采用 Apache License 2.0。
+
+## 它替掉了什么麻烦
+
+它替掉的是「每开一个新会话就重新交代背景、任务靠人手动搬运」的聊天式用法。默认的聊天助手只在一次对话里存在，关掉窗口记忆就断，日程要人盯，让它操作电脑又常常只能借用你正在用的浏览器。README 说 Rakazo 把记忆、Routines、电脑和群聊都做成内建能力：Routines 能按时间、邮件或 webhook 触发；每个 Bot 有一台自己的电脑，包含浏览器、终端、文件和完整桌面；多个 Bot 能进群聊，用 @ 提及分工并互相检查。
+
+痛点可以归成四条。第一是上下文流失：换会话就换人格，长期任务没有沉淀。第二是触发方式缺失：只能人先开口，无法定时或由事件启动。第三是操作环境缺位：Agent 要真正干活就得有可隔离的桌面，而不是共享你的日常浏览器。第四是单兵作战：一个 Bot 串行处理所有事，复杂任务没有并行和复核。README 用 Memory、Routines、Computer、Group chats 四项功能逐条对应。
+
+和同类方案的差别，README 强调三点：自托管、自带模型密钥、沙箱位置可选。编辑判断：多数同类产品是托管服务，Rakazo 把「Bot 的电脑归你管」当成卖点，这对在意数据边界的人更有吸引力，代价是部署和运维要自己扛。README 没有给出与这些竞品的逐项功能或价格对比，只链接到官网对比页，因此这里不替它下胜负结论。
+
+## 跑起来要几步
+
+不改代码的话，最短路径是三步：准备 Docker、Compose、curl 和 OpenSSL，跑官方安装脚本，再在浏览器里建账号、连模型。
+
+```bash
+mkdir -p rakazo && cd rakazo &&
+curl -fsSLO https://raw.githubusercontent.com/elie222/rakazo/main/infra/compose/install-images.sh &&
+bash install-images.sh
+```
+
+README 说安装器会下载 Compose 文件、生成带随机密钥的 `.env` 并启动 Rakazo，重跑时保留已有 `.env`；不需要克隆仓库，也不需要装 Node。完成后打开 `http://127.0.0.1:5173`，创建账号并连接模型即可。默认开启本机 Docker 电脑；要用远程沙箱，就按 README 的清单配置 `e2b`、`novita`、`daytona`、`createos`、`boat`、`boxd`、`instabox`、`digitalocean` 或 `railway` 及对应 API key。
+
+放到服务器上时，README 建议 2 vCPU、4 GB 内存的 VPS，先跑 `bash install-images.sh --prepare-only`，编辑 `.env` 写入 `SANDBOX_PROVIDER`、对应密钥和 `RAKAZO_HOST`，再正式安装，并在 5173 前面加 HTTPS。它也提供 Railway 和 Render 的一键部署模板。
+
+从源码跑开发环境的前置更重：Node.js 24.15.0 以上（24.x 线）或 26+，pnpm 12，以及 Docker；README 明确说 25.x 不支持。还要自己生成 Postgres 密码、`BETTER_AUTH_SECRET`、`ENCRYPTION_KEY`、`SCREEN_PROXY_SECRET` 和 Docker 沙箱用的 `SANDBOX_SUPERVISOR_TOKEN`，再执行 `pnpm install`、`pnpm sandbox:build`、`pnpm dev`。常见卡点包括：首次安装必须存在可用的 stable 发布；Docker Desktop 开发要设 `SANDBOX_CONTROL_VIA_LOOPBACK=true`；公网服务器必须 HTTPS，HTTP 只接受回环和私有局域网；Linux 桌面 AppImage 需要 FUSE 2。编辑判断：命令本身不复杂，真正的门槛是五六个必须自己生成的密钥，以及域名和证书。
+
+## 它把复杂度放在哪
+
+复杂度集中在两处：给每个 Bot 一台可隔离、可接管、可回收的电脑，以及把模型、工具、调度和多 Bot 协作串成一条能跑起来的链路。README 把这台环境叫 Computer：里面有浏览器、终端、文件和完整桌面，你能看它操作，也能接管去登录，再还给它。沙箱既可以是本机 Docker，也可以是 E2B、Daytona、CreateOS、Boat、Railway 等云提供方；README 对 Railway 还写明停止电脑会保存可移植 home 并销毁沙箱，下次在新沙箱里恢复。
+
+第二个设计是后端不是一个单体脚本。Web、API、worker、桌面端、手机端分开，共用 API；权限靠 Postgres 行级安全约束应用账号 `rakazo_app`，迁移用 owner 账号跑。编辑判断：这换来的是多客户端一致和可运维，代价是自托管等于部署一套真的后端系统，备份、升级、监控都得按 README 的文档自己走。
+
+第三个设计是模型与工具都外部化。README 说「Any model, with your own keys」，安装时举的例子是 `OPENROUTER_API_KEY`，具体支持名单放在 models 文档里，README 本身没有逐家列；应用集成可选 Composio、Pipedream Connect 或 DigitalOcean Action Gateway，也能直接加 HTTPS MCP 服务器或 OpenAPI 文档。本地 stdio MCP 默认关闭，要显式打开并给命令白名单。连接器凭据在服务端加密，README 说 API 不会返回它们。
+
+第四层是调度与协作：Routines 支持定时、邮件、webhook 触发并保留每次运行记录；群聊里多个 Bot 可以 @ 分工；文档还提到 Bot 管理 Bot 的 fleet management。编辑判断：这些能力叠起来确实接近「AI 团队」，但每多接一个外部服务就多一组密钥、配额和故障点，实际心智负担不会因为 README 写得顺而消失。
+
+## 什么时候别用它
+
+不想长期维护一台常驻服务器、也不愿自己管模型密钥和备份的人，别自托管它。README 说它提供 Web、桌面、iPhone、iPad、Android 客户端，官网也有托管入口；如果你只想用不想运维，走托管版比自建更省事。README 未说明托管版的定价、额度和数据政策，这部分需要另行核对。
+
+许可证是 Apache 2.0，商用和修改都相对宽松。模型侧没有自带额度，README 要求你接自己的 key，因此推理费用直接落在你头上；它还提到可选的付费数据服务 Treg，开启模型额度后按供应商成本加 20% 计费。平台侧，Docker 是硬依赖（Apple 芯片、macOS 26 以上的特定构建可免 Docker 跑本机服务），Linux 桌面还有 FUSE 2 这类发行版差异；README 未说明 Windows 桌面和所有发行版的完整兼容矩阵。
+
+隐私上，README 只说连接器凭据加密存储、API 不回传，以及自托管让你控制机器；它没有在 README 里展开沙箱的隔离边界、漏洞模型或默认遥测行为，只把细节指向 `docs/computer-runtime.md`。编辑判断：自托管降低的是数据出你家门的概率，不等于零风险，给 Bot 开放邮箱、代码库和支付类工具前，仍要自己评估权限和审计。
+
+最后是不适合谁：只想找个聊天助手、不愿意碰 Docker 和密钥，或者需要厂商 SLA 与托管运维兜底的团队，都不该选它。它的价值在「自己拥有一支能动手的 AI 团队」，不在省事。
+
+## 来源
+
+GitHub：[elie222/rakazo](https://github.com/elie222/rakazo)（README sha 0c02aab27d2f）

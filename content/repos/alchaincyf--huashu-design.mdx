@@ -1,0 +1,70 @@
+---
+repo: "alchaincyf/huashu-design"
+title: "让编码 Agent 一句话交付网页、App 原型、PPT 和动画的设计 Skill"
+summary: "huashu-design 是一个装在编码 Agent 里的设计 Skill：用对话产出可点击的 App/Web 原型、HTML deck 与可编辑 PPTX、信息图、小红书图文、App Store 宣传图和 MP4/GIF 动画，并配套品牌资产、风格库与本地导出脚本。"
+domains: ["设计", "前端"]
+forms: ["Skill", "插件"]
+verdict: recommend
+license: "MIT"
+banner: "https://github.com/alchaincyf/huashu-design/releases/download/v3.0.0/launch-3.0.gif"
+featuredAt: 2026-12-06
+readmeSha: "ab9aad673a135e99220492b5fc482a259d61a335"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+它是一个给编码 Agent 用的设计 Skill，不是命令行工具，也不是图形界面产品；装进宿主后，你用一句话描述需求，它把设计成品直接落成文件。README 的开场口号是「打字。回车。一份能交付的设计。」它声称 3 到 30 分钟能 ship 产品发布动画、可点击的 App 原型、可编辑 PPT 和印刷级信息图，并强调 README 里展示的每一页设计都是这个 skill 自己做的。
+
+README 的「能做什么」表列出九类交付：App / Web 交互原型（单文件 HTML、iPhone 机身、可点击、Playwright 验证）、演讲幻灯片（HTML deck 加可编辑 PPTX）、时间轴动画（MP4、60fps 插帧、GIF、BGM）、并排设计变体、信息图、小红书 3:4 图文、App Store 宣传图、设计方向顾问和六维度评审。3.5 版又加了微信小程序模块：按 2026 年 11 月的微信规格出 750 宽逐屏截图、app.json 骨架、设计参数和体检，README 说可以在 WorkBuddy 里接着做成原生小程序。
+
+它由哪些部分组成，README 的仓库结构写得很细：`SKILL.md` 是给 Agent 读的主文档，`references/` 是按任务深入读的子文档，`assets/` 放动画引擎、iPhone/Android/macOS/浏览器边框、HTML 幻灯片引擎、24 个预制样例、92 种风格样张、App Store 模板和 6 首 BGM，`scripts/` 是导出与检查工具，`demos/` 是九个能力演示。安装说明特别提醒，这四个子目录里有 430 多个被引用的文件，缺一不可。它面向的是愿意在终端里说话、不想打开图形界面的人；宿主侧 README 列了 Claude Code、Cursor、Codex、OpenClaw、Hermes，也支持 WorkBuddy 和作为 DeepSeek Harness 插件使用。
+
+## 它替掉了什么麻烦
+
+它替掉的是「打开 Figma 或 AE 手工排版，或者让通用模型直接出图、拿回一眼 AI 的紫渐变加 emoji」这条来回折腾的链路。README 把要避免的视觉最大公约数列成清单：紫渐变、emoji 图标、圆角加左侧强调边、用 SVG 画人脸、拿 Inter 做 display，以及全大写小标签、「A · B · C」中点连接这类 2026 年的新模板装饰；它还要求不编造数据、评价和 logo 墙。
+
+第二个麻烦是品牌色靠猜。README 的「品牌资产协议」是五步硬流程：先问有没有 brand guidelines，再搜官方品牌页，下载 SVG 或官网 HTML 或产品截图，从资产里 grep 出所有色值并按频率排序，最后固化成 `brand-spec.md` 和 CSS 变量。规则原文是「绝不从记忆猜品牌色」。README 称做过 v1 与 v2 各跑 6 个 Agent 的 A/B 测试，v2 的稳定性方差比 v1 低 5 倍。
+
+和同类的差别在交付形态。README 专门拿 Claude Design 对比：Claude Design 是浏览器里的网页产品、吃订阅配额、交付在画布内并可导 Figma、靠点拖改；huashu-design 是 Skill、消耗 API、交付 HTML/MP4/GIF/PPTX/PDF、靠对话完成，并且能跨 Agent。README 自己的定位是「Claude Design 是更好的图形工具，huashu-design 是让图形工具这层消失」。编辑判断：它和前一类「提示词合集」的区别不在文案，而在仓库里确实带着可执行的导出脚本、样张资产和检查器，并且把「先看样张再选方向」写成流程，而不是让用户在看不到视觉时盲选风格。
+
+## 跑起来要几步
+
+最少两步：先把 Skill 装进一个支持 Agent Skills 的宿主，然后用一句自然语言提需求。跨宿主安装是一条命令：
+
+```bash
+npx skills add alchaincyf/huashu-design
+```
+
+装完先自检：看安装目录（例如 `~/.claude/skills/huashu-design/`）里有没有 `references/`、`assets/`、`scripts/`、`demos/`。README 说 `skills` CLI 1.5.15 及更早版本有只同步单文件的 bug，已在 1.5.19 修复；如果只看到 `SKILL.md`，先升级再装，仍不行就用 `git clone` 把仓库直接克隆到 skills 目录。WorkBuddy 用户可以直接让 Agent 去 GitHub 安装，或把整个文件夹放进 `~/.workbuddy/skills/`。DeepSeek Harness 用户则是一条插件命令：
+
+```bash
+dsh plugin --profile desktop add github:alchaincyf/huashu-design
+```
+
+README 提醒，命令行安装前桌面端要先打开过一次并完全退出；装完重开 DSH 才会加载，卸载用 `dsh plugin --profile desktop remove huashu-design`。装好后直接在对话里提需求即可，README 给的例子包括「做一份 AI 心理学的演讲 PPT，推荐 3 个风格方向让我选」「做个 AI 番茄钟 iOS 原型，4 个核心屏幕要真能点击」「把这段逻辑做成 60 秒动画，导出 MP4 和 GIF」。预期结果是 HTML、PPTX、MP4 或图片等具体文件，而不是面板里的草稿；README 强调「没有按钮、没有面板、没有 Figma 插件」。
+
+常见卡点有两类。第一是安装不完整，前文那个子目录自检就是为此准备的。第二是本地工具链：仓库里的导出脚本涉及 Node、Python、ffmpeg、Playwright，DSH 桌面端导 PDF 还会借用已装的 Chrome 或 Edge；README 未说明这些工具的完整版本要求，也没有给出统一的前置清单，只在仓库结构里列出脚本和 `capabilities.py` 的探测项。编辑判断：第一次跑之前，先让 Agent 检查本机能力，比装完直接要 MP4 更稳。
+
+## 它把复杂度放在哪
+
+它把复杂度放在「先定方向、分段给你看、最后用脚本自检」的流程和一套本地工具链上，而不是指望模型一次生成。第一层是方向：需求模糊时触发设计方向顾问，三套互补逻辑各出两个候选——最佳设计师、同媒介获奖作品、秒数轮盘——共六个，再挑三版做成真实视觉让用户看着选；底层是 92 种纯 HTML/CSS 风格库，每种配样张和源码，不需要生图。
+
+第二层是过程。默认走 Junior Designer 工作流：开工前把问题清单一次性发给用户，HTML 里先写 assumptions、placeholders 和 reasoning 注释，尽早展示哪怕只是灰块，填充内容、变体、Tweaks 三步各再展示一次，交付前用 Playwright 过一遍浏览器。README 的说法是「理解错了早改比晚改便宜 100 倍」。
+
+第三层是自检与记忆。`scripts/polish.py` 按原尺寸逐屏截图，让模型看着自己的截图改一轮；`scripts/design_lint.py` 只量能核对的事实——图裂、字太小、对比度不足、控制台报错是红灯，模板化装饰是黄灯，三版是否换皮、和最近项目是否撞车则交给 compare 和外观账本。`learn.py` 记录用户说过的品味原话和过去教训，这些记录只写在本机 `~/.huashu-design/`。编辑判断：这套设计把「品味」尽量拆成可复查的检查项，但检查器明确不打分，好不好看仍由人判断。
+
+第四层是导出工具链。`html2pptx.js` 读 DOM 的 computedStyle 逐元素翻译成 PowerPoint 对象，导出的是真文本框；`render-video.js` 把 HTML 动画渲染成 MP4，`convert-formats.sh` 做 60fps 插帧和 GIF，`add-music.sh` 混入 BGM；小红书、App Store 宣传图和参考板各有独立脚本。代价是安装体积大、依赖多、一次任务会走多个确认点；README 自认这是「80 分的 skill，不是 100 分的产品」。
+
+## 什么时候别用它
+
+如果你需要图层级可编辑的源文件，或者 Framer Motion 级别的复杂动画，它不合适——README 的 Limitations 把这两条写死了。它产出 HTML，可以截图、录屏、导图，也能从 HTML 导出可编辑 PPTX，但不能把 PPTX 拖进 Figma 或 Keynote 继续改文字位置；3D、物理模拟、粒子系统也超出 skill 边界。README 还说，完全空白的品牌从零做 hi-fi，质量会掉到 60–65 分，凭空画本来就是 last resort。
+
+隐私与联网边界相对清楚。README 称核心链路「设计→渲染→MP4/PDF/PPTX 导出」100% 本地运行、零网络零 key；豆包 TTS 配音、AI 看片评审这类云能力隔离在 `scripts/cloud/`，完全可选，用你自己的 key，只发对应厂商官方 API，首次调用要 `--yes` 显式确认；没有 telemetry，本机记录只写 `~/.huashu-design/`，删掉文件夹就全部忘记。README 让用户用 Agent 对着代码和 SECURITY.md 逐条核验。
+
+许可证是 MIT。README 说 2026-05-14 起个人和商用都免费，此前「个人免费、企业商用需授权」的条款作废；唯一例外是 `assets/style-specimens/xhs/_kit/stickers/` 里的演示贴纸，来自 huashu-bird-sticker，按 PolyForm Shield 1.0.0 授权，只能用于演示版式。README 未说明各宿主的最低版本、支持的操作系统矩阵和单次任务的 token 成本；编辑判断：完整导出能力实际取决于本机 Node、Python、ffmpeg、Playwright 是否齐备，重度依赖图形界面逐像素微调、或需要稳定可复现交付的团队，应先小范围试跑再决定是否纳入流程。
+
+## 来源
+
+GitHub：[alchaincyf/huashu-design](https://github.com/alchaincyf/huashu-design)（README sha ab9aad673a13）

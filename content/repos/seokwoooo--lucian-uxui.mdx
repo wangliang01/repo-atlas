@@ -1,0 +1,71 @@
+---
+repo: "Seokwoooo/lucian-uxui"
+title: "把 480 个现成 UI 元素接进编码 Agent 的 Skill"
+summary: "Lucian UX/UI 以 Skill 形式把 480 个无依赖的 HTML/CSS/JS 元素库接进 Claude Code、Codex 等编码 Agent，让 Agent 按你的框架和主题检索、下载并移植界面片段。"
+domains: ["设计", "前端"]
+forms: ["Skill", "插件"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "5b8f97f7fd97dfff2d8c013abc8ffc88ed700d14"
+readmeFetchedAt: 2026-12-06
+sources: [github]
+---
+
+## 它是什么
+
+Lucian UX/UI 是一个把现成 UI 元素库接进编码 Agent 的 Skill：你告诉 Claude Code、Codex 或其他支持 Agent Skills 的工具「用 lucian-uxui 做这个页面」，它会先读你的项目，再从 480 个元素里挑出合适的片段，改写成你的框架和主题。
+
+范围与组成：README 说仓库本体很小，只有一个 SKILL.md、一份移植指南和一个无依赖的小 CLI，路径是 skills/lucian-uxui/scripts/lucian-uxui.mjs。真正的素材不在仓库里，而是放在 lucianlabs.dev 的静态目录，并在 Seokwoooo/lucian-uxui-prompt 仓库镜像一份。元素按 README 的划分是 80 个基础件（登录按钮、Cookie 横幅、定价、提示框、@ 提及选择器这类 AI 交互模式）、200 个网站区块与动画、200 个界面零件，合计 480 个，README 称还会继续增加。
+
+给谁用：已经在用编码 Agent 搭页面、但不想从零写按钮、表单、Toast、图表的人。README 说每个元素都是无依赖的 HTML、CSS、JS，带亮暗主题、指针/触摸/键盘操作和 reduced motion 支持；元素有英文和韩文两个版本。它另有一个在线 gallery（lucianlabs.dev/uxui-prompt/），可以按编号或链接点名要某一个。编辑判断：它更像「可被 Agent 调用的设计素材库」，而不是一套组件框架。
+
+## 它替掉了什么麻烦
+
+它替掉的是「一边让 Agent 写业务、一边还要它凭空发明整套 UI 细节」的返工：表单校验态、暗色主题、键盘焦点、加载和空状态，每样都要重新交代一遍。README 没有描述作者在此之前是怎么做页面的，这一节里的旧做法是编辑判断，依据是它把「搜索元素、取代码、映射主题 token、保留许可证注释」写成了一条固定流水线。
+
+具体痛点可以拆成三条。第一是 Agent 生成的界面千篇一律：没有素材约束时，模型倾向于输出差不多的卡片和按钮，风格不统一。第二是细节漏项：亮暗主题、触摸和键盘支持、减少动效这类要求，写在提示词里也经常被忽略，而 README 说这些是每个元素自带的。第三是许可证和出处容易丢：从网上抄来的片段往往没有署名，Lucian 的做法是给每个元素一行许可证注释并要求保留。
+
+和同类方案的差别在交付方式。它不是 npm 组件库，不引入运行时依赖；生成的代码直接进入你的仓库，之后怎么改由你决定。它也不只是提示词合集：提示词合集给你文字，Lucian 给的是可检索、可下载的具体 HTML/CSS/JS。代价是这些元素会成为你代码的一部分，后续维护由你承担。编辑判断：对需要独特视觉系统的团队，现成元素反而是限制；对想快速把页面做完整的人，它省掉的是最琐碎的那一层。
+
+## 跑起来要几步
+
+最短两条命令加一句自然语言：先装 Skill，再在对话里点名 lucian-uxui。README 给的第一种装法是通用 Agent Skills 入口：
+
+```sh
+npx skills add Seokwoooo/lucian-uxui
+```
+
+Claude Code 也可以走插件市场：
+
+```text
+/plugin marketplace add Seokwoooo/lucian-uxui
+/plugin install lucian-uxui@lucian-uxui
+```
+
+手工安装则把 skills/lucian-uxui 整个目录复制到 Claude Code 的 ~/.claude/skills/ 或 Codex 的 ~/.agents/skills/，只想在单个项目里用就放到 .claude/skills/ 或 .agents/skills/。前置条件 README 写得很明确：Node.js 18 或更高，并且能访问 lucianlabs.dev；如果主站访问失败，Skill 会退到 raw.githubusercontent.com，没有 Node 时 Agent 改用 curl。README 未说明各个 Agent 的最低版本，也没有给兼容矩阵。
+
+装好后在对话里描述需求并点名技能，例如「给我的咖啡订阅做一个落地页：hero、月付/年付定价、FAQ、邮件订阅，用 lucian-uxui 并优先用它里面的元素」。也可以按 gallery 编号点名，例如把 #056 加到定价区。Claude Code 里可直接输入 /lucian-uxui，装成插件后命令是 /lucian-uxui:lucian-uxui，Codex 里是 $lucian-uxui。
+
+之后 Agent 按 README 写的五步走：读项目（框架、样式方案、主题设置、站点语言）；把页面拆成 UI 部件并逐个搜索；只下载选中的元素和主题 token；移植到 React/Next、Vue、Svelte、Astro 或纯 HTML，把 --ux-* 颜色 token 映射到你的主题，并保留每个元素的一行许可证注释；最后汇报用了哪些元素，附在线 demo 链接。README 强调 Lucian 负责交互部件，页面整体布局仍由 Agent 组织。常见卡点集中在网络和缓存：首次运行要拉目录和元素，离线时只能用之前缓存过的内容。
+
+## 它把复杂度放在哪
+
+复杂度放在「检索与搬运」的数据层，不在你的运行时：Skill 本身没有依赖，页面里也不会多出一个包。README 说整个技能由一个 SKILL.md、一份移植指南和一个无依赖的 CLI 组成，CLI 只做四类事——search 搜一个 UI 部件、list 列分类或某类全部元素、get 取指定元素代码、tokens 取 --ux-* 亮暗主题变量与共享基础规则。
+
+素材层是 CDN 上的静态文件。README 列出的结构是：index.json 存版本、元素数量和分类；{en,ko}/catalog.tsv 每行一个元素，含 id、分类、标题、标签、形状、哈希和摘要；{en,ko}/e/{id}.txt 是单个元素的许可证行、描述、style、标记和 script；{en,ko}/tokens.css 是主题 token 和 .ux 基础规则。同一份数据在 GitHub 有镜像，因此即使主站挂掉也还有退路。
+
+缓存策略决定第二次运行的成本。README 说目录缓存 6 小时，之后用 ETag 重新校验；元素按内容哈希缓存，重复运行几乎不下载；断网时缓存仍可用。三个环境变量可以改默认值：LUCIAN_UXUI_CACHE 默认 ~/.cache/lucian-uxui（不可用时退到临时目录），LUCIAN_UXUI_TTL 默认 21600 秒，LUCIAN_UXUI_BASE 可以给一组逗号分隔的替代数据源，例如本地副本。
+
+这样设计的收益是「库更新不用更新 Skill」：新元素出现在目录里，Skill 下次搜索就能拿到，README 把这当成卖点。代价有两面。编辑判断：第一，版本不由你锁，Skill 行为和元素内容都跟着远端走，想稳定复现就得自己镜像数据并通过 LUCIAN_UXUI_BASE 固定；第二，搬运后的代码归你维护，Skill 不做运行时升级，元素改了也不会自动同步到你的仓库。移植环节还有一个隐含成本：--ux-* token 要映射到你自己的主题体系，这一步做得好不好，决定了页面看起来是「你的」还是「Lucian 的」。
+
+## 什么时候别用它
+
+需要版本锁定、严格供应链审计或长期离线的团队不要直接依赖它：README 说明数据默认从 lucianlabs.dev 的 CDN 取，元素随库更新而变，没有说明提供版本化发行或变更日志。README 未说明浏览器兼容矩阵、无障碍审计结论、元素的质量门槛和测试方式；它只声称元素支持亮暗主题、指针/触摸/键盘和 reduced motion，这些是功能描述，不是第三方评测。
+
+运行环境也不宽松：需要 Node.js 18 以上和到 lucianlabs.dev 的网络，主站失败要能访问 raw.githubusercontent.com；没有 Node 时走 curl，但 README 未说明 curl 路径的完整行为和各平台差异。许可证方面没有悬念：项目与元素都是 MIT，© 2026 Seokwoooo，唯一义务是保留每个移植元素顶部的一行注释。
+
+隐私上 README 的说法比较克制：CLI 只下载上述文件，从不上传任何项目信息，请求用 lucian-uxui-skill/<version> 标识自己。编辑判断：这只覆盖 CLI 的请求，不等于对元素内容做了安全审计；把第三方 HTML/CSS/JS 搬进项目前，仍应自己过一遍。最后是设计取向问题：如果你的产品需要强烈独立的视觉识别，或者已经有一套成熟的内部组件库，480 个通用元素带来的同质化可能大于省下的时间；这类团队更适合把它当参考 gallery，而不是直接移植。README 也未说明商业支持、服务条款或元素投稿审核流程，想深度定制只能看仓库和在线文档。
+
+## 来源
+
+GitHub：[Seokwoooo/lucian-uxui](https://github.com/Seokwoooo/lucian-uxui)（README sha 5b8f97f7fd97）

@@ -1,0 +1,86 @@
+---
+repo: "op7418/guizang-social-card-skill"
+title: "让 Agent 把文章排成小红书轮播和公众号封面对"
+summary: "一个适配 Claude Code、Codex 的社交卡片 Skill：用电子杂志与瑞士国际主义两套视觉系统，把文章、截图、照片或视频排成小红书 3:4 轮播、公众号 21:9 + 1:1 封面对和 Live Photo 动态卡，再由 Playwright 渲染成 PNG。"
+domains: ["设计", "文案写作"]
+forms: ["Skill"]
+verdict: recommend
+license: "AGPL-3.0"
+banner: "https://github.com/user-attachments/assets/d370abcc-1fc4-4de1-903a-09020a6556ce"
+featuredAt: 2026-12-06
+readmeSha: "4e39055d2107879a209ff718a543ddfa0ca0bbed"
+readmeFetchedAt: 2026-12-06
+sources: [github]
+---
+
+## 它是什么
+
+它是一个装在 Agent 里的社交卡片制作技能：输入文章、文案、截图、照片或视频，输出小红书 3:4 轮播图、公众号 21:9 + 1:1 封面对和 Live Photo 动态卡。README 称它适配 Claude Code、Codex 等 Agent 环境，Cursor 和其他本地 Agent 只要能读写文件、执行 shell 也能用。
+
+README 说它内置两套视觉系统，共用一份工作流：电子杂志风 Editorial 偏叙事、生活方式和阅读，瑞士国际主义 Swiss 偏产品测评、数据和教程。两套合计 28 个版式骨架，Editorial 16 个、Swiss 12 个；10 套主题预设，Editorial 6 套、Swiss 4 套锚点色。画板有三种：`.poster.xhs` 1080×1440、`.poster.wide` 2100×900、`.poster.square` 1080×1080，分别对应小红书 3:4、公众号 21:9 头图和 1:1 分享卡。
+
+仓库不是几段提示词，而是一套带模板、脚本和文档的 Skill。README 的目录结构列出 `SKILL.md`、两个种子模板、WebGL 墨流背景、9 张 WebP 截图底、渲染与校验脚本，以及 `references/` 下十几份风格、版式、平台和品类说明。它还有一个姊妹项目 guizang-ppt-skill：PPT 做横向翻页演讲，这个 Skill 做静态信息流图文。
+
+给谁用？README 列的场景是小红书组图、公众号封面对、教程拆页、产品测评、旅行攻略和数据回顾。编辑判断：它更像给已经能写内容、但不想每次开设计软件重排的个人创作者和小团队用的产线，而不是替代 Figma 的专业设计工具。
+
+## 它替掉了什么麻烦
+
+它替掉的是「文章写完，还要在 Canva 或 Figma 里手动排一套能发小红书的图，再单独裁一版公众号封面」的往返。README 没有直接描述旧流程，编辑判断：真正的麻烦不是没有模板，而是每次都要重做字号、留白、配色和裁切决策，平台一换又要重排。
+
+这个 Skill 把这件事压成一句话：告诉 Agent 平台、风格、素材和数量，它按固定 7 步走。README 说无图时会一次性给出拍图、AI 生图、网络取图三个选项；取图按 Unsplash、Pexels、Flickr CC、Wallhaven、直接搜索的优先级，落本地并写 `SOURCES.md`。编辑判断：这一步替掉的是找图、核对来源和存图的零碎操作。
+
+和通用提示词或模板站相比，差别在约束和校验。README 把 28 个版式做成先选后改的骨架，把主题锁进 10 套预设，不允许随手写 hex；`validate-social-deck.mjs` 用 Playwright 跑真实 DOM，检查溢出、字号、密度等 9 条规则。编辑判断：这比「让模型生成一张好看的图」多了一层可核对底线，代价是风格自由度被主动收窄。
+
+和 guizang-ppt-skill 相比，README 说那边做横向翻页演讲，这边做静态信息流图文，共享美学但独立维护。编辑判断：硬套会失去各自的节奏。
+
+## 跑起来要几步
+
+最少两步：把 Skill 装进一个能读写文件、能执行 shell 的 Agent，再用一句自然语言说出平台、风格、题材和数量。README 给的一行安装命令是：
+
+```bash
+npx skills add https://github.com/op7418/guizang-social-card-skill --skill guizang-social-card-skill
+```
+
+也可以让 Agent 把仓库 clone 到 `~/.claude/skills/guizang-social-card-skill`，装完检查 `SKILL.md`、`assets/`、`references/` 是否存在。触发词包括做一套小红书图文、公众号封面对、瑞士风测评和 Live Photo 等。
+
+第一次出图前要在 Skill 目录装依赖，再跑渲染脚本：
+
+```bash
+npm install
+node scripts/render.mjs path/to/task-dir
+```
+
+README 说渲染脚本会按页面实际用到的字做字体子集化并内置进 HTML，首次会下载字体到本机缓存；再按画板原尺寸把每张卡截成 `output/<id>.png` 并核对尺寸。一个任务目录可以放多个 `.poster`，脚本会逐个截，所以一次出 3 到 9 张组图很常见。
+
+工作流是 7 步：Intake 抓平台、风格、素材和用户图；Style & Theme 选风格和主题色；Layout Selection 挑骨架；Asset Prep 取图并写来源；Compose & Render 拷模板、替换占位符、跑渲染；Deliver & Review 先给用户看图，再问要不要跑 validator；Iterate 改样式或换图重渲。
+
+常见卡点：普通聊天机器人没有文件系统和渲染管线，README 明确不推荐；README 未说明 Node 最低版本、Playwright 版本、各宿主版本要求，也未说明必须接哪个模型。编辑判断：先用最小任务跑通渲染管线，比直接生成九张再回头排查环境省事。
+
+## 它把复杂度放在哪
+
+复杂度放在把版式决策变成受约束的模板和可测量的校验这一层。README 的目录结构显示，`SKILL.md` 只负责 7 步流程和规则，视觉资产拆在 `references/`、`assets/` 和 `scripts/` 里：风格、版式、色票、字体、截图美化、地图和 Live Photo 各有文档。
+
+第一层是种子模板。README 说两个模板覆盖 6 套 Editorial 主题和 4 套 Swiss 锚点色，三种画板都内置；切主题只改第一行 `<html data-theme="…">`。模板里的 `GZ:FONTS`、`GZ:TOKENS`、`GZ:EFFECTS` 和 `theme-presets.md` 的 `GZ:THEMES` 区块是生成物，README 要求不要手改。编辑判断：这把设计系统和单篇内容隔开了，但改模板时要同步 `components.md`，否则文档会漂移。
+
+第二层是渲染管线。README 说它不用前端构建链，单文件 HTML 直接由 Playwright 截 PNG，Agent 能直接读写改和验证，也能接 Unsplash、Pexels、MapLibre、OSM 等资源。字体会按用到的字子集化，本机登记的商业字体也能内置，但不会上传。编辑判断：代价是每次渲染都要起浏览器、等资源就绪，图多字多时会变慢，质量也依赖本机字体和网络。
+
+第三层是校验。README 说 `validate-social-deck.mjs` 的 9 条规则都基于 Playwright 真实渲染测量，不是静态扫描；R1 溢出会给修正阶梯，R8 会报告真实可见边界。但 SKILL.md 第 7 步默认不自动跑 validator，等用户先看完图再问，省每轮几十秒。编辑判断：这是把机器能测的和人该看的分开，代价是默认交付可能带着未被校验的版面问题。
+
+第四层是素材和风格边界。README 说图片优先用用户的；截图有 9 张 WebP 真实材质底，Editorial 5 张、Swiss 4 张，配 `.frame-shot` 和 `.device-*` 工具类；地图用 MapLibre 加 OSM 真实瓦片；品牌色不能手写，要走 `node scripts/gz-theme.mjs brand "#FF2442" --family magazine`，脚本把颜色收进允许范围，达不到可读性就拒绝。编辑判断：这套约束保证风格稳定，但也意味着它不适合需要精确还原外部品牌规范的项目。
+
+## 什么时候别用它
+
+如果你的产出不是静态社交卡片，或者你不接受 AGPL-3.0 的传染性开源要求，就别用它。README 写明许可证是 AGPL-3.0：修改版、Fork、二次分发必须公开完整源码；即使只部署成 SaaS 而不分发代码，也要公开源码；不允许闭源或仅付费分发。
+
+README 也直接列了不合适的方向：横向翻页 PPT 用 guizang-ppt-skill，长视频正片剪辑、纯图片修图、无版式诉求的纯文字编辑都不在范围内。编辑判断：这些方向的活它帮不上忙，硬用反而增加流程。
+
+README 的平台表说 Claude Code 和 Codex 支持，Cursor 等本地 Agent 可用但要能读写文件、执行 shell，普通聊天机器人不推荐。README 未说明各宿主最低版本、Node 最低版本、Playwright 版本，也未说明是否支持某个具体模型或需要 API key。编辑判断：先用最小任务验证渲染管线，比装完再判断可靠。
+
+Live Photo 还有发布路径的限制。README 说小红书按 5 秒、公众号按 3 秒规划，输出 JPG、MOV 和 iPhone 用的 `.pvt` 包，通常要把 `.pvt` 传到 iPhone 再从对应 App 发布，电脑端或网页端一般不能直接发布。编辑判断：发布流程全在桌面端的话，动态卡基本用不上。
+
+图片版权和品牌适配也要自己兜底。README 说取图会写 `SOURCES.md` 并询问是否标来源，但没有逐一说明 Unsplash、Pexels、Flickr CC、Wallhaven 上每张图的授权范围。编辑判断：商用前要自己核对素材许可，尤其是 Wallhaven 和 Flickr CC。主题只允许从 10 套预设里选，品牌色要经过脚本约束；要精确还原外部品牌规范，这套约束会打架。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/op7418/guizang-social-card-skill)
+- README sha: 4e39055d2107879a209ff718a543ddfa0ca0bbed

@@ -1,0 +1,59 @@
+---
+repo: "calesthio/generative-media-skills"
+title: "把视频、音频、3D 的制作经验做成 Agent 可加载的技能库"
+summary: "把图像、视频、音频、配音、音乐、3D 等媒体制作拆成 SKILL.md 与可选执行脚本，README 自称 150+ 条、分 25 类，可被 Claude Code、Codex、Cursor 等 Agent Skills 运行时按需加载。"
+domains: ["视频音频", "3D"]
+forms: ["Skill"]
+verdict: watch
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "8a4c1805212afc93f5c5213c4dd3ca35afde2050"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+它是一套给 AI Agent 用的「生成式媒体生产技能库」，不是模型、不是渲染器，也不是一键出片的 SaaS。README 自称「The whole media production suite for your AI Agent」，并自报「150+ research-backed skills across 25 categories」，覆盖图像、视频、音频、配音、音乐、3D、数字人和互动媒体的创建、导演、校验与交付。Full Catalog 又写「153 packages」：表格分 Providers 18 类和 Production 7 类，前者按 3D 生成、图像生成、视频生成、语音、音乐、世界模型等供应商能力划分，后者按 3D 制作、音频制作、内容形态、创意指导、治理与交付、后期、运行时组装划分。编辑判断：「150+」「25 类」是 README 自报口径；25 行相加正好 153，说明它自己也把 153 当准确数。
+
+每个技能包的核心是两份 Markdown：`SKILL.md` 写决策、流程、限制、示例和引用来源，是生产入口；`EVAL.md` 写期望答案、应用题、评分和关键失败，是隐藏评测器。按需还带 `scripts/`、`references/`、`assets/`，`tests/` 只留在仓库内。README 明确说，产出侧 Agent 只拿发布包，永远看不到 `EVAL.md` 和仓库测试。它给已经在用 Claude Code、Codex、GitHub Copilot、Cursor、OpenClaw/Hermes 风格 Agent，或任何能加载 Agent Skills 的运行时，又希望 Agent 做媒体时「有依据地判断、可确定地执行」的人用。
+
+## 它替掉了什么麻烦
+
+它替掉的是「直接对着生成模型写提示词，其余环节靠人手工拼接」的做法，以及散落在各家文档、教程和临时脚本里的制作知识。README 把旧问题拆成几段。第一，供应商信息易变：模型、API、价格、限额和数据路径经常改，技能会把官方文档、模型卡、API 参考、价格页、限额和核实日期一并写进去。第二，会调模型不等于会做片：README 说这套库覆盖导演和收尾，而不只是调用接口，包含摄影、灯光、表演、美术、视觉连续性、声音、音乐、剪辑和无障碍。第三，确定性工作总被重新即兴：README 说能确定的事放进受测试的脚本，而不是每次从代码块里临场拼。
+
+还有一层是评测。README 说每个技能都带仓库内的 `EVAL.md`，有主题专属评分、应用题和关键失败项，相当于给「技能写得对不对」准备了内部考卷。和提示词合集的差别，README 归纳为供应商无关、渐进披露、可移植发布：制作技能不绑死某个模型，Agent 先读入口，需要时才打开脚本或资料，对外打包又不泄漏内部评测。编辑判断：它替掉的是人肉选型、人肉查规范、人肉写检查三份杂活；但它本身不替掉模型、素材和渲染工具。
+
+## 跑起来要几步
+
+README 没有给安装命令，它给的是提示词加载法：把 Agent 指向仓库，再点名这次任务需要哪些生产面。原文示例是：
+
+```text
+Use generative-media-skills.
+Load the necessary skills required for the below task.
+Create a 15-second premium product launch clip. Include the shot plan, generation prompts, sound direction, rights/provenance notes, and final QA pass.
+```
+
+前置条件只有一条：一个能加载 Agent Skills 的运行时。README 点名 Claude Code、Codex、GitHub Copilot、Cursor、OpenClaw/Hermes 风格 Agent，以及任何兼容运行时；仓库里 `AGENTS.md` 是权威指令文件，`CLAUDE.md`、`GEMINI.md`、Copilot/Cursor/Windsurf/Cline/Roo 的规则文件、`OPENCLAW.md`、`HERMES.md` 都转回它。加载后按渐进披露工作：先读入口 `SKILL.md`，任务确实需要时才取 `scripts/`、`references/` 或 `assets/`。README 还说，想把这套生产智能放进编排好的媒体流水线时，可以接到 OpenMontage（链接指向 `calesthio/OpenMontage`）。
+
+README 未说明怎么克隆或安装、怎么限定只加载某几个技能、是否提供版本号或清单文件、各运行时最低版本，以及 OpenMontage 的接入步骤和是否必需。编辑判断：它更像「把仓库放进工作区让 Agent 读文件」，而不是 `pip install` 或 `npm i` 的包；首跑前要确认 Agent 真的会读 `AGENTS.md` 并按提示加载，否则技能不会自动生效。
+
+## 它把复杂度放在哪
+
+复杂度主要放在「可发布知识」和「内部评测」的分层，以及渐进披露的加载策略。第一层是包结构：`SKILL.md` 面向产出 Agent，负责让它做判断；`EVAL.md` 和 `tests/` 面向维护者，负责验证技能有没有说对、脚本有没有跑通。README 说发布包会剥掉隐藏评测和仓库测试，这样技能可以被复制、打包、评估和编排，又不会把考卷一起交出去。代价是维护者要同时维护「教学版」和「考卷版」，两边容易漂移；README 未说明 `EVAL.md` 由谁打分、多久跑一次。
+
+第二层是 Providers 与 Production 的拆分。Providers 按供应商和模型能力分 18 类，解决「选哪个系统」；Production 按制作环节分 7 类，解决「怎么把活干完」，含创意指导、内容形态、后期、运行时组装、治理与交付。README 强调制作技能保持供应商无关，模型和厂商换了仍然有用；易变事实靠引用和核实日期保鲜。编辑判断：这个拆法让「换模型」和「换做法」解耦，但也要求使用者自己判断某个技能的事实是否过期。
+
+第三层是确定性护栏。README 说 Agent 可以检查媒体、字幕、3D 资产、ComfyUI 图、HyperFrames 时间线、网关方案、响度、校验和与 QA 报告，具体用 `scripts/` 里的执行助手，`SKILL.md` 会说明何时用、怎么用；`tools/` 放仓库维护工具，例如打包导出。代价是这些能力只在技能真带了脚本时存在；README 未说明 153 个包里多少带脚本、测试覆盖率多少，也未给每个技能的 token 成本。编辑判断：渐进披露能省上下文，但前提是 Agent 判断得对、愿意继续往下读；模型越弱，这套分层越容易退化成只读入口。
+
+## 什么时候别用它
+
+想「点一下出片」的人别用它：它是知识与检查层，不是运行时、模型或编辑器。你仍然需要自己的 Agent、素材来源和生成/渲染工具；README 只说要接到 OpenMontage 才能获得编排好的媒体流水线，没有把它打包进来。README 未说明最低运行时版本、安装方式、兼容矩阵和支持周期，只列了运行时名单；也没有给出样例成片、基准测试或真实项目清单，无法从 README 判断 153 个包的实际完成度。编辑判断：当前更像一份有野心的新资料库，适合先拿一个具体任务试一两个技能，再决定要不要依赖它。
+
+第二类要谨慎的是「把 README 的自报数字当承诺」。150+、25 类、153 包都是 README 自己的口径；完整清单在 `SKILL_INDEX.md`，但本次缓存只抓了 README，无法逐条核验 153 是否存在、是否都能加载。许可证方面，README 写 MIT；`scripts/` 若调用第三方库或 API，README 说要显式声明依赖，但未说明每个脚本的依赖清单和第三方条款，商用前要自己核。
+
+第三类是权利与合规。README 说技能覆盖出处、版权、同意、本地化、平台要求和交付清单，但这是制作提示，不是法律意见；用它生成或分发素材，版权、肖像、声音克隆和平台政策仍要你自己确认。第四类是隐私与成本：使用云模型时提示词和素材会发往相应供应商，README 未说明数据保留和区域限制；它也未给单次任务的 token 或 API 成本估算，长任务和反复生成会叠加费用。编辑判断：先做小成本验证，再放进生产流程；把它当「会提醒你查证和做检查的专家笔记」，比当自动驾驶的制作系统更稳。
+
+## 来源
+
+GitHub：[calesthio/generative-media-skills](https://github.com/calesthio/generative-media-skills)（README sha 8a4c1805212afc93f5c5213c4dd3ca35afde2050）

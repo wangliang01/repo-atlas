@@ -1,0 +1,69 @@
+---
+repo: "DietrichGebert/ponytail"
+title: "给编码 Agent 装一位能少写就少写的资深工程师"
+summary: "Ponytail 是一段装进多种编码 Agent 的 Skill，让 Agent 像懒得动手的资深工程师一样先读代码、按七级阶梯找最省实现，并附带评审、全库审计、技术债清单和成本面板。"
+banner: "https://raw.githubusercontent.com/DietrichGebert/ponytail/HEAD/assets/v5/hero.jpg"
+domains: ["工作流", "测试"]
+forms: ["Skill", "插件"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "a7cedde0f1e3898cd498046fb2695b0989a65f52"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+Ponytail 是一段装进编码 Agent 的提示词，扮演一位「懒」的资深工程师：话不多，只写解决问题需要的最少代码。README 说它整个项目其实只有一份核心提示词 `skills/ponytail/SKILL.md`，给只读规则文件的 Agent 用的压缩版是根目录 `AGENTS.md`；仓库里其它内容都是把这段提示词装进不同 Agent 的适配层。
+
+它面向已经在用 Claude Code、Codex、Cursor、Gemini CLI 等编码 Agent，并希望 Agent 少造轮子、少铺代码的人。安装后它以 Skill 或插件的形式常驻会话，带一个模式开关：`/ponytail` 可在 `lite`、`full`、`ultra`、`off` 之间切换，启动和切换模式时会显示当前档位。README 未说明三档具体差多少，也没写默认档位是什么；可选的 `~/.config/ponytail/config.json` 或 `PONYTAIL_DEFAULT_MODE` 能改默认值，不配也能用。
+
+除了提示词，它还有 `/ponytail-review`、`/ponytail-audit`、`/ponytail-debt`、`/ponytail-gain`、`/ponytail-help` 等命令；Claude Code 里另有 5.3 新增的 band 和 board。README 的徽章写「works with 20 agents」，但命令需要支持 skill 的宿主，纯规则适配器只加载规则、不带命令。编辑判断：它本质是一份风格极强的提示词加一层会话内工具，不是静态分析器，也不是会自己运行的服务。
+
+## 它替掉了什么麻烦
+
+它替掉的是编码 Agent 默认的「多写一点更稳妥」：遇到需求先加依赖、铺文件、手写一整套组件。README 的对照例子是加日期选择器：不用 Ponytail 时 Agent 装了日期库或手写日历，335 行；用 Ponytail 5 时先看仓库里已有什么，复用现成的 `Input` 组件加浏览器原生 `type=date`，10 行。
+
+痛点不只是行数。代码越多，评审、测试和维护的面越大，Agent 的 token、时间和费用也越高。README 称在同一批 39 个任务（含一个真实 FastAPI + React 仓库、每个任务跑 5 次）上，Ponytail 5 比不装 skill 少 53% 代码、少 41% 时间、少 26% 成本、少 45% token；风险逻辑带测试的比例是 98%，不装是 68%。这些数字是 README 自报的，方法和限制放在 `benchmarks/results/2026-10-07-agentic.md`，README 未提供第三方复现。
+
+和「代码规范提示词」的差别在减法顺序。README 说它的规则从来不是「token 最少」，而是「只写任务需要的，且绝不砍校验、错误处理、安全和可访问性」；代码小是必要的副产品，不是省出来的。编辑判断：多数规范提示词在教 Agent「多加什么」，Ponytail 先让它停下来判断「这一层是否必须存在」，这是它最有辨识度的地方。
+
+## 跑起来要几步
+
+跑起来通常两到三步，取决于宿主。Claude Code 走插件市场：
+
+```bash
+/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail
+```
+
+Codex 用两条命令装，然后在 `/hooks` 里信任它的两个生命周期 hook，再开新会话：
+
+```bash
+codex plugin marketplace add DietrichGebert/ponytail
+codex plugin add ponytail@ponytail
+```
+
+其它 Agent 最省事的做法是把 `AGENTS.md` 复制进项目，或者让 Agent 把 `skills/ponytail/SKILL.md` 装成 skill；README 指向 `INSTALL.md`，里面有 Copilot、Cursor、OpenCode、Gemini 等的逐步说明。无参数执行 `/ponytail` 会在关闭时按默认档打开、已开启时报告当前档位，用它确认是否生效。
+
+常见卡点有三类。第一，命令不是所有宿主都有：Codex CLI 和 IDE 扩展里命令是插件命名空间下的 skill，要写成 `$ponytail:ponytail-review`；Cursor 装了 hooks 也只有 `/ponytail` 档位切换，而且是以普通消息输入；只读规则的适配器（Cursor 规则文件、Windsurf、Cline、Copilot、Kiro 等）没有命令。第二，band 只支持 Claude Code 2.1.290 及以上，终端或桌面应用可用，VS Code 聊天面板、云会话和 `claude -p` 不显示。第三，README 未给出各宿主的最低版本和统一兼容矩阵，跨工具团队需要自己验证行为是否一致。README 另有一条安全提醒：只从官方 GitHub 仓库或 npm 包安装，它从不发布 `.exe` 或 `.dll`，出现这类文件就不是原版。
+
+## 它把复杂度放在哪
+
+复杂度主要放在「什么时候停手」的判断和宿主适配上，不在运行时。核心是七级阶梯：写代码前依次问，这个功能是否必须存在、仓库里是否已有、标准库能否做、平台原生能力能否做、已安装依赖能否做、能否一行解决，最后才写能跑的最小实现；有逻辑的再补一个小测试。README 强调阶梯在理解问题之后才跑，不是拿它代替读代码：先读改动涉及的代码、追真实数据流，再选台阶。「对方案懒，对阅读不懒。」
+
+第二层是红线。README 说「懒，但不失职」：信任边界校验、数据丢失处理、安全和可访问性不在可砍名单里；有分支、循环、解析器、金额或安全逻辑的代码要留一个小测试；每次回复结尾要说明跳过了什么、没检查什么、有哪些风险。`shortcut:` 注释用来标记有意的捷径和何时回头看，`/ponytail-debt` 把它们收成技术债清单。编辑判断：这套设计的代价是效果依赖模型是否遵守提示词；它是软约束，不是编译器或静态检查器，同一段规则在不同模型上的执行力度可能不同。
+
+第三层是可观测性。band 在 Claude Code 的输入框上方显示当前任务的费用、token、Agent 用时、复用现有代码的比例和上次改动后的测试结果，按钮可切档、跑 review/audit、把任务复制成 Markdown；board 打开一个本地页面，汇总各项目的会话、费用、Agent 用时、token 和连续工作天数，数据默认留在 `~/.config/ponytail/band/`，`/ponytail band import` 可导入过去的 Claude Code 会话。编辑判断：这把「省」从口号变成了可看的数字，但也意味着它要读取本地会话数据；README 说默认不离开本机，未说明 board 是否存在联网或上传路径，介意的人应先确认。
+
+## 什么时候别用它
+
+想要确定性质量门禁的团队别把它当银弹。Ponytail 的 review 和 audit 是模型审查，不是静态分析；它没有覆盖率、复杂度或变异测试阈值，结论依赖宿主模型和上下文。需要「规则可机器验证、失败可阻塞合并」的流程，应该另配 lint、类型检查和 CI 门禁。README 未说明它与项目现有 `CLAUDE.md`、`AGENTS.md` 规则冲突时的优先级；编辑判断：先在小仓库试一轮，确认它不会覆盖团队已有的硬规则。
+
+平台和隐私也有边界。band 和 board 只服务 Claude Code，版本要到 2.1.290 以上，VS Code 聊天面板、云会话和 `claude -p` 用不了；其它宿主最多拿到规则和部分命令。board 会读取本地 Claude Code 会话，默认存在用户目录；README 没有给出数据保留、清除和联网行为的完整说明，涉及公司代码或敏感项目时应先读代码再决定是否开启。供应链上，README 明确警告只从官方仓库或 npm 安装，任何带 `.exe`、`.dll` 的副本都不是原版。
+
+最后是预期管理。README 里「你没写的代码可以无限扩展，零 bug、零 CVE、永远 100% 可用」是 FAQ 的玩笑和宣传话术，不是可验证承诺；「-53% 代码」等基准同样是项目自报，样本是 39 个任务、每个 5 次。编辑判断：它适合愿意接受「先做减法」、并能自行抽查 review 结论的个人和小团队；如果团队要的是可审计的合规流程，或者你本来就不同意让 Agent 改变写码风格，它反而会增加沟通成本。MIT 许可证，核心只是一段提示词，试错成本低，这是它可以先试一轮的理由。
+
+## 来源
+
+GitHub：[DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail)（README sha a7cedde0f1e3898cd498046fb2695b0989a65f52）

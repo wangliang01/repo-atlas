@@ -1,0 +1,71 @@
+---
+repo: "matinmonshizadeh/animation-handbook"
+title: "176 个网页动效的活体图鉴，附可直接粘贴的 AI 提示词"
+summary: "把 176 种网页动效做成可现场播放、可调参、可复制的参考手册：每个手法一个独立 HTML demo，配一份讲清原理与坑的 README，并生成一段能直接交给 AI 助手的提示词。"
+domains: ["前端", "设计"]
+forms: ["Web 应用", "提示词"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "bdf2158a422b0918258cdb95f797c93890f814c9"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+banner: "https://raw.githubusercontent.com/matinmonshizadeh/animation-handbook/HEAD/docs/hero.webp"
+---
+
+## 它是什么
+
+Animation Handbook 是一个收录 176 种网页动效的视觉参考手册，不是能直接装进项目的动画库。README 把它定位成一份可视参考：每种手法都有可现场播放的页面，多数能用几个简单设置改速度、方向等参数，并且每个页面都提供一段可直接粘贴给 AI 助手的现成提示词。
+
+这些手法按七个类别组织：Scroll-Based 27、Entrance & Exit 15、Page Transitions 17、Micro-Interactions 44、Text & Typography 19、3D & Advanced 28、Ambient & Background 26，合计 176。每个类别下是独立目录，目录里有一个 `index.html` 和一份 `README.md`，可选配预览图；`index.html` 同时装着该 demo 的 HTML、CSS 和 JavaScript，README 讲它怎么工作、哪些数值关键、上线时有哪些坑。README 说全站是纯 HTML、CSS、JavaScript，没有构建步骤、没有框架、没有 CDN，徽章里也直接标了「dependencies 0」和「build none」。
+
+它给谁用？README 对准两类人：想给自己网站加动效、但不想手写代码的人，把提示词交给 AI 助手；想自己实现的人，读每个目录的 README 和源码。另外还有 Famous effects 页，收集知名网站上的效果，用作者自己的可运行版本复现，并指出手册里哪些手法能做出类似效果。README 特别声明，它和这些网站及所有者没有关联。
+
+## 它替掉了什么麻烦
+
+它替掉的是「在 CodePen、博客和录屏里翻半天，找到效果却不知道叫什么、拿到代码又不知道哪里会坏」的找动效流程。README 没有描述它出现之前大家怎么做，这部分是编辑判断：网页动效长期散落在片段站、视频和教程里，录屏只展示结果，代码片段常常省掉响应式、降级和性能细节，最后还是要自己补。
+
+它的替代方式是按「你要把它放哪」来找：首页可以按 Buttons、Text、Images & cards、Backgrounds、Menus & forms、Loading & messages、Page intros、Scrolling、Page changes 九个位置挑，也可以用 finder 回答三个问题——什么在动、什么时候动、怎么动——让页面反查名字。点进某个手法后，能看大图播放、调设置，再点 Copy prompt 拿走提示词。README 说每个首页卡片也有 Copy prompt 按钮。
+
+和动画库的差别在于交付物。它不提供 import 语句、包版本或运行时 API，README 明确把 GSAP、Framer Motion、Three.js 归为生产备注里会出现的东西，从不是某个条目的主题，设计原则写作「Technique over tool」。编辑判断：这意味着它解决的是「选哪种动效、它为什么成立、实现时注意什么」，而不是「装一个依赖替你动画」。如果有人要的正是后者，那它不合适。
+
+## 跑起来要几步
+
+它不需要安装，克隆仓库后起一个静态文件服务器就能看，两步完成：
+
+```bash
+git clone https://github.com/matinmonshizadeh/animation-handbook.git
+cd animation-handbook
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+然后打开 `http://127.0.0.1:8000/`。README 说没有 Python 时，macOS 和 Linux 上用 `python3`；其实不起服务器也能直接打开任意页面的 `index.html`，demo 和站内链接都正常。
+
+唯一依赖服务器的是首页卡片的 Copy prompt 按钮：没有服务器时，按下会变成「Open to copy」，再按会跳到该手法的页面，在提示词位置复制。前置条件只有当前版本的 Chrome、Edge、Firefox 或 Safari，README 未说明需要 Node、包管理器或账号。常见卡点在 WebGL 相关页面：8 个 3D & Advanced 页面依赖 WebGL，其中 7 个在没有 WebGL 时只显示一段说明，Depth-Map Photo 会退回 2D canvas；GPGPU Particle System 还要求 WebGL 2 和浮点颜色缓冲。README 也列了 View Transitions API、CSS scroll-driven animations 和 backdrop-filter 缺失时的降级方式。
+
+## 它把复杂度放在哪
+
+复杂度主要放在「一个手法一个可运行样本」和「把样本翻译成人话提示词」上，而不是依赖链或构建链上。每个目录的 `index.html` 是完整 demo，demo 周围的页面部分来自共享的 `assets/css/demo-page.css` 和 `assets/js/demo-page.js`，效果本身的代码留在目录里。README 的原则是 One technique, one folder 和 Show, then explain：demo 是主产物，README 是注解。
+
+这套页面外壳承担了教学：See inside 把构成效果的引导线、隐藏层和关键数值显示出来，Compare 把当前效果和「去掉关键想法」的版本并排；不少页面还能改速度和方向。编辑判断：这比单看一段成品代码更容易理解「为什么它会动」，代价是每个 demo 要额外维护这两套呈现状态。
+
+第二个复杂度在提示词。README 说提示词用平实语言描述动画并带上你选的设置，但没有说明提示词是仓库里的静态文件、由页面脚本拼出来，还是由模型生成，也没有给出不同 AI 助手的适配说明（README 未说明）。编辑判断：同一段提示词在不同助手里的还原度会有差异，使用者要自己验收结果。
+
+第三个复杂度在分类与检索。七个类别是内容组织，九个位置是查找入口，finder 又是第三套问答入口；README 没有解释三者之间如何映射（README 未说明）。编辑判断：对浏览者友好，对贡献者则意味着同一种效果要在类别、位置和问答线索之间保持一致，维护成本落在人工约定上。
+
+第四个复杂度在浏览器能力探测。README 逐页列出 WebGL、View Transitions API、CSS scroll-driven animations、backdrop-filter 的缺失表现，并说明 Liquid Glass 的边缘折射只在桌面或 Android 的 Chromium 浏览器里有。这些降级让 demo 在旧环境仍能看，但也说明「复制走的代码」未必在目标浏览器里有一模一样的效果。
+
+## 什么时候别用它
+
+如果你要的是一个能 `npm install`、有版本号和统一 API 的动画组件库，别用它。它是 MIT 许可的参考手册，README 说免费使用、无需注册；代码在页面源码和每个目录的 README 里，但拿走后没有升级通道，也不会随上游更新自动进入你的项目。README 未说明版本发布节奏或兼容性承诺，编辑判断：把 demo 迁进生产前要自己做性能、响应式和可访问性验收。
+
+浏览器和图形能力是第二个门槛。8 个 WebGL 页面在缺 WebGL 时不能完整播放，GPGPU 还要 WebGL 2 与浮点颜色缓冲；View Transitions API、CSS scroll-driven animations 和 backdrop-filter 都有降级，但降级不等于原效果。README 没有给出各页面的性能预算、移动端帧率或低端设备测试结果（README 未说明），编辑判断：重效果页面在低端手机上是否可用，需要按自己的目标设备实测。
+
+第三，它的提示词不是「生成即正确」。README 只承诺提示词用平实语言描述动画并包含你的设置，没有说明模型适配、提示词版本或验收标准。编辑判断：适合把它当成需求描述和实现线索，不适合把它当成像素级还原保证。
+
+第四，许可证只覆盖仓库内容。代码是 MIT，站点字体 Schibsted Grotesk 走 SIL Open Font License 1.1；Famous effects 页复现的是别家网站的效果，README 明确说手册与这些网站及所有者没有关联。编辑判断：模仿知名品牌动效用于商业项目前，仍要自行判断商标和视觉识别风险。README 未说明贡献审核周期，只指向 CONTRIBUTING.md 和给 AI 编码助手看的 CLAUDE.md；想长期维护自己分支的团队，要接受手工合并的成本。
+
+README 另称每页支持手机、触控和键盘，效果跟随指针时方向键也能移动，并尊重 reduced-motion 设置。编辑判断：复制代码后仍要按自己的页面结构重测焦点顺序和减弱动效，README 未提供逐条目的无障碍审计。
+
+## 来源
+
+GitHub：[matinmonshizadeh/animation-handbook](https://github.com/matinmonshizadeh/animation-handbook)（README sha bdf2158a422b）

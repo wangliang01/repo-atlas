@@ -1,0 +1,97 @@
+---
+repo: "Thysrael/Horizon"
+title: "把散落的新闻源收成一份按你口味打分的双语日报"
+summary: "Horizon 是一个自托管的 AI 新闻雷达：从 RSS、Hacker News、Reddit、Telegram、X、GitHub 等来源抓取内容，按可配置的 profile 打分、去重并补背景与社区讨论，每天生成中英双语 Markdown 简报，可发布到 GitHub Pages 或经邮件、Webhook、微信送出。"
+banner: "https://raw.githubusercontent.com/Thysrael/Horizon/HEAD/docs/assets/overview_en.png"
+domains: ["爬虫与数据", "学习办公"]
+forms: ["CLI", "自托管服务"]
+verdict: recommend
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "da73c155f6ce6244455a6025c5988eed46d47720"
+readmeFetchedAt: 2026-12-06
+sources: [github]
+---
+
+## 它是什么
+
+Horizon 是一个自托管的 AI 新闻雷达：抓取多个信息源，按你定义的口味筛选、去重、补充背景，最后生成中英双语日报。README 的标语是「Enjoy the News itself. Leave others to Horizon」，并称它为「你自己的 AI 新闻雷达」。
+
+README 的来源表列了九类：按分数取 Top 故事的 Hacker News、任意 RSS/Atom、指定 subreddit 和用户帖的 Reddit、Telegram 公开频道、X 的用户时间线与关键词搜索（经 Apify）、GitHub 用户事件与 release、OpenBB 财经新闻、GDELT、Google News；其中 HN、Reddit、X 可带 Top N 评论或回复。README 的架构图却写「十个来源」。
+
+处理的核心单位叫 profile。README 说它是一套可复用的编辑规则，回答「什么内容属于这里、什么值得留下、最后写成什么样」，内置 `tech-news`、`tech-blog`、`ai-creator` 三种。交付则包括 Markdown、GitHub Pages 每日站点、邮件、Webhook（飞书/Lark、钉钉、Slack、Discord 或自定义端点）和微信 iLink Bot。运行入口有本地 CLI、Docker、MCP Server 和 Agent Skill。
+
+README 没有直接写用户画像。编辑判断：它适合愿意维护 Python 环境、API key 和 profile 的人，不适合想开箱即用的读者。
+
+## 它替掉了什么麻烦
+
+它替掉的是每天在 RSS、论坛、时间线和新闻站之间来回翻、再靠人脑判断哪条值得读的手工信息流。README 的出发点是：好内容散落在 feed、论坛和时间线里，注意力有限，所以它负责收集、过滤、去重，再把值得看的条目连同背景和社区讨论送到面前。
+
+README 没有交代旧做法，也没有点名竞品。编辑判断：痛点有三条。来源割裂，同一条消息可能在 HN、Reddit 和 X 各出现一次；筛选标准不统一，技术新闻、工程博客和创作者素材需要不同判断，普通聚合器却用一套规则；只读到标题，还得另开浏览器补前因后果和评论。
+
+Horizon 的解法是 profile 化。README 说每个条目只路由到一个 profile，分析、过滤和去重先于补充信息，选中的条目再按 profile 分组。profile 可以有自己的打分标准、阈值和主题去重；README 说同一 profile 内会合并重复故事。它还用 `max_items` 和分类上限控制简报篇幅，避免一个热门话题挤掉其他兴趣。
+
+和同类方案的差别，README 没有对比。编辑判断：普通 RSS 阅读器只抓和读，不打分、不去重、不补背景；托管 AI 简报由服务方决定口味；Horizon 把来源、规则、模型和交付渠道都交给使用者。代价是默认配置能跑，但贴合口味要自己调 profile，模型和外部 API 费用也自己承担。
+
+## 跑起来要几步
+
+最短路径是四步：装依赖、配模型和来源、跑一次、按需挂定时任务。README 推荐 `uv`，也提供 Docker 和 pip；README 未说明最低 Python 版本。
+
+```bash
+git clone https://github.com/Thysrael/Horizon.git
+cd Horizon
+uv sync
+```
+
+跑测试用 `uv sync --extra dev`；要 OpenBB 财经新闻再加 `--extra openbb`。OpenBB 拉不到带 wheel 的包时，README 建议 `uv pip install --only-binary=:all: openbb openbb-benzinga`。Docker 路线是 `docker compose build --build-arg EXTRAS=openbb horizon` 后 `docker compose run --rm horizon`。
+
+配置首推向导：
+
+```bash
+uv run horizon-wizard
+```
+
+它会问你关注什么并生成 `data/config.json`。手工路线是复制 `.env.example` 和 `data/config.example.json`。最小配置要指定 provider、model 和存放 key 的环境变量名；README 的例子是 `openai` + `gpt-4` + `OPENAI_API_KEY`，Gemini 用 `GOOGLE_API_KEY` 和 `gemini-2.0-flash`。ChatGPT 订阅者可选 `openai-chatgpt`，通过 Sign in with ChatGPT 使用套餐，不另配 API key。来源可显式指定 profile，省略或写 `"auto"` 让 AI 匹配，也可用数组限定范围。阈值和主题去重放在 `processing.profile_settings`，`api_key_env` 必须填变量名而不是 key 本身，真实密钥放 `.env`。README 还说任意字符串可用 `${VAR_NAME}` 引用环境变量。
+
+运行：
+
+```bash
+uv run horizon
+```
+
+常用参数有 `--hours`（默认 24）、`-d/--data-dir`、`-c/--config` 和 `-l/--log-level`。README 说报告保存到 `data/summaries/`，`--data-dir` 会改状态目录。README 说会生成中英双语，但未说明两种语言是一次运行产出还是分开配置。
+
+自动化用 GitHub Actions 模板 `.github/workflows/daily-summary.yml.disabled`；模板默认禁用，要按部署改好并重命名才生效。常见卡点：`api_key_env` 写成密钥本身会读取失败；OpenBB 可能卡在依赖；`twitter` extra 需要 Playwright 浏览器和系统包，当前 Dockerfile 不装；微信投递受回复次数限制；Agent Skill 的 `npx skills add` 要求 Node.js 22.20 以上，但这不是流水线本身的前置。
+
+## 它把复杂度放在哪
+
+复杂度放在 profile 这条中轴上：来源只负责产出条目，profile 决定它归哪类、值不值得留、最后写成什么样。README 说每个条目路由到一个 profile，分析、过滤和去重先于补充信息，选中的条目再按 profile 分组成简报。
+
+profile 同时装了三类东西：打分标准、运行时偏好和输出模板。README 说输出模板用 Markdown prompt 和 JSON block 定义摘要、背景、解决方案或要点；阈值和主题去重必须放在 `processing.profile_settings`，不能写进 profile 文件。这样同一套编辑规则能被不同读者用不同阈值复用。README 说改 profile 通常不用动 Python，定制成本低，但 prompt 和评分规则的质量直接决定成品质量。
+
+第二个设计是「先筛选、再补充」。README 说分析和过滤先于 enrichment，只有选中的条目才补联网调研的背景和社区讨论；来源表也显示 HN、Reddit、X 的抓取自带评论或回复。代价是筛选必须准，误杀的条目没有翻身机会；好处是模型调用和抓取成本集中在少量候选上。平衡摘要的 `max_items` 和分组上限也在这一层生效，README 说它们在 profile 过滤之后、enrichment 之前应用。
+
+第三个设计是交付与核心解耦。README 说核心产物是同一种 Markdown 简报，再分别适配 GitHub Pages、SMTP/IMAP 订阅、Webhook 和微信 iLink Bot。编辑判断：这让「在哪读」可替换，代价是每个渠道都要单独维护凭据、模板和失败处理。
+
+第四个设计是给 AI 助手留入口。README 说完整流水线可走 CLI，也可让 AI 助手经 MCP 调用各阶段，另有 Agent Skill 帮配置来源、改 profile、运行和排期。编辑判断：这降低了改配置的门槛，但密钥、定时任务和失败重试仍由使用者负责。
+
+## 什么时候别用它
+
+不想自己维护抓取流水线、也不想为模型和来源 API 付费的人，别用它。README 说项目在业余时间维护，采用 MIT 许可证，没有托管版 SLA，也没有承诺免费额度。
+
+模型是硬依赖。README 的徽章列出 Claude、GPT、Gemini、DeepSeek、Doubao、MiniMax、OpenClaw 和 Ollama，配置示例给出 OpenAI 兼容接口与 Gemini 两条路径。README 未说明各模型的效果差异，也未给出 token 消耗或费用估算。编辑判断：每天对多个来源做分析、补充和写作，会持续调用模型和联网搜索，费用随来源数量、候选条目和模型上涨；本地 Ollama 可省 API 费用，但效果和硬件要自己权衡。
+
+来源凭据和稳定性也自己负责。X 抓取经 Apify，OpenBB 是可选依赖，邮件要配 SMTP/IMAP，微信要扫码登录 iLink Bot。README 没有承诺任何来源的可用性、更新频率或反爬策略。编辑判断：平台改版会让 scraper 失效，使用前应读 `docs/scrapers.md` 并自行监控失败。
+
+部署限制有几处是 README 明写的：GitHub Actions 模板默认禁用；`twitter` extra 的 Playwright 和系统包不在当前 Dockerfile 里；OpenBB 在部分机器上缺 wheel；微信通知受回复次数限制。README 未说明这些依赖未来是否默认打包。
+
+它不是实时告警系统。README 描述的是按时间窗口抓取、生成每日简报的批处理流程，`--hours` 默认回看 24 小时；README 未说明事件级推送或秒级延迟。编辑判断：需要盘中告警或突发即时通知，应另找实时流工具。
+
+隐私方面，自托管让数据落在自己机器上，但条目会送到所选模型 provider，联网调研会访问外部服务，邮件订阅会保存订阅者信息。README 未说明数据如何加密、保留多久、是否用于训练。编辑判断：接入内部 RSS、私有频道或敏感订阅名单前，先确认模型和搜索服务的数据条款。
+
+profile 的评分规则和 prompt 是手写的，效果依赖模型和调参；README 没有给出准确率、召回率或竞品对比。编辑判断：它适合当「每天少花时间筛信息」的起点，不能替代人工判断。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/Thysrael/Horizon)
+- README sha: da73c155f6ce6244455a6025c5988eed46d47720

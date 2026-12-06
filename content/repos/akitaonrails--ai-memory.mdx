@@ -1,0 +1,50 @@
+---
+repo: "akitaonrails/ai-memory"
+title: "给编码 Agent 一份跨工具、跨机器共享的长期记忆仓库"
+summary: "ai-memory 用一个自托管 Rust 服务、生命周期 hooks 和 git 版 Markdown wiki，让 Claude Code、Codex 等二十多个编码 Agent 共享长期记忆，并靠类型化交接续上未完成的工作。"
+domains: ["Agent"]
+forms: ["CLI", "自托管服务"]
+verdict: recommend
+featuredAt: 2026-12-06
+readmeSha: "5333aecefdeb835826e128ca9668ffac35ffc0dc"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+ai-memory 是给编码 Agent 用的长期记忆与交接层：中途退出 Claude Code，再在同一目录开 Codex，下一个 Agent 能接上「做到哪、什么失败了、还剩什么没答」。README 说它由一个自包含的 Rust 二进制构成，这个二进制同时跑 MCP/HTTP 服务并独占一个数据目录；目录里 `wiki/` 是 git 版本化的 Markdown 真源，`raw/` 放脱敏后的会话转录分片，`db/` 是 SQLite 索引（FTS5、实体、向量），`models/` 缓存本地嵌入模型，`logs/` 是滚动日志。围绕它还有 `ai-memory` CLI、给各 harness 装的生命周期 hooks、MCP 桥、可选的只读 Web UI 和 macOS 菜单栏 App。
+
+README 说它支持二十多个 harness，包括 Claude Code、Codex、Cursor、Gemini CLI、OpenCode、Grok、Devin、Kimi、Kiro 等，并把 Claude Desktop、VS Code Copilot、Zed 标为 MCP-only。目标读者是同时用多个编码 CLI、跨机器工作、或需要在团队里共享项目记忆的人。README 强调它不是通用知识库，记得的是「这个仓库」；个人交接保持个人，项目知识按项目共享。编辑判断：它更像编码会话之间的一层共享底座，而不是又一个聊天记录收藏夹。
+
+## 它替掉了什么麻烦
+
+它替掉的是「每个编码 Agent 各自记一点、换工具就全丢」的麻烦。README 说各平台自带记忆有三个共同限制：只存在一台机器、只属于一个 Agent、切工具或把活交给队友时就看不见了。于是常见做法是在新会话里重新解释架构、试过但失败的路子、还没定论的问题；这些背景大量留在上一个会话的上下文里，压缩或结束后就没了。
+
+README 把同类方案分成几派：Mem0 一类按轮抽原子事实，Zep / Graphiti 做时序知识图谱，mcp-memory-service 用 SQLite 存事实行，basic-memory 走文件优先的 Markdown，Claude Code 内建记忆是每个仓库一份本机 `MEMORY.md` 索引，Supermemory 一类是托管记忆 API。ai-memory 的差别 README 归纳成三点：以 git 版本化的 Markdown wiki 为真源、派生索引可随时重建；默认零 LLM 调用就能完成采集、检索与交接；交接是带归属、只能被认领一次的类型化协议。编辑判断：事实行与图谱更擅长机器检索但不适合人直接读改，basic-memory 可读可改却不跨 Agent 自动采集；ai-memory 试图把「人能编辑」和「跨工具共享」压在同一份文件上。
+
+## 跑起来要几步
+
+Linux 和 macOS 是两条命令：装二进制、跑 setup。README 给的路径是 `curl ... install.sh | sh`，脚本按系统和 CPU 下载 release，并用发布页的 SHA-256 校验，不匹配就拒绝安装，然后把 `~/.local/bin/ai-memory` 链好；接着 `ai-memory setup` 创建数据目录、把 bearer token 写进仅本人可读的文件、启动 per-user 服务（systemd `--user` 或 launchd），并为它发现的每个 Agent 接上 MCP、hooks 与 Agent Skills。README 说 setup 会先打印计划、标明每个 Agent 在哪里被发现、等你确认后才动手；`--plan` 只打印不改，`--yes` 跳过询问，重复运行不改动已有配置。
+
+Windows 用 PowerShell 的 `irm ... install.ps1 | iex` 再 `ai-memory setup`，解压到 `%LOCALAPPDATA%\Programs\ai-memory` 并加进用户 PATH，用登录自启代替系统服务。另外有 Homebrew、Arch AUR、Fedora RPM、Scoop、Docker 和 NixOS 模块等入口，Docker 镜像分 amd64 与 arm64。装完重启 Agent，问一句“What do you remember about this project?”，能通过 ai-memory 回答即打通。常见卡点 README 有明说：Homebrew 用户 `ai-memory setup` 与 `brew services start ai-memory` 二选一；Docker 快速启动的容器不跑 `init`，所以默认没有 token，只绑回环；安装命令是幂等的，并会在改动文件旁写带时间戳的备份。
+
+## 它把复杂度放在哪
+
+复杂度集中在「一个常驻服务加一份以文件为准的索引」这套结构上。README 的数据流是 capture → consolidate → recall → handoff：生命周期 hooks 在你干活时把提示词、工具调用、会话边界作为脱敏观察 POST 给服务；会话结束时观察被整理成项目 wiki 里的 Markdown 页；下一次任一机器上的任一 Agent 拿到一段有上界的 brief，并能做全文、实体、链接（可选向量）的融合检索；交接把接力棒显式交给下一个 Agent，每个交接有 owner 且只能被认领一次。
+
+底层比较克制。README 说服务用一个 SQLite writer 串行化写入，检索用 FTS5、实体匹配、图邻居 RRF，可选向量 RRF，另有一条观察证据流在会话轮次对上时抬升页面。记忆老化也尽量不用 LLM：按层可调的衰减、被访问则衰减更慢、冷掉的情景笔记压缩成耐久事实、近似重复合并、疑似矛盾打标，README 称这些都是零 API 调用；而且没有硬删除，原文留在 git，版本链可用 `restore-page` 找回。带 LLM 的「做梦」式整簇重写是 opt-in、默认关闭，要先过召回评测才能成为默认行为。
+
+代价也在这里：你得接受一个常驻服务、一个数据目录只能由一个服务持有（README 明说「一目录一服务，绝不要两个」），以及大量默认关闭、需要自己打开的旋钮。README 还说写入上限约 700/s 是实测而非估算，每次变更都有审计日志。编辑判断：它的安全模型同样把复杂度推给使用者——回环之外的登录默认要求 HTTPS、多用户鉴权与按项目授权都要显式配置，换来的是团队共享时能分清谁的会话、谁的记忆。
+
+## 什么时候别用它
+
+只想用 Claude Code、只用一台机器的人，内建记忆可能就够了，不一定值得再跑一个服务。README 说跨机器、跨 Agent、团队共享才是它解决的问题；单人单工具属于用大炮打蚊子。同理，如果你要的是托管式记忆 API 或纯事实抽取，ai-memory 正好反过来：它记得的是「这个仓库」，Markdown 是可读写的真源，而不是通用 vault。
+
+平台上有明确边界。README 的矩阵把 Linux、macOS、NixOS 标为支持，Windows 走 WSL2 支持，原生 Windows 标为 Experimental；macOS 菜单栏 App 要 Rust 工具链和 Xcode / Swift 6 自行构建。安全上，服务默认只绑回环，`init` 会生成 bearer token，但 Docker 快速启动和早于该默认的安装在没有 `auth enable` 前是无鉴权的；回环之外做人登录默认要求 HTTPS，明文只能显式加 `--allow-insecure-human-auth` 打开。它会采集提示词与工具调用，虽然 README 说在类型化隐私边界脱敏、可按仓库 `[capture]` 排除路径或切 allowlist，编辑判断：涉及敏感代码时仍应先读它的安全与数据流文档再决定。
+
+还有运行成本。README 未说明每个会话的 hook 开销具体是多少 token，也未给出大规模项目的容量曲线，只给出写入上限的实测值；零 LLM 默认下语义检索要靠可选嵌入模型，想更顺手的摘要也要自己配 LLM provider。编辑判断：这个项目的命令、配置、文档都很多，适合愿意维护一个小服务并读文档的人，不适合想开箱即用、零运维的临时用户。许可证是 MIT，这是采用门槛较低的一面。
+
+## 来源
+
+GitHub：[akitaonrails/ai-memory](https://github.com/akitaonrails/ai-memory)（README sha 5333aecefdeb）
