@@ -1,0 +1,73 @@
+---
+repo: "Unity-Technologies/skills"
+title: "Unity 官方 Agent 技能集：让编码助手通过 Unity CLI 操作项目和编辑器"
+summary: "Unity 官方维护的可复用 AI agent 技能集合，兼容 Claude Code、Copilot、Cursor、Cline 等 50 多个客户端；很多技能不手改场景和资产文件，而是通过 Unity CLI 直接驱动打开的编辑器，也能装编辑器、建项目、跑构建和测试。"
+domains: ["游戏"]
+forms: ["Skill"]
+peers: []
+verdict: recommend
+license: "Unity Companion License"
+featuredAt: 2026-12-06
+readmeSha: "9414a672b0bd07df4247924e3277a10969321533"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+Unity Skills 是 Unity 官方发布的一组可复用 AI agent 技能，专门服务 Unity 工作流。README 把它描述成「一组给 AI agent 用的可复用技能」，并说明它兼容 Claude Code、GitHub Copilot、Cursor、Cline 以及 50 多个其他客户端，兼容列表指向 skills.sh。
+
+它的使用方式很轻：安装后，Agent 在你提出 Unity 项目相关任务时会自动调用相关技能，不需要你记住技能名。README 给了四个典型请求：给玩家加内购、让玩家能买金币包；像素画在相机移动时模糊抖动；为关卡创建六边形瓦片调色板；安装 Unity 6000.0.47f1 和 Android 模块。前三个是项目内的开发任务，第四个是编辑器安装任务，这个组合说明技能覆盖的不只是写代码。
+
+README 没有列出技能清单、数量或每个技能的名字，这是这份说明里最明显的空白。它只说明技能由 Unity 维护并自动发布，仓库不接受 pull request；问题反馈要去 Unity Discussions。编辑判断：这更像 Unity 内部流水线产出的官方分发点，而不是社区共建仓库；读者能看到的只有安装入口和用法示例，具体能力要装上去才知道。
+
+## 它替掉了什么麻烦
+
+它替掉的是两种旧做法：把 Unity 操作步骤一遍遍写进提示词，以及让 Agent 直接手改场景和资产文件。README 说，很多技能会通过 Unity CLI 直接驱动你打开的 Unity Editor，而不是手动编辑场景和资产文件；Unity CLI 本身还能安装编辑器、创建项目、运行构建和测试。
+
+这一点很关键。Unity 的场景和资产文件不是普通文本配置，里面有 GUID、序列化结构和版本相关的字段，Agent 直接改文件容易产生引用丢失或格式错误。走 Unity CLI 相当于让 Agent 调用引擎自己的操作接口，由编辑器负责写入和刷新。编辑判断：这比让模型猜 YAML 结构可靠得多，但 README 未说明技能内部如何选择命令、如何确认操作成功，也没有给出失败回滚机制。
+
+第二层麻烦是工具链的安装和版本管理。README 说 Unity CLI 可以由 Agent 在任务需要时安装，Unity Hub 也会自动安装它；手动设置则指向官方文档。这意味着「装哪个编辑器、带哪些模块」可以交给 Agent 执行，而不是由人翻菜单。README 举的例子就是安装 Unity 6000.0.47f1 加 Android 模块。
+
+和社区技能包的差别在身份和维护方式。README 明确说这些技能由 Unity 维护、自动发布、不接受 PR，并且对 Claude Code 和 Codex 用户推荐安装官方 Unity 插件 `Unity-Technologies/unity-agent-plugin`，因为插件把同样的技能打成一个包，一起更新，还会出现在 Agent 自己的插件和 slash 命令菜单里。编辑判断：官方身份带来版本同步和可信度，代价是外部无法直接修 bug，只能去论坛反馈。
+
+## 跑起来要几步
+
+最短路径是一条命令：
+
+```bash
+npx skills add Unity-Technologies/skills
+```
+
+README 未说明这条命令的前置条件，比如 Node 版本或 `skills` CLI 的来源；编辑判断：按 `npx` 的惯例需要本机有 Node.js，具体版本 README 未说明。
+
+如果你用的是 Claude Code 或 Codex，README 建议改裝官方 Unity 插件，而不是直接用上面的命令。README 说插件「以单个包的形式提供同样的技能」，这样技能会一起更新，并出现在 Agent 的插件和 slash 命令菜单里；具体安装命令在插件自己的 README 里，这份 README 没有重复。编辑判断：这一步容易漏，直接装技能虽然也能用，但会失去统一更新和菜单入口。
+
+装好后不需要额外配置，直接在 Unity 项目里用自然语言提任务即可。预期结果是 Agent 自动匹配相关技能，需要时通过 Unity CLI 操作编辑器。README 说 Unity CLI 也能装编辑器、建项目和跑构建测试，所以「安装 Unity 6000.0.47f1 和 Android 模块」这类请求也能交给它。
+
+常见卡点 README 没有展开。它没有说明每个技能依赖哪些 Unity 版本、需要哪些包或模块、是否要求项目已经用 Unity Hub 打开、Unity CLI 在 Windows 和 macOS 上的安装差异，也没有说明离线环境怎么办。编辑判断：第一次使用前最好在测试项目里跑一个低风险任务，确认 Agent 确实能连上编辑器和 CLI，再放到正式项目里。
+
+## 它把复杂度放在哪
+
+复杂度放在「技能选择」和「编辑器操作」两层。第一层是自然语言到技能的匹配：README 说安装后 Agent 会自动使用相关技能，但未说明匹配是依据技能描述、项目文件还是任务关键词，也未说明多个技能同时相关时怎么排序。编辑判断：这层对使用者是透明的，代价是不可预测，同一个请求在不同 Agent 里可能选中不同技能。
+
+第二层是 Unity CLI。README 说很多技能通过它直接驱动打开的编辑器，而不是手改场景和资产文件；它同时承担安装编辑器、创建项目、运行构建和测试的职责。这把「操作 Unity」的复杂度从模型转移到官方命令行工具上：模型只需要发命令和读结果，序列化和版本兼容由工具处理。代价是运行环境必须满足 Unity CLI 的要求，而且编辑器要处于可连接状态；README 未说明 CLI 与编辑器之间的连接方式、端口或权限模型。
+
+第三层是维护模式。技能由 Unity 自动发布，仓库不收 PR，问题走 Unity Discussions。优点是与官方工具链同步，缺点是使用者无法在仓库里看到变更记录或提交修复；README 未说明版本号、更新频率和弃用策略。编辑判断：如果你需要锁定某个技能版本做长期项目，这份 README 没有给出可操作的版本管理信息。
+
+README 也未说明技能是否会产生项目文件之外的影响，比如修改编辑器设置、安装包或写入缓存。对团队项目来说，这些边界比单个技能好不好用更重要，而它们目前只能靠实际使用观察。
+
+## 什么时候别用它
+
+许可证是第一个要确认的点。README 没有提许可证；仓库里的 `LICENSE.md` 写明这是 Unity Companion License，适用于依赖 Unity 的项目，并链接到 Unity 官方的许可页面，GitHub 的许可证识别结果是 NOASSERTION。编辑判断：使用前应读一遍 Unity Companion License，确认你的分发方式符合条款，尤其不要把「仓库公开」当成任意使用的许可。
+
+第二个边界是适用人群。它不是给不用 AI 编码 Agent 的 Unity 开发者准备的，也不是给非 Unity 项目准备的；所有技能都围绕 Unity 工作流和 Unity CLI。README 的兼容列表很宽，但只说明「兼容」，未说明每个客户端的功能是否一致。
+
+第三个边界是维护方式。仓库不接受 PR，意味着你发现技能有问题不能直接修；README 只说去 Unity Discussions 反馈，未说明响应时间或修复承诺。编辑判断：对依赖官方支持的企业项目，这是可接受的；对需要快速定制技能的小团队，社区技能包可能更灵活。
+
+第四，安全边界没有在 README 里展开。技能会通过 Unity CLI 操作打开的编辑器和项目，理论上能改资产、装编辑器、跑构建；README 未说明权限控制、操作确认和审计日志。编辑判断：在共享机器或包含敏感资产的项目里，应先限制 Agent 能执行的操作范围。最后，README 未说明支持的 Unity 版本范围、技能数量和具体清单，也没有给出任何评测或成功率数据；这些空白意味着它的实际能力需要自己在项目里验证，不能只凭官方身份下结论。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/Unity-Technologies/skills)
+- README sha: 9414a672b0bd07df4247924e3277a10969321533

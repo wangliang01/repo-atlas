@@ -1,0 +1,79 @@
+---
+repo: "EpicGames/unreal-engine-skills-for-claude-code-plugin"
+title: "从 Claude Code 操控 Unreal Editor：Epic 的官方 MCP 插件"
+summary: "Epic Games 发布的 Claude Code 插件，通过 Unreal 的 ModelContextProtocol 服务器把编辑器工具暴露给 Claude：30 多个 toolset、数百个工具，覆盖 Actor、蓝图、材质、Niagara、Sequencer、GAS 和自动化测试；附带一个 Skill 和一个注入项目上下文的 SessionStart hook。"
+domains: ["游戏"]
+forms: ["Skill", "MCP 服务"]
+peers: []
+verdict: recommend
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "44c8dd3ef9ac15d11de88973ab558b4c2ff57044"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+这是一个让 Claude Code 直接控制 Unreal Editor 的插件，来自 Epic Games 的 GitHub 组织。README 说它通过 MCP 把 Unreal 的 ToolsetRegistry 暴露出来，包含 30 多个 toolset、数百个工具，覆盖 Actor、蓝图、材质、Niagara、Control Rig、Sequencer、State Tree、UMG 控件、Gameplay Ability System 和自动化测试等编辑器功能。
+
+插件由两部分组成。第一部分是 `unreal-mcp` 技能，放在 `skills/unreal-mcp`，提供通过 MCP 驱动编辑器的指令和工作流。第二部分是一个 SessionStart hook，脚本是 `hooks/unreal-context.sh`，在会话启动、恢复和清空时注入一段简短说明，让 Claude 把这个仓库识别为 Unreal Engine 项目，默认采用 UE 的约定（C++、`UObject`、Slate、UHT），并优先使用 `unreal-mcp` 技能。
+
+给谁用？已经在用 Claude Code 做 Unreal 开发、又愿意在编辑器里启用 MCP 服务器的团队。它不是独立应用，也不是通用 MCP 网关；它依赖 Unreal 引擎侧的 ModelContextProtocol 插件提供工具，README 明确说没有 AllToolsets 插件时服务器不暴露任何工具。
+
+README 没有说明这个插件是 Epic 官方支持的产品还是实验性发布，也没有给出支持声明、版本兼容表或维护承诺。编辑判断：仓库归属 Epic Games 是事实，但「官方支持」的程度要按 README 的谨慎措辞理解，不能默认它覆盖所有 UE 版本。
+
+## 它替掉了什么麻烦
+
+它替掉的是「在编辑器里手工点、或者让 Claude 盲写 C++ 和蓝图」的做法。README 列出的工具面几乎覆盖整个编辑器：生成、变换、检查和删除 Actor；创建和编辑蓝图图表、添加节点、连接引脚、编译；查找、加载、保存、移动和复制资产；编辑数据表、曲线表和字符串表；编写材质图和材质实例；检查静态网格、骨骼网格、LOD、碰撞、Nanite、插槽和骨骼；构建 Control Rig、检查 State Tree 和行为树；编辑 Level Sequence 和关键帧；编写 Niagara 系统和 Dataflow 图；构建 UMG 控件蓝图；管理 Gameplay Tag、检查 GAS 状态、创建 Game Feature 插件；发现和运行 C++ 自动化测试；截图、控制相机、检查日志；以及把多个工具调用批量合并成一次 Python 脚本执行。
+
+编辑判断：这些操作如果靠人完成，成本在「记住菜单位置」和「重复点击」；如果靠模型盲写代码，成本在「不知道编辑器里实际是什么状态」。MCP 工具让 Claude 能读回编辑器状态并立即执行下一步，这是它相对纯代码生成的核心差别。
+
+第二个麻烦是上下文。SessionStart hook 会在会话开始时告诉 Claude 这是 UE 项目，默认用 UE 的写法，并优先使用 `unreal-mcp` 技能。编辑判断：这减少了一次次手动解释「这是 Unreal 项目，不要按普通 C++ 项目处理」的成本，但 hook 只在启动、恢复和清空时运行，README 未说明它是否会随项目切换而重新注入。
+
+README 没有点名同类竞品，也没有给出与其他 Unreal MCP 方案的对比。编辑判断：它的差异点主要在于工具来自引擎自己的 ToolsetRegistry，而不是外部模拟或脚本桥接，因此覆盖面跟着引擎版本走。
+
+## 跑起来要几步
+
+前置条件有三条。第一，Unreal Editor 要启用 ModelContextProtocol 和 AllToolsets 两个插件，README 说 AllToolsets 提供工具，没有它服务器不暴露任何工具。第二，编辑器必须运行，并且 MCP 服务器已启动，可以在控制台执行 `ModelContextProtocol.StartServer`，或者按 `skills/unreal-mcp/references/setup.md` 启用 `bAutoStartServer`；可选的 proxy 能在编辑器停止时保持客户端连接。第三，PATH 上要有 bash，因为 SessionStart hook 是一个 bash 脚本，由 `hooks/hooks.json` 以 `bash ${CLAUDE_PLUGIN_ROOT}/hooks/unreal-context.sh` 调用。
+
+安装走 Anthropic 的官方插件市场 `claude-plugins-official`，Claude Code 启动时默认可用。在 Claude Code 里执行：
+
+```
+/plugin install unreal-engine-skills-for-claude-code@claude-plugins-official
+```
+
+如果市场不存在，先添加：
+
+```
+/plugin marketplace add anthropics/claude-plugins-official
+```
+
+团队使用则在项目的 `.claude/settings.json` 里写入 `enabledPlugins`，把 `unreal-engine-skills-for-claude-code@claude-plugins-official` 设为 true，任何信任该项目的成员会被提示自动安装。
+
+验证分五步：启动编辑器并执行 `ModelContextProtocol.StartServer`；在 Output Log 里看 MCP 服务器启动消息；在 Claude Code 里运行 `/plugin`，确认 Installed 标签里插件已启用；运行 `/mcp`，确认 `unreal-mcp` 或 `unreal-mcp-proxy` 存在；最后试一句「List all actors in the current level」。
+
+配置上，默认端口是 8000，路径是 `/mcp`，端口被占用时用 `ModelContextProtocol.StartServer <port>` 换端口。README 特别说明插件不带静态 `.mcp.json`，要在编辑器控制台运行 `ModelContextProtocol.GenerateClientConfig ClaudeCode` 生成，端口或地址变了要重新生成。常见卡点包括：Windows 原生 PowerShell 没有 bash，hook 不跑，但 MCP 工具仍可用；AllToolsets 没启用导致服务器没有工具；proxy 显示已连接不代表 Unreal 可达。
+
+## 它把复杂度放在哪
+
+复杂度放在三层。第一层是编辑器内的 ToolsetRegistry：30 多个 toolset、数百个工具，覆盖从场景到蓝图到 Niagara 到 GAS。这个工具面本身就是复杂度，README 说所有工具由 Claude Code 通过 MCP 自动发现，不需要手动配置；但「自动发现」不等于「自动会用」，模型仍需理解每个工具的语义和调用顺序。
+
+第二层是 MCP 协议和工具发现。README 说 tool search 默认开启，服务器只暴露三个元工具：`list_toolsets`、`describe_toolset`、`call_tool`。Claude 按需发现 toolset，这样提示缓存保持热，发现的工具还能在同一轮通过 `call_tool` 调用。这个设计是为了控制上下文成本：数百个工具如果全部注册，会占用大量提示空间。要关闭 tool search，可以在 `[/Script/ModelContextProtocolEngine.ModelContextProtocolSettings]` 里改 `bEnableToolSearch`，关闭后所有工具会预先注册，README 说哈希映射命令行也走这条路径。
+
+第三层是连接恢复。可选的 proxy 在 Unreal 不可用时保持客户端 MCP 会话，把 Unreal 的原生工具目录缓存为临时 fallback，等 Unreal 重新启动再重连。README 提醒，缓存的工具不能证明实时调用能成功；没有缓存时，它只暴露 `unreal_mcp_status`，直到客户端重新取回目录。编辑判断：这层是给「编辑器会重启、构建会中断」的真实开发场景准备的，但它也增加了状态判断的复杂度，调用失败时要知道是编辑器没开、proxy 没连上，还是工具本身失败。
+
+代价是整个链路依赖编辑器进程和引擎插件：编辑器不运行，工具就不可用；proxy 只能保持会话，不能代替引擎执行操作。README 未说明工具调用的延迟、并发限制和失败重试策略，也未说明 UE 版本升级时工具面如何变化。
+
+## 什么时候别用它
+
+许可证是 MIT，代码可以自由使用和修改。真正的边界在安全，README 用了很大篇幅讲这件事。安装插件等于给 Claude 对运行中 Unreal Editor 的广泛实时访问，README 说应该像对待「运行来自助手的任意代码」一样对待它。MCP 服务器绑定在 `localhost:8000` 并做 origin 校验，但 localhost 不是信任边界，同一台机器上同一用户的任何进程都能连接；不要在共享或不可信的机器上运行，也不要把端口暴露到回环之外。
+
+更危险的是 `ProgrammaticToolset.execute_tool_script`，它在编辑器进程内执行任意 Python，能访问所有 toolset API、磁盘上的项目、资产数据库和编辑器特权函数。README 说每次调用都应视为可能修改、移动或删除项目内容的高权限操作，在审批关闭时可能不经二次确认就执行。`--dangerously-skip-permissions` 会移除每工具审批门，README 建议不要在这个插件加载时使用该模式；如果必须用，就把提示收窄、任务改成读多写少、用可丢弃的沙箱项目。长会话前要保存并提交或 shelve，事后审查 diff。
+
+平台边界也要注意：macOS、Linux 和 Windows 的 Git Bash 或 WSL 支持完整功能，Windows 原生 PowerShell 没有 bash，hook 不会运行，但 MCP 工具仍可用。README 没有说明插件是否支持 Claude Code 之外的其他 MCP 客户端，也没有给出支持的 UE 版本范围；proxy 只在引擎构建包含 `Engine/Plugins/Experimental/ModelContextProtocol/Extras/Proxy` 时可用。不适合谁？不接受 Agent 直接改资产、无法做版本控制兜底、或需要在共享机器上开放的团队，都不应该装它。README 未说明多人同时连接同一编辑器的行为，也未说明审计日志和权限分级，这两点在团队环境里需要自己验证。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/EpicGames/unreal-engine-skills-for-claude-code-plugin)
+- README sha: 44c8dd3ef9ac15d11de88973ab558b4c2ff57044

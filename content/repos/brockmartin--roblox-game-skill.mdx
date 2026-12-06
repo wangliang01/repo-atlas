@@ -1,0 +1,58 @@
+---
+repo: "brockmartin/roblox-game-skill"
+title: "把 Roblox 的 Luau、MCP 与发布清单收进一个 Claude Code 技能"
+summary: "roblox-game-skill 是一个面向 Claude Code 的 Roblox 全生命周期技能：121 行路由文件按需加载 16 份深度参考、7 个品类模板和 7 套工作流，并通过三档 MCP 模式决定能否直接操作 Studio。"
+domains: ["游戏"]
+forms: ["Skill"]
+peers: []
+verdict: watch
+featuredAt: 2026-12-06
+readmeSha: "beb6fe80776eef97e9c77eba50f549aa6b4f470b"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+roblox-game-skill 是一个给 Claude Code 用的 Roblox 游戏开发技能。README 称它为「self-contained, full-lifecycle development companion」，覆盖 Luau 语言、游戏架构、安全加固、DataStore 持久化、GUI、性能、变现、战斗、背包、多人网络、动画特效和测试，并针对 Roblox 平台补充了游戏设计与发布知识。
+
+它的结构是「路由器加资料库」：主文件 `SKILL.md` 只有 121 行、18 条路由路径，真正的知识放在 16 份 `references/` 文件里，按需加载。除了参考文档，仓库还有 7 个品类模板（通用脚手架、模拟器、大亨、Obby、RPG、恐怖、大逃杀）和 7 套引导工作流（新游戏、调试循环、性能审计、安全审计、发布检查、变现审计、代码审查）。README 的统计是 31 个文件、30677 行、约 1MB。README 还提到仓库带完整设计文档和 32 个任务的实施计划，放在 `docs/plans/`。
+
+给谁用？用 Claude Code 做 Roblox 游戏、希望 Agent 直接给出 Luau 代码和 Studio 操作步骤的人。README 说技能会在对话提到 Roblox、Luau 或游戏开发关键词时自动触发，也给了示例提示，例如「Build me a pet simulator with 3 zones」「How do I save player data in Roblox?」「Review my game's security」。
+
+## 它替掉了什么麻烦
+
+它替掉的是「让通用 Agent 从零猜 Roblox」的做法。Roblox 的坑很集中：客户端不可信、DataStore 会丢数据、ProcessReceipt 容易写错、RemoteEvent 会被刷、BindToClose 会超时。README 专门列了 12 条按严重程度分级的 sharp edges，从 Critical 到 Low，并给 Luau 修复代码。README 说这些条目覆盖 DataStore 数据丢失、客户端货币、ProcessReceipt 错误、内存泄漏、RemoteEvent 洪水、BindToClose 超时等 12 类问题。编辑判断：这份清单比「教你写第一个脚本」的教程更接近真实项目的失败模式，也是这个仓库最有价值的部分之一。
+
+第二个麻烦是 Studio 操作。README 把 MCP 集成分成三档：Full 模式接第三方 `boshyxd/robloxstudio-mcp`，有 39 个工具，能做项目探查、自动搭建、迭代调试和批量操作；Standard 模式接 Roblox 官方的 `Roblox/studio-rust-mcp-server`，有 6 个工具，能做代码执行、模型插入、读控制台和播放模式控制；Offline 模式不接服务器，只生成 Luau 代码和放置说明。README 说技能会自动检测可用服务器并调整工作流。
+
+第三个麻烦是发布前的检查。README 的 publish-checklist 有 60 多个检查项，分 10 类；monetization-audit 覆盖 GamePass、DevProduct、Premium 和广告；code-review 给 A 到 F 的评级和具体修复。编辑判断：这些工作流把「上线前该看什么」变成可执行清单，但清单是否覆盖 Roblox 当前政策，README 未说明更新依据。
+
+## 跑起来要几步
+
+README 没有给安装命令。它只写了一句「Already installed at `~/.claude/skills/roblox-game/`，Claude Code 会自动检测」。这意味着作者默认你已经把这个目录放进本机的 Claude Code 技能目录；从 GitHub 克隆后怎么放、要不要重启、如何确认加载，README 都没有说明。编辑判断：这是它目前最明显的交付缺口，外部用户需要自己按 Claude Code 的技能目录约定处理，不能照着 README 一步步装。
+
+装好之后的使用门槛很低：在 Claude Code 里提 Roblox 相关需求即可。README 的示例包括「Build me a pet simulator with 3 zones」「Add a shop system with GamePasses」「Optimize this game for mobile」。如果要让 Agent 直接操作 Studio，还需要先配好 MCP 服务器；README 只列出两个服务器的名字和工具数量，未说明安装、鉴权和启动步骤，也未说明两个服务器能否同时启用。没有 MCP 时会落到 Offline 模式，输出代码和手动放置说明。
+
+常见卡点有三个：一是 README 的安装说明停留在「已安装」，没有可复制的命令；二是 MCP 三档模式依赖外部服务器，README 未说明版本兼容范围；三是这个技能面向 Claude Code，其他 Agent 宿主是否能读 `SKILL.md`、行为是否一致，README 未说明。
+
+## 它把复杂度放在哪
+
+复杂度放在「路由」和「资料分层」上。121 行的 `SKILL.md` 不塞知识，只负责把问题分到 18 条路径，再让 Agent 去读对应的 reference。这样做的直接好处是上下文省：一次只加载一个主题的深度资料，而不是把 3 万行全塞进会话。代价是路由必须准，路由错了 Agent 会读到不相关的资料；README 未说明路由准确率或测试方式。
+
+第二层复杂度在模板和工作流。7 个品类模板不是空壳，README 说每个都带「production-ready」的 Luau 代码：模拟器有收集、宠物孵化与稀有度、区域、升级、转生；大亨有地块认领、掉落器、按钮购买、收入、等级；Obby 有检查点、5 类障碍、计时和排行榜；RPG 有属性、升级、任务、NPC AI、对话树；恐怖有氛围控制、五状态怪物 AI、事件序列、跳脸和手电；大逃杀有比赛生命周期、缩圈、战利品、淘汰和观战。工作流则把「新建游戏」拆成 8 步，把调试循环限制在最多 5 次尝试。
+
+第三层是 MCP 适配。三种模式意味着同一套工作流要能在「有 39 个工具」「有 6 个工具」「完全没有工具」三种环境下运行，README 说技能会自动检测并调整。编辑判断：这是聪明的降级设计，但也让行为依赖外部服务器的实际能力；README 未说明 Full 模式所用第三方服务器的维护状态和安全边界。
+
+## 什么时候别用它
+
+许可证是第一个边界：仓库没有声明许可证，README 也未说明。编辑判断：没有许可证意味着默认保留所有权利，不能想当然地复制、修改或再分发；商用或团队内部二次分发前应先联系作者确认。
+
+平台边界也很清楚：它是 Claude Code 技能，README 的安装路径写在 `~/.claude/skills/`，没有提及其他宿主。做 Unity、Unreal、Godot 项目的人不该用它，README 只覆盖 Roblox。想完全离线、不装 MCP 的人可以用 Offline 模式，但会失去自动搭建和调试能力。
+
+维护状态需要自己判断。README 没有版本号、更新日志或测试说明；编辑判断：仓库的安装说明写成「已安装」，加上 README 未说明发布流程，更像是作者把自己本机的技能目录公开出来，而不是一个持续维护的产品。用它之前应把模板和参考文档当成「有经验的作者整理的知识库」，而不是经过验证的框架；关键系统仍要按 Roblox 官方文档复核。README 未说明技能的适用 Roblox 版本，也未说明 Luau 类型检查器的覆盖范围，README 未说明它是否支持 Roblox 之外的 Luau 运行环境。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/brockmartin/roblox-game-skill)
+- README sha: beb6fe80776eef97e9c77eba50f549aa6b4f470b

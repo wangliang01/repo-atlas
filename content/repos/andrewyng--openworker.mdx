@@ -1,0 +1,95 @@
+---
+repo: "andrewyng/openworker"
+title: "跑在本机的桌面 AI 同事，外带一套可嵌入的 Agent 运行时"
+summary: "OpenWorker 是 andrewyng 账号下的开源桌面 AI 工作台：agent 循环跑在本地，接任意云模型或 Ollama，带审批、审计和沙箱，另有一套 Harness SDK 可嵌进自己的应用。"
+domains: ["Agent", "AI 工具"]
+forms: ["桌面应用", "SDK 与库"]
+peers: []
+verdict: recommend
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "281c73dcc5156c7925334ec7d8635d6132e5ea9e"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+OpenWorker 是一个装在本机的 AI 工作台，由两部分组成：给普通用户用的 Desktop App，和给开发者用的 Harness SDK。README 开篇就是这么分工的：Desktop App 负责日常的研究、写作、代码审查和跨工具任务，Harness SDK 负责把同一套 agent 能力嵌进自己的桌面应用、Web 应用或本地工具。
+
+Desktop App 的定位是 AI coworker（AI 同事），不是聊天窗口。README 说它能把一个请求变成一份准备好的简报、一个整理好的文件夹，或一个审查过的 pull request。它跑在用户自己的机器上，模型 key 自带，也可以接 Ollama 等本地模型；能访问哪些集成由用户选择，命令可以放进 NVIDIA OpenShell 沙箱里执行。
+
+给谁用？README 描述的场景是知识工作者和小团队：读会议纪要写简报、扫代码找安全风险、把 GitHub、Slack、邮件、日历串起来干活，以及设定时任务。README 说 specialist coworkers 会带特定岗位的工具和指令，安全方向先上线。
+
+SDK 那条线面向开发者：TypeScript SDK 从 npm 装，也可以把 Rust 引擎嵌进应用；README 说从一个 agent 起步，再按需加 sub-agents、teams、沙箱和可观测性。编辑判断：两条线是同一套能力的两种交付，Desktop App 是成品，SDK 是开发接口；README 也说两者的 Python 与 Rust 引擎是两套实现。
+
+仓库归属值得一提：项目在 GitHub 的 andrewyng 账号下，README 说它最初在 aisuite 仓库里开发，后来搬到独立仓库，引擎也建在 aisuite 之上。README 未直接介绍作者身份。
+
+## 它替掉了什么麻烦
+
+它替掉的是把工作交给云端 agent、再在浏览器、聊天框和 SaaS 之间搬运上下文的麻烦。README 的对照点是本地优先：agent 循环、对话、connector token、模型 key 全在本机 secret store，唯一云部件是给 connector 做 OAuth 握手的代理服务。README 还强调可以完全不登录，connector 用手动创建的凭据或 API key 接。
+
+第二个被替掉的是 agent 要么全手动、要么全自动的二选一。README 把治理做成架构而不是插件：危险且不可逆的操作永远需要人，任何模式包括全自动批准都不能降低这条底线；普通动作默认走审批，一次性批准可升级成常驻规则，再升级成配置白名单，每一步都可见、可撤销。全自动模式下有 reviewer 模型放行例行操作，拿不准的升级给人；连续拒绝会触发熔断。README 也承认 reviewer 的判断不是保证，兜底靠硬底线和审计记录。
+
+第三个是审计。README 说每次工具调用都会记下审批来源（自动批准、用户批准或拒绝），附上 reviewer 的理由，并随对话一起持久化。编辑判断：对要交给 agent 碰真实文件和终端的人来说，谁在什么时候批准了什么，比多一个花哨功能更重要。
+
+和同类桌面 agent 的差别，README 没有列竞品对照表，只强调本地执行、自带模型、权限可控、可审计、可沙箱。README 未说明它与具体竞品的性能或功能差异。
+
+## 跑起来要几步
+
+普通用户两步：下载安装包，打开应用后填模型 key 或指向 Ollama。README 给的下载入口是 macOS Apple Silicon（macOS 12 以上，已签名公证，自动更新）和 Windows 10/11 x64（尚未代码签名，SmartScreen 会警告，签名进行中）。应用处于 open beta，支持自动更新。
+
+第一次任务的路径写在 README 里：在 Settings → Models & Keys 连接云厂商或本地模型；给会话一个装着笔记的文件夹；然后贴一段请求，让它读笔记、生成一页简报、保存成 brief.md、不改原文件、写之前先问。预期结果是工作文件夹里出现 brief.md，并且能在同一会话里继续让它把下一步写具体、标出没有负责人的事项。
+
+开发者从源码跑要三步，README 给的前置是 Python 3.10 以上、Node 20 以上，桌面壳还要 Rust 工具链：
+
+```shell
+git clone https://github.com/andrewyng/openworker
+cd openworker
+
+# 1. One-time bootstrap - creates the Python venv at .venv
+#    (on Windows, run from Git Bash or WSL)
+bash packaging/setup_dev_env.sh
+
+# 2. Start the local agent server
+.venv/bin/python -m coworker.server.run --cwd ~/some/project --port 8765
+#    (Windows: .venv\Scripts\python -m coworker.server.run ...)
+
+# 3. In a second terminal, start the UI
+cd surfaces/gui
+npm install
+npm run dev        # browser UI on the Vite dev port
+```
+
+README 说独立 server 每次启动会在 `<state-dir>/sidecar-8765.token` 生成一个只给当前用户读的 token，Vite 启动时读它；直接调 API 要把值放进 `X-OpenWorker-Token` 请求头。桌面应用改用内存里的启动 token，不落盘。要跑完整桌面壳，把第三步换成 `npm run tauri dev`，Tauri 会自己拉起窗口并监管 server。
+
+常见卡点：Windows 上 bootstrap 脚本要在 Git Bash 或 WSL 里跑；只装 GUI 不启动 server 连不上；首跑要求先连模型；Windows 安装包未签名。README 未说明 Linux 桌面版是否提供。
+
+## 它把复杂度放在哪
+
+复杂度主要放在治理这一层，而不是模型调用。README 把治理拆成四层，并说四层都在仓库里：硬底线、可积累的自主权阶梯、审计记录、执行沙箱。硬底线是一组危险且不可逆的操作，永远只给人做；自主权阶梯把一次性批准变成常驻规则再变成白名单；审计记录回答谁做的、为什么；沙箱负责 agent 真正跑起来的东西。
+
+沙箱的实现分平台：README 说命令和文件工具可以跑在 NVIDIA OpenShell 沙箱里，每个 agent 一个 Linux 容器，只挂载本次会话的文件夹，没有 key、没有其他文件，网络只有允许名单；agent 循环、模型 key 和 connector 留在墙外，提示注入即使到达命令层，盒子里也没有东西可拿。macOS 用系统内置沙箱，Windows 用一个看不到用户配置文件的隐藏本地账户。README 还强调无人值守运行不会自我批准，请求会停在收件箱里等人回答。
+
+第二个复杂度在进程结构。Desktop App 是 Tauri 原生壳加 React 界面，背后是 Python 的本地 agent server，引擎建在 aisuite 上；仓库里另有 Rust 写的 Harness SDK、语音转文字 sidecar、打包脚本和文档。README 的架构图把文件与终端、工具（25+ connectors）、模型（任意 provider）放在同一台机器上，三者都用自己的 key。编辑判断：代价是技术栈横跨 Python、Rust、TypeScript；好处是桌面端不用把数据送到云上。
+
+第三层是模型接入。README 说云端可接 OpenAI、Anthropic、Google Gemini、OpenRouter 等，本地可接 Ollama、LM Studio、llama.cpp、vLLM。SDK 用户有单独的模型与凭据指南。README 未说明每个 provider 支持哪些具体模型，也未给出上下文长度或并发上限。
+
+## 什么时候别用它
+
+不想让 agent 碰本机文件和终端的团队，应该先别用。它的卖点就是在本机执行命令、读写文件夹、连你的 GitHub、Slack 和邮箱；README 用审批、审计和沙箱降低风险，但这些机制不等于零风险。编辑判断：高价值仓库和生产凭据应当放在单独账号或单独机器上，别和日常身份混用。
+
+需要稳定企业级部署的团队也要谨慎。应用还在 open beta，Windows 构建尚未签名；README 未说明是否有企业集中管理、SSO、离线安装包或长期支持版本。许可证是 MIT，但 README 未说明品牌和商标的使用限制。
+
+平台边界：README 只给了 macOS Apple Silicon 和 Windows 10/11 x64 的安装包，macOS 要求 12 以上。README 未说明 Intel Mac、Linux 桌面或移动端是否支持。从源码跑需要 Python、Node 和 Rust 工具链，对只想用应用的人是额外负担。
+
+模型依赖和成本：README 说可以自带 key，也可以用本地模型。编辑判断：接云模型时 token 费用由用户账号承担；用本地模型时，效果取决于硬件，README 未给出推荐配置或最低显存，也未说明内置模型或免费额度。
+
+隐私边界要读清楚：README 说数据本地优先，唯一云部件是 OAuth 握手代理，且可以不登录使用。但 connector 是第三方服务，数据一旦通过它读写，就受对方条款约束；README 未逐个说明数据流向。编辑判断：涉及敏感账号时，优先用手动创建的 API key 和最小权限凭据，比图省事走 OAuth 更容易审计。
+
+最后是社区与支持：README 欢迎 issue 和 PR，但明说开发按内部清单和目标走，可能不批准偏离方向的 PR。README 未说明商业支持、SLA 或路线图时间表。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/andrewyng/openworker)
+- README sha: 281c73dcc5156c7925334ec7d8635d6132e5ea9e

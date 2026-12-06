@@ -1,0 +1,83 @@
+---
+repo: "milind-soni/OpenMausBot"
+title: "用聊天软件管理一群本地 Agent 的 OpenMausBot"
+summary: "OpenMausBot 是一个自称开源版 Grok Bot 的独立项目：把 Claude、Codex 等本地 CLI 包装成聊天联系人，每个 bot 有自己的模型、电脑和已连接应用，数据留在本机的 ~/.openmausbot。"
+banner: "https://raw.githubusercontent.com/milind-soni/OpenMausBot/HEAD/docs/screenshots/hero.png"
+domains: ["Agent", "AI 工具"]
+forms: ["桌面应用", "CLI"]
+peers: ["Grok Bot", "Meta Muse", "OpenAI dots", "Cue by Manus"]
+verdict: watch
+license: "Apache-2.0"
+featuredAt: 2026-12-06
+readmeSha: "00d9ff436138e4103da717a14600968d1db7673d"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+OpenMausBot 是一个 Electron 桌面应用，把多个 AI agent 做成聊天软件里的联系人。README 称它是开源的 Grok Bot 替代品，也自称是 Meta Muse、OpenAI dots、Cue by Manus 的开源替代。必须说清楚：README 明确声明它与 xAI、Meta、OpenAI、Manus 均无关联，项目曾用名 OpenGrokBot，也被叫作 MausBot；Grok 是商标持有者的商标。它只是受 Grok Bot 形态启发，独立开发。
+
+它的基本单位是 bot：侧栏里每个聊天都是一个真实 agent，底层跑在本机的 claude 或 codex CLI 上，或应用自带的 Grok Build 上。README 说每个 bot 有自己的性格、模型、云电脑和已连接应用；用户像对联系人一样跟它说话，看它干活，在关键动作上批准。
+
+组成分两块：一个 React 加 Tailwind 的聊天界面（开发模式跑在 5199 端口），和一个只监听 127.0.0.1 的 harness server（8799 端口）。README 说 harness server 拥有每个 agent 进程，把不同 provider 的原生协议归一成一套运行时事件流；应用自身不持有传输层，只发 HTTP 命令、收一条 SSE 事件流。
+
+给谁用？README 描述的是想同时养多个 agent、又不想把数据和订阅交给云端产品的人：已经买了 Claude 或 ChatGPT 订阅，手上有 claude 或 codex CLI，希望每个 agent 有独立人格、模型、电脑和应用权限。README 还提供终端版和自托管 server 版，面向脚本、CI 和常开服务器。
+
+## 它替掉了什么麻烦
+
+它替掉的是一个对话框里塞一个全能助手的形态。README 的论点是：一个盒子里放一个 assistant 是错的形状；它保留 Grok Bot 的核心想法（AI 作为消息应用，一串 bot 名册，各有性格、线程记忆、模型、电脑和应用），但把实现改成开放、本地优先、跑在用户已有的 agent 上。
+
+具体痛点有三类。第一，订阅和账号：README 说 bot 直接跑在本机的 claude 和 codex CLI 上，复用现有登录和订阅，不需要新账号，也不需要中间代理；自带的 Grok Build 可从应用内登录。第二，数据位置：transcripts、keys 和事件都在 ~/.openmausbot。第三，执行环境：每个 bot 可以用云端 Linux 桌面、隔离的本地虚拟机，或在安全边界已认证处用你自己的电脑，还能通过 Composio 接 500 多个应用。
+
+和闭源同类产品的差别，README 用一张表列出：Grok Bot 是 xAI 的 bot 名册，共享一台云电脑，只支持 Grok，需要 SuperGrok 或 Cursor 套餐；Meta Muse 是 Meta 云虚拟机里的单个 agent，只在美国和加拿大；OpenAI dots 是 ChatGPT 里常驻的 agent，只支持 GPT，需要 Pro 或 Business Premium；Cue by Manus 是邀请制，agent 有自己的手机、邮箱和钱包；Instinct 是邀请制产品，把密码放在云电脑上。OpenMausBot 的差异是：任意模型、自己的机器、本地数据、审批卡、OAuth、无需邀请和套餐。编辑判断：这是项目自己的定位，产品能力和隐私承诺应以各家官方说明为准。
+
+README 另有加密货币免责声明：项目没有 token，任何用 OpenMausBot、Maus 或 SupaMaus 名字的币都与项目无关，可见项目对冒名的警惕。
+
+## 跑起来要几步
+
+普通用户一步：从最新 release 下载对应安装包。README 列出 macOS Apple Silicon 和 Intel 的签名公证 dmg、Windows x64 的一键安装 exe（每用户安装，无需管理员权限，但安装包尚未签名，SmartScreen 会显示未知发布者，需要 More info 再 Run anyway）、Ubuntu 24.04 x64 的 deb 和 AppImage（beta，GNOME 受支持）、Fedora x64 的 rpm（社区支持）。README 特别提醒 Windows 默认装到 %LOCALAPPDATA%\Programs\OpenMausBot，不要手动移动，否则自动更新会回到记录的目录。
+
+第一次打开后要给它一个引擎：本机装好并登录 claude 或 codex CLI，或者用自带的 Grok Build 登录，README 说它们会自动出现在模型选择器里。然后填可选凭据：Composio 的 project key 用来接 Gmail、GitHub、Slack、Notion 等应用；Boat API key 用来给 bot 一台带桌面和终端的隔离远程 Linux 电脑；ElevenLabs 或 Fish Audio 的 key 用来朗读回复和打电话。README 明确说这些凭据可选，本地聊天不需要；Boat 试用后付费，用云电脑可能产生费用。
+
+从源码跑，README 给的是：
+
+```sh
+git clone https://github.com/milind-soni/OpenMausBot && cd OpenMausBot
+pnpm install
+
+pnpm dev:server    # harness server → 127.0.0.1:8799
+pnpm dev           # app → http://127.0.0.1:5199
+pnpm dev:desktop   # Electron shell; keep the two commands above running
+```
+
+前置是 macOS、Windows 或 Ubuntu 24.04 x64，Node 24 以上，pnpm，以及至少一个引擎。README 还给了打包命令 pnpm package:mac、package:win、package:linux，以及 typecheck、test、build、check:electron 等校验命令。
+
+常见卡点：Windows 安装包未签名；Ubuntu Wayland 下让 bot 控制本机被安全门禁禁用，Xorg 需要显式 opt-in；macOS 的原生听写只在 macOS 可用，Windows 和 Linux 要靠 Fish Audio 的语音转文字；README 未说明 Windows 上的预览式屏幕捕获为何不可用，只标了 Unavailable。
+
+## 它把复杂度放在哪
+
+复杂度放在两个进程之间的协议归一化。README 说应用不持有传输层，只通过 HTTP 发类型化命令，并把一条 SSE 事件流折叠进状态；harness server 拥有每个 agent 进程，把各 provider 的原生协议（Claude 和 Codex 的 stream-JSON 或 JSON-RPC、Grok Build 的 ACP）归一成一套运行时事件流，每个线程以 NDJSON 记录。drivers 一层每个 provider 一个文件，未知 driver 会降级成 unavailable，不会拖垮整个 fleet。
+
+第二层是权限代理。README 说 shell 命令、文件编辑和提问都会以聊天里的内联卡片出现，用户可以 Allow、Deny 或直接回答；权限代理把每个有风险的动作变成一次显式决定，云电脑和本地电脑走同一套。编辑判断：这是它和给 agent 一个终端就撒手的产品最大的区别，代价是用户会被频繁打断，需要自己调教哪些动作可常驻放行。
+
+第三层是执行环境的分层。README 把 bot 的手分成云 Linux 桌面（Boat）、隔离的本地虚拟机、用户自己的电脑三种，平台能力用一张表标出支持度：macOS 和 Windows x64 支持本机控制，Ubuntu Xorg 是 beta 且需 opt-in，Wayland 禁用；Windows 的预览式屏幕捕获不可用，但本机控制可用。README 说 Linux 打包器构建时只下载 tag 固定的上游归档，校验大小、SHA-256、成员白名单和内部可执行文件哈希，安装后的应用不会自更新原生自动化代码。
+
+第四层是外围能力：Triggers 把定时任务和 webhook 做成当某事发生时、某个 bot 做某事的机制，webhook 接收器默认只监听 127.0.0.1:8800，只暴露 /health 和带密钥的 /hooks 路径；MCP server 给 Claude Desktop、Cursor 等外部客户端一个收窄的控制面，不暴露审批授权、删除、任意设置、凭据和电脑生命周期；命令行 openmausbot 支持 headless 的 team apply 和 run。README 未说明这些能力的性能上限和并发规模。
+
+## 什么时候别用它
+
+想找一个官方大厂产品的人，别用它。README 反复声明它是独立项目，与 xAI、Meta、OpenAI、Manus 无关联；它是受启发的开源实现，不是任何一家官方客户端。编辑判断：把它当成 Grok Bot 的官方替代品会误判支持来源、路线图和责任边界。
+
+不愿意让 agent 碰本机的人也要谨慎。README 说 macOS 和 Windows x64 都支持让 bot 控制这台电脑，Ubuntu Xorg 需显式 opt-in；虽然默认有审批卡，但一旦放行，bot 能做的事和你在键盘前一样多。README 未说明审批规则能否按应用或目录做更细的粒度控制。
+
+许可证要读完整：README 说主体是 Apache 2.0，但 enterprise/ 目录是另一套 source-available 许可，删掉该目录剩下的才是开源版。README 未说明该目录的具体限制，需要看 LICENSING.md 和 enterprise/LICENSE。编辑判断：二次分发或商用前先确认自己用的是哪一部分。
+
+平台与依赖：需要 Node 24 以上的运行时、至少一个已登录的 agent CLI，云端电脑和 Composio 是第三方付费服务。README 说 Ubuntu 仍是 beta，Fedora 是社区支持，Wayland 的本机控制被禁用；README 未说明移动端原生应用的发布时间表，只描述了手机配对和 PWA 安装。README 还承认托管和移动连接仍在建设，webhook 依赖本地接收器而不是常驻托管中继。
+
+隐私开关默认值要看清楚：README 说 Off the grid 默认关闭；下面两个开关默认开启，一个是匿名产品事件和图标请求，一个是每天一次的活跃安装签到；从服务器运行可以用环境变量关掉。README 说不会发送 key、姓名、地址或对话，docs/analytics.md 列明了每一项。编辑判断：对隐私敏感的人应当在首次启动就检查这三个开关，而不是等默认值替你决定。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/milind-soni/OpenMausBot)
+- README sha: 00d9ff436138e4103da717a14600968d1db7673d

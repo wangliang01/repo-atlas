@@ -1,0 +1,94 @@
+---
+repo: "ibelick/ui-skills"
+title: "给设计工程师的技能目录，配 CLI 和 MCP 两个入口"
+summary: "ui-skills 是面向设计工程师的 UI 技能目录：网站负责浏览，CLI 负责在终端筛选和获取，MCP 让 Agent 直接查询 registry，另有 Playbook 把技能里的经验提炼成经验集。"
+banner: "https://raw.githubusercontent.com/ibelick/ui-skills/HEAD/public/UI-OG.png"
+domains: ["设计", "前端"]
+forms: ["Skill", "CLI"]
+peers: []
+verdict: recommend
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "33f433cdd0d5dac6ab7bed5df1c99373d07659fd"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+ui-skills 是给 design engineer 的技能目录：一个网站、一条 CLI、一个 MCP 端点，帮你找到并取出适合当前 UI 任务的 skill。README 只有一句话定义，即 Skills for Design Engineers，其余信息指向 ui-skills.com。编辑判断：它本身不是技能仓库，而是技能的检索与分发层；真正的技能内容由作者 Ibelick 放在 ibelick/skills。
+
+README 说 CLI 可以在终端里浏览和获取技能，MCP 则让 Agent 通过 Model Context Protocol 连到同一个 registry，暴露 `list_skills` 和 `get_skill` 两个工具。另有一个 Playbook，README 称它把最好的设计工程技能里的 UI 经验提炼成可读的经验集。
+
+给谁用？已经在用 Claude Code、Cursor 等 Agent 写前端，但苦于不知道装哪个 skill、或者每次都要从推文和收藏夹里翻链接的人。编辑判断：它更像应用商店而不是组件库，你到这里找解决某一类问题的技能，不是找可以直接 import 的代码。
+
+## 它替掉了什么麻烦
+
+它替掉的是技能靠口口相传的分发方式。README 没有描述旧流程，编辑判断：在这类 registry 出现之前，一个 UI skill 通常以 GitHub 仓库、推文截图或群聊链接的形式流传，找的人不知道总共有多少、哪个适合自己，装完也没有统一的更新入口。
+
+CLI 解决的是在终端里少跳一次浏览器。README 给了四条命令：`start` 浏览、`categories` 列分类、`list --category motion` 按分类列、`get baseline-ui` 取某一个。编辑判断：这四条覆盖了逛、筛、取三个动作，对已经待在终端里的开发者来说，比开网页再复制命令顺手。
+
+MCP 解决的是让 Agent 自己去找技能。README 说把 `https://www.ui-skills.com/mcp` 配给 Agent，它就能调 `list_skills` 和 `get_skill`。编辑判断：这和 CLI 的差别在于谁发起检索，CLI 是人找，MCP 是 Agent 在任务中按需找。后者更适合我知道要修无障碍、但不知道哪个 skill 合适的场景。
+
+Playbook 解决的是技能装了一堆却不知道背后原则的问题。README 称它从优秀的设计工程技能里提炼 UI 经验。编辑判断：技能是操作步骤，Playbook 是可读的经验，两者互补；但 README 未说明 Playbook 的篇目、更新频率和是否收费。
+
+## 跑起来要几步
+
+用 CLI 只要一步，不需要安装到全局：
+
+```bash
+npx ui-skills start
+```
+
+README 还给了三条常用变体：
+
+```bash
+npx ui-skills categories
+npx ui-skills list --category motion
+npx ui-skills get baseline-ui
+```
+
+预期结果分别是一个可浏览的入口、分类列表、motion 分类下的技能清单，以及 baseline-ui 这个技能的内容。编辑判断：用 `npx` 直接跑意味着不污染全局环境，但每次都要联网取包；README 未说明是否需要登录、是否有速率限制。
+
+用 MCP 要先在客户端里配置服务地址：
+
+```
+https://www.ui-skills.com/mcp
+```
+
+README 只给了地址和两个工具名，没有给 Claude Code、Cursor 或其他客户端的具体配置 JSON。编辑判断：这意味着配置方式取决于你用的客户端，得按各家的 MCP 文档填；把地址当成远程 MCP 服务即可，不需要本地起进程。
+
+装具体技能是另一条路径。README 说 Ibelick 的技能住在 ibelick/skills；那个仓库的 README 给的安装命令是：
+
+```bash
+npx skills add ibelick/skills
+```
+
+常见卡点：README 未说明 Node 最低版本、网络受限时是否有镜像、`get` 取到的内容是打印到终端还是写入文件。编辑判断：先跑 `npx ui-skills start` 看清交互方式，再决定要不要把它接进日常流程，比直接配 MCP 更容易排查问题。
+
+## 它把复杂度放在哪
+
+复杂度放在 registry 与技能本体分离这个结构上。README 说技能住在 ibelick/skills，ui-skills 负责目录、分类、检索和分发。编辑判断：这样做的好处是技能可以独立更新，registry 只维护元数据和入口；代价是多了一跳，你得先找到技能，再去另一个仓库装它，两边的内容是否同步由维护者保证，README 未说明同步机制。
+
+第二层是三个出口共用一套目录：网站、CLI、MCP。README 的 CLI 有 `categories` 和 `list --category`，说明 registry 按类别组织；MCP 的 `list_skills` 和 `get_skill` 则是同一套数据的机器接口。编辑判断：这种一套数据、三种消费方式的设计，让 Agent 和人都能查，但也意味着分类体系的质量直接决定检索体验，分类太粗找不到，太细又记不住。
+
+第三层是 Playbook。README 说它从最好的设计工程技能里提炼课程。编辑判断：这是把操作型 skill 和学习型内容分开，skill 告诉 Agent 怎么做，Playbook 告诉人为什么这么做。README 未说明 Playbook 与具体 skill 的对应关系，也未说明内容是否开源在仓库里。
+
+第四层是维护成本的外包。README 没有说明 registry 如何审核收录的技能、是否接受第三方投稿、技能的质量标准是什么。编辑判断：一个目录型产品的核心资产是筛选标准，这部分 README 留白，使用者只能靠网站上的实际内容判断。
+
+## 什么时候别用它
+
+想要现成 UI 组件的人别用它。README 的定义是 skills，不是组件库或设计系统；它不会给你按钮、表格和主题包。编辑判断：如果你的问题是一个页面长什么样，应该去看组件库和模板；它解决的是让 Agent 按某种方法改界面。
+
+不联网的环境不适合。CLI 走 `npx`、MCP 走远程地址、网站是主要入口，三者都依赖网络。README 未说明是否提供离线包或自托管 registry。编辑判断：内网团队要先把技能内容取下来放进自己的仓库，再按需分发。
+
+对技能质量要有预期。README 未说明收录数量、审核流程、版本兼容性和弃用策略，也未说明技能适配哪些 Agent 或模型。编辑判断：skill 本质是给模型看的提示词和步骤，效果随模型、上下文和项目结构变化；把它当成装了就会的插件，容易失望。
+
+许可证只覆盖仓库内容。README 说本项目是 MIT；但技能本体在另一个仓库，各自有各自的许可证，README 未说明 registry 上展示的第三方技能采用什么授权。编辑判断：商用前要逐个确认技能的来源和许可，不能把目录是 MIT 当成目录里的一切都能随便用。
+
+最后，它不是设计审查工具。README 没有说它会检查你的界面是否符合某套规范；这类工作要落到具体的 skill 上，例如 README 示例里的 baseline-ui，或 ibelick/skills 清单里的 fixing-accessibility。编辑判断：把 registry 当能力本身，是这类目录产品最常见的误读。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/ibelick/ui-skills)
+- README sha: 33f433cdd0d5dac6ab7bed5df1c99373d07659fd

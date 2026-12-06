@@ -1,0 +1,82 @@
+---
+repo: "firecrawl/anydoc"
+title: "把 Word、PPT、Excel、PDF 统一转成 Markdown 的 Rust 库"
+summary: "anydoc 是 Firecrawl 出品的 Rust 文档转换库，把 Word、PowerPoint、Excel、OpenDocument、RTF、EPUB、CSV、PDF 转成一致的 GFM Markdown，提供 CLI、Node、Python、WASM 和 Agent Skill。"
+domains: ["学习办公", "后端"]
+forms: ["SDK 与库", "CLI"]
+peers: ["pandoc", "markitdown", "docling", "unstructured"]
+verdict: recommend
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "2a920ec815366c785bda9de2ab1541776a76dd33"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+anydoc 是一个用 Rust 写的文档转换库，目标是把办公文档变成干净的 GitHub-Flavored Markdown。README 说它支持 Word、PowerPoint、Excel、OpenDocument、RTF、EPUB、CSV 和 PDF，提供 Node.js、Python 和浏览器 WebAssembly 绑定，也能作为 Agent Skill 安装给 Claude Code、Codex、Cursor、OpenCode 等 agent 使用。
+
+它由 Firecrawl 开发。README 说它的用途是给 LLM 准备输入：把任意办公文档转成 Markdown，中位转换时间在 5 毫秒以内，不管输入是哪种格式，输出保持一致。它还支撑 Firecrawl Parse 这个托管服务；如果不想自己跑，托管 API 提供同样的转换，外加对扫描页的 OCR。
+
+交付形态有五种，README 都给了入口：命令行工具、Node 包 @firecrawl/anydoc、Python 包 firecrawl-anydoc、浏览器包 @firecrawl/anydoc-wasm，以及 Rust crate anydoc。另有一个 Agent Skill，装法是 npx skills add firecrawl/anydoc，README 说它教 agent 用 anydoc CLI 转换文档。浏览器 demo 把库编译成 WASM，文件在本地转换，不离开机器。
+
+给谁用？编辑判断：最直接的是 RAG 和文档处理管道，尤其是收到的文件格式很杂、又需要统一结构的人；其次是经常要把报告、幻灯片、表格喂给模型的知识工作者；再就是想让 agent 自己读办公文档的开发者。README 把最佳匹配写成收到混合办公文档、需要一致且结构化 Markdown 输出的管道。
+
+## 它替掉了什么麻烦
+
+它替掉的是每种格式配一个转换器、输出风格各不相同的麻烦。README 说每个格式先解析进一个共享的 document model，再由同一个 Markdown serializer 渲染，所以转义、表格、标题锚点和脚注的行为在 2003 年的 .doc 和昨天的 .pptx 之间保持一致；表格转义的修复对 docx 生效，就自动对 rtf、odt 和其他格式生效。
+
+第二个麻烦是保真度。README 说它保留完整文档结构：带锚点的标题、粗体斜体删除线、行内代码和代码块、链接和内部交叉引用、带源编号的项目符号、编号、嵌套和任务列表、带合并单元格和表头的表格、块引用、脚注和尾注、演讲者备注。公式会转成 LaTeX：Word 和 PowerPoint 的 OMML、OpenDocument 和 EPUB 的 MathML、RTF 公式都变成行内或块级数学公式。图片和嵌入对象在 Markdown 里以 alt 文本出现，原始字节留在 document model 上并标注媒体类型。
+
+第三个麻烦是格式识别。README 说格式从文件内容读，不看扩展名：PDF 头、RTF 的 open group、OLE 流名、ZIP 包里的 mimetype，所以扩展名标错的文件也能正确转换；CSV 没有这类标记，才用扩展名或显式格式指定。
+
+和同类工具的差别，README 用一张 benchmark 表说话：在 100 份真实文档、14 种格式上，anydoc 覆盖 14/14，中位 4.4 毫秒，综合分 81；LibreOffice 覆盖 12/14，中位 1129.5 毫秒，综合分 40；unstructured 8/14、572.9 毫秒、63 分；markitdown 6/14、134.8 毫秒、65 分；pandoc 5/14、102.1 毫秒、56 分；docling 4/14、513.6 毫秒、57 分；mammoth 1/14、52.5 毫秒、70 分。README 说 anydoc 是唯一覆盖全部十四种格式的工具，在每个被评判的格式上得分最高，比第二快的工具快一个数量级。编辑判断：这是项目自己搭的评测，评分用 LLM judge，语料不随仓库分发，结论应理解为项目自测而非独立第三方认证。
+
+## 跑起来要几步
+
+最快一步是让 agent 自己装：
+
+```bash
+npx skills add firecrawl/anydoc
+```
+
+README 说装完后 agent 就会用 anydoc CLI 读它遇到的任何文档。单独用 CLI 的话：
+
+```bash
+npx @firecrawl/anydoc report.docx               # Markdown to stdout
+npx @firecrawl/anydoc slides.pptx -o slides.md  # or to a file
+npx @firecrawl/anydoc - --format csv < data.csv # read stdin
+npx @firecrawl/anydoc scan.pdf --ocr hosted     # scanned pages via Firecrawl Parse
+```
+
+README 说 npx 首次运行会下载对应平台的预编译二进制；想要常驻的 anydoc 命令，可以 npm install -g @firecrawl/anydoc，anydoc --help 看全部选项。
+
+在代码里用，Node 是 npm install @firecrawl/anydoc，Python 是 pip install firecrawl-anydoc，Rust 是 cargo add anydoc，浏览器是 npm install @firecrawl/anydoc-wasm。README 给的最短示例是 toMarkdown('report.docx')、anydoc.to_markdown("report.docx")、anydoc::to_markdown("report.docx")?，以及 WASM 的 await init() 后调 toMarkdownBytes(bytes)。
+
+预期结果是一段 Markdown：文本类 PDF 在本地转，扫描页需要显式开启 OCR 才会把整份文档送到 Firecrawl Parse。常见卡点：扫描或纯图 PDF 会返回 NeedsOcr，不 opt in 就转不出来；CSV 没有内容标记，必须给扩展名或显式格式；Rust crate 没有 OCR 选项，也从不发起网络请求；加密文档返回 Encrypted；超过解压、嵌套或节点上限会返回 ResourceLimit。README 未说明各绑定的最低运行时版本。
+
+## 它把复杂度放在哪
+
+复杂度放在一个 document model 加一个 serializer 这条主轴上。README 的数据流是：文档字节先做格式检测，再进对应格式的 parser，解析成共享的 Document 模型（blocks、inlines、tables、footnotes、assets），最后交给 GFM serializer 输出 Markdown；PDF 走另一条路，由 pdf-inspector 直接转成 Markdown。README 说这样设计的好处是输出怪癖只需修一次。
+
+第二个复杂度在格式覆盖。README 列出支持矩阵：Word 的 .doc、.docx、.docm；PowerPoint 的 .ppt、.pps、.pot、.pptx、.pptm、.ppsx、.ppsm；Excel 的 .xls、.xlsx、.xlsm、.xlsb；OpenDocument 的 .odt、.ods、.odp；RTF、EPUB、CSV、PDF。编辑判断：老格式和宏格式都收进来，说明它面向的是真实收件箱，而不是只处理现代 docx 的理想管道；代价是每种格式的 parser 都要自己维护。
+
+第三层是错误模型。README 说只有完全产不出 Markdown 时才返回错误，ConvertError 分成 Unsupported、NeedsOcr、Malformed、Encrypted、ResourceLimit、MissingPart、Io 七类；Node 和 WASM 把变体名放在 error.code 上，Python 每个变体一个异常子类，读文件失败则抛 OSError。编辑判断：对批处理管道来说，这种可分类的失败比一个笼统的异常更有用，调用方可以决定跳过、重试还是人工介入。
+
+第四层是性能与绑定。README 说它是纯 Rust，不用 ML 模型，不依赖外部服务；Node 转换跑在 libuv 线程池上，不阻塞事件循环；Python 转换释放 GIL，其他线程继续跑；TypeScript 类型和 Python stub 随包发布。README 的 benchmark 环境是 Ryzen 9 9950X3D、Windows 11、64GB DDR5-6400，测的是一次 warm conversion；anydoc 和 Python 库不计进程启动时间，CLI 工具计入。README 未说明内存占用和大文件的上限行为，只提到 ResourceLimit 是一组固定的安全阈值。
+
+## 什么时候别用它
+
+需要 OCR 的人要先想清楚。anydoc 本地只读文本型 PDF，不做 OCR；扫描件和纯图页会失败，必须显式 opt in 把整份文档送到 Firecrawl Parse。README 说只有需要 OCR 的文档离开机器，但整份文档都会发出去，因为 Parse 不支持选页；不想让文档出本机的人，应该改用本地 OCR 方案，或者只用它的 Rust crate 处理文本型文件。编辑判断：合同、病历这类敏感扫描件，不适合走 hosted OCR。
+
+需要万能转换的人也别期待过高。README 的 benchmark 只覆盖十四种格式、一百份文档，语料不随仓库分发，README 未说明独立复现结果；README 也没有承诺转换后的 Markdown 一定语义正确，它只说输出结构一致、格式覆盖广。编辑判断：高风险文档仍应人工抽检。
+
+平台和依赖边界：CLI 通过 npx 首次下载预编译二进制，README 未说明支持哪些操作系统和架构；WASM 包在浏览器里跑，README 未说明包体积和浏览器兼容范围；Rust crate 无 OCR 且不发网络请求。hosted OCR 无需注册也能用，设置 FIRECRAWL_API_KEY 可以提高限额，但 README 未说明免费额度和限流数字。
+
+许可证是 MIT，README 未说明商标和品牌使用限制。最后，如果你的文档主要是纯文本或 Markdown，根本不需要它；如果只需要一两种格式，pandoc 这类更成熟的工具可能更省心。编辑判断：anydoc 的优势在格式杂、要统一、要快三件事同时成立时最明显。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/firecrawl/anydoc)
+- README sha: 2a920ec815366c785bda9de2ab1541776a76dd33

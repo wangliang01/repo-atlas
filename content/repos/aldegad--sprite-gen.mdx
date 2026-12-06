@@ -1,0 +1,91 @@
+---
+repo: "aldegad/sprite-gen"
+title: "一张静图变成游戏精灵：sprite-gen 的抠图、循环与图集流水线"
+summary: "sprite-gen 是 Codex/Claude 技能加 Python CLI：输入一张基础图，逐行生成并锁定角色身份，把色键背景转成真 alpha，提取每个姿势，输出带 manifest 的运行时图集；也可以把同一张图交给视频模型，得到逐状态的无缝透明循环。"
+banner: "https://raw.githubusercontent.com/aldegad/sprite-gen/HEAD/docs/assets/hero-v2-party.gif"
+domains: ["游戏", "设计"]
+forms: ["Skill", "CLI"]
+peers: ["hatch-pet"]
+verdict: recommend
+license: "Apache-2.0"
+featuredAt: 2026-12-06
+readmeSha: "1372cbb43934ae85eb9d096a611fda7fb28849a5"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+sprite-gen 是一个把单张静图加工成游戏可用精灵资产的工具，形态是 Codex/Claude 技能加 Python CLI。README 的定位很直接：「一张画进去，游戏就绪的精灵出来」，产物要么是图集，要么是透明循环。它不负责从零设计角色，而是接过一张已经画好的基础图，把生成、抠图、切帧和打包这些脏活做完。
+
+它由两条有序流水线和几组独立工具组成。README 用一张流程图把命令分成六组：A 组「图集行」从一张静图加一组状态出发，走 prepare、gen 或 gen-set、extract、compose-atlas，最后得到 `sprite-sheet-alpha.png` 和 `manifest.json.frame_layout`；B 组「视频到循环」从同一张静图出发，走 video-canvas、video、video-frames、video-loop，由视频模型逐状态生成无缝透明循环。C 组是 cutout、slice-sheet、unpack-atlas 这类独立工具，D 组是 recolor 和引擎导出，E 组是背景瓦片、投影和运动检查，S 组是可选的场景合成。
+
+给谁用？独立游戏开发者、做像素或 2D 角色的美术、以及想把「生成一批动作帧」纳入流水线的团队。README 说它能输出 Aseprite、Phaser、Flame 可消费的格式，还提供 Breathe（让待机静帧产生确定性呼吸循环）和 Backbone Lattice（让像素画守在同一网格上）两个专门能力。
+
+许可证是 Apache-2.0。README 说明 component-row 工作流受同样以 Apache-2.0 发布的 `hatch-pet` 技能启发，但目标改为通用游戏精灵图集，不包含宠物包或宠物美术资产。
+
+## 它替掉了什么麻烦
+
+它替掉的是「直接向图像模型要一张 sprite sheet」的做法。README 把这种做法的典型结果写得很具体：角色的脸每一帧都在变，背景抠不干净，姿势互相重叠、偏离网格，最后得到一个引擎没法直接用的 PNG。演示好看，资产不可用。
+
+sprite-gen 的答案是把流程拆开并加上约束：逐行驱动生成、锁定角色身份、把色键背景剥成真 alpha、把每个姿势提取成干净的透明帧，再烘焙成带机器可读 `manifest.json.frame_layout` 的运行时图集。README 强调提取器是「解混」而不是「剥离」，理由是避免色边残留，并会用白色背景做验证。
+
+第二层麻烦是「生成的动画不成循环」。B 组流水线把同一张静图交给 Grok Imagine 生成片段，再按片段自身的真实周期切循环：跳跃给高画布，攻击给宽画布，一次性动作按「静止、动作、静止」切；步行循环会数脚的交叉点，拼成干净的两步循环。README 说步行和奔跑的循环在运动 QA 通过前仍算实验性。
+
+和纯提示词方案的差别，编辑判断在于「产物契约」：sprite-gen 的输出不是一张好看的图，而是一组引擎能按矩形采样的帧、一个 manifest、可复现的调色变体和可检查的运动证据。README 没有点名其他精灵生成工具，也没有给出横向评测，所以这里只能按它自己的产出描述来判断。
+
+## 跑起来要几步
+
+安装分两步。先建虚拟环境并安装：
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+sprite-gen --help
+```
+
+README 说 venv 是唯一支持的解释器，依赖是 Pillow 和 NumPy，要求 CPython 3.11 以上，CI 只跑 3.14，Python 3.10 已经不支持。作为技能安装则是另一条命令：
+
+```bash
+python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
+  --repo aldegad/sprite-gen --path . --name sprite-gen
+```
+
+A 组流水线的最小用法是四到五条命令：
+
+```bash
+sprite-gen prepare --out-dir <run> --character-id <id> --base-image base.png
+sprite-gen gen-set --run-dir <run> --provider codex
+sprite-gen extract --run-dir <run>
+sprite-gen compose-atlas --run-dir <run>
+sprite-gen curation --run-dir <run>
+```
+
+`curation` 是可选的策展界面，用来比较、拒绝、微调和实时看循环。B 组流水线需要 `ffmpeg`、`img2webp`，以及自己的 grok 登录或 `XAI_API_KEY`；步行和奔跑的循环修复需要 RIFE，用 `sprite-gen rife install` 安装一次，不装就按拍摄原样切并给出警告。
+
+凭证是最大的前置条件。README 的表格写得很清楚：`gen --provider codex` 优先用 Codex 的 ChatGPT 登录；`gen --provider grok` 和视频命令优先用 grok CLI 登录，没有就退回 `XAI_API_KEY`；`pixel-draw` 优先用 Claude Code 订阅登录；`gen --provider openai` 只在显式选择时使用 `OPENAI_API_KEY`。README 说用 API key 的调用会在请求发出前把计费信息打到 stderr。常见卡点还有方向问题：方向检测器默认只记录（`--facing-fix none`），即使置信度高也可能判错，镜像才是默认策略；想做单侧持物的角色，要改用 `gen --direction side --facing left --handed` 这类参数。
+
+## 它把复杂度放在哪
+
+复杂度放在「身份一致性」和「运行时契约」两层。第一层解决生成的不确定性：逐行生成、参考图锁定、像素网格约束，都是为了让同一角色的每一帧看起来是同一个人。README 的 Backbone Lattice 会为整个主体量出一个网格，再把每一刀都对齐到网格上；Breathe 则用确定性的挤压拉伸，把待机静帧变成活的循环。编辑判断：这两项是它区别于普通「生成一张图」的地方，因为它们处理的是帧与帧之间的关系，而不是单帧质量。
+
+第二层解决「引擎怎么消费」。`manifest.json.frame_layout` 给出绝对帧矩形、每个状态的 fps 和循环标志，引擎按矩形采样，不需要猜网格。recolor 用调色板映射烘焙多个变体，README 说同样的输入会得到同样的输出字节。场景工具 scene-render 可以把已有 PNG、外部帧序列、循环条或运行时图集放到命名平面上，带相机运动和共享投影。
+
+第三层是视频流水线。它把「生成动画」外包给 Grok Imagine，自己负责画布、帧提取、循环选择和接缝修复；代价是引入了外部视频模型、ffmpeg 和 img2webp 依赖，以及订阅或 API 费用。README 还提到一个「视频 MCP」的用法：通过 ZCRE 在用户自己的账号上生成片段，再由 sprite-gen 切帧和成环，但只支持走、跑、跳，因为 ZCRE 的 Grok Imagine 1.5 没有末帧。
+
+代价也清楚：命令多、流水线长、凭证多，第一次跑通需要理解 A/B 两条路径的区别；README 未说明每个命令的完整参数、各模型的实际成功率，以及生成资产的质量上限。编辑判断：它更像一条专业生产线，不是点一下就出全套素材的黑盒。
+
+## 什么时候别用它
+
+许可证是 Apache-2.0，可以商用和修改，但 README 明确说仓库不附带任何凭证，模型调用要用你自己的订阅或 API key。用 API key 的路径按次计费，README 会在 stderr 提示；编辑判断：批量生成动作帧前，要先估算调用次数和成本。
+
+平台和依赖是硬约束。README 只说明支持 CPython 3.11 以上，安装命令用的是 Unix 风格的 `python3 -m venv` 和 `source`，README 未说明 Windows 原生环境的支持方式；视频流水线额外依赖 ffmpeg 和 img2webp，RIFE 需要单独安装。方向检测可能出错，步行和奔跑循环仍是实验性能力，README 说除非运动 QA 真的通过，否则不能当作稳定产出。
+
+不适合谁？想一键生成整套游戏美术、不愿意管理模型账号和命令行的人，会觉得它步骤太多；只做 3D 资产的项目也不适合，它处理的是 2D 精灵、图集和 2D 场景合成。需要严格可审计授权的团队要注意，README 说仓库不含凭证，但生成内容的版权和平台条款取决于你使用的模型 provider，README 未说明这部分责任如何划分。
+
+还有两个边界值得记住。第一，它不保证生成的角色符合你的原始设定，只保证尽量锁定身份；README 未说明失败重试的成本。第二，策展界面是本地 webview，README 未说明多人协作或云端审批流程。编辑判断：它最适合愿意把「生成」当成半成品、再用工具链加工的小团队；如果期待全自动，它会给出一堆需要人工挑选的帧。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/aldegad/sprite-gen)
+- README sha: 1372cbb43934ae85eb9d096a611fda7fb28849a5

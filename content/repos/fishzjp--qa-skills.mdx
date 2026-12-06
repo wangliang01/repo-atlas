@@ -1,0 +1,83 @@
+---
+repo: "fishzjp/qa-skills"
+title: "13 个测试 Skill 加共享知识库，把测试决策装进 Agent"
+summary: "面向 AI 编程 Agent 的测试工程 Skill 框架：13 个 Skill 加 core/ 共享知识库，覆盖需求澄清、风险决策、用例、Playwright/API 自动化、Bug 分析、回归、flaky 治理和 AI 功能测试，可按阶段跑完整流水线。"
+domains: ["测试"]
+forms: ["Skill"]
+peers: []
+verdict: watch
+license: MIT
+featuredAt: 2026-12-06
+readmeSha: "65e44e280beaacc15d42a8aaa18a14653dfb9f7c"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+qa-skills 是一套给 AI 编程 Agent 用的测试工程 Skill 框架，README 称它是「13 个测试 skill + 一个共享知识库 core/」。它不只是生成用例：从需求澄清、风险决策，到可执行用例、Web/API 自动化、Bug 根因、回归清单、flaky 治理，再到测试报告，都有对应的 Skill。README 说 13 个 Skill 里 12 个的 description 是双语，`bug-analysis` 暂保留中文以避免路由回退，Skill 指令正文仍是中文。
+
+13 个 Skill 的分工如下：`qa` 负责阶段编排、流水线状态和最终报告；`requirement-analysis` 产出需求模型、范围与澄清记录；`test-strategy` 给出风险图、十类测试的 `type_scope` 决策和专项移交包；`test-case-writing` 写 markmap 用例和机器可读 Schema；`test-case-review` 审查覆盖与可执行性；`automated-e2e-testing` 建 Playwright 工程并执行；`api-testing` 写 API 测试脚本，按需移交 k6；`exploratory-testing` 做 charter 和探索笔记；`bug-analysis` 定位已确认 Bug 的根因；`regression-testing` 从 diff 推分级回归清单；`test-reliability` 处理 flaky；`qa-memory` 维护项目 `.qa/` 知识库；`ai-system-testing` 测 LLM、prompt、agent、RAG 这类 AI 功能。`core/` 是所有 Skill 共用的方法、模板和脚本，不单独触发。
+
+给谁用？README 说面向需要系统级黑盒测试的团队，并明确划出范围：不做单元/集成测试、移动真机自动化、前端组件测试、专业渗透/SAST/依赖扫描和混沌工程。编辑判断：它更像「测试负责人的决策框架」，而不是测试执行引擎；执行仍要靠 Playwright、pytest、k6 这些外部工具。
+
+## 它替掉了什么麻烦
+
+它替掉的是「把测试流程留在聊天记录里」的做法。README 的设计是阶段产出保存为文件，后续阶段按文件衔接：需求阶段产出 `需求模型.md`，策略阶段产出 `测试策略.md` 和 `type_scope`，用例阶段产出 `测试用例_markmap.md` 和 `测试用例.schema.yaml`，执行阶段产出执行记录和缺陷证据，最后是 Bug 条目、回归清单和测试报告。流水线中断后，在新会话里把产物目录交给 `qa` 就能续跑。
+
+这解决的是三个常见问题：一是 AI 每次新会话都从零开始，前面确认过的范围会丢；二是「测什么、不测什么」没有留下可检查的依据；三是产出停在对话里，无法评审和交接。README 还给每条范围决策加了证据分级 E0–E4，并要求十个测试类型逐一决定纳入、深度或排除，记录在可校验的 `type_scope` 里。
+
+和只写用例的 Skill 相比，它的差别是「决策」被放在「产出」前面：先澄清需求，再做风险图，再决定测哪些类型，最后才写用例。README 没有点名同类项目，也没有给出与其他测试 Skill 的横向对比；这一点属于 README 未说明。编辑判断：这套流程对资深测试并不新鲜，价值在于把它固化成 Agent 必须走的步骤，并在需求澄清、执行策略、Bug 定性和预算裁决处停下来等人确认。
+
+## 跑起来要几步
+
+最省事的方式是通过 skills.sh 安装全部 Skill：
+
+```bash
+npx skills add fishzjp/qa-skills --skill '*'
+```
+
+README 特别强调要保留 `--skill '*'`，因为 `core/` 是必需的共享依赖，不是独立触发的 Skill；单装某个 Skill 而不带 `core/` 会让相对路径引用断开。另一种是克隆仓库跑安装脚本：
+
+```bash
+git clone https://github.com/fishzjp/qa-skills.git
+cd qa-skills
+./install.sh
+```
+
+脚本会交互选择宿主目录；知道目标目录时可以直接指定，目录不存在会自动创建：
+
+```bash
+./install.sh --target ~/.agents/skills
+```
+
+README 说 `--auto` 只选择已有目录中的首个候选，顺序是 `~/.agents/skills`、`~/.claude/skills`、`~/.codex/skills`、`~/.dsh/skills`、仓库内 `.claude/skills`；没有候选就退出。还支持 `--link` 软链安装，`git pull` 即更新。装完要确认宿主真的装载了：README 建议让 Agent 列出实际读取的文件路径，核对其中有 `test-strategy/SKILL.md` 和所需的 `core/` 文件；仅目录存在不代表触发成功。
+
+首次使用可以走 `examples/first-task/` 的会议室预约练习，或者 `examples/first-bug-hunt/` 的 5 分钟盲测。然后在被测项目里对 Agent 说一句话，例如「帮我测试这个需求：优惠券到期后自动结束」，并给出 PRD 路径、代码位置和回归基线。预期结果是按阶段产出文件，并在澄清、预算、执行策略、Bug 定性处停下来等你确认。
+
+常见卡点：安装 Skill 不会同时安装 Playwright、pytest、k6 或被测系统；原生 Windows 暂未覆盖，README 建议用 WSL；安装脚本需要 Bash 3.2+；`npx` 需要 Node.js，README 说当前实测 Node.js 24；单装 Skill 不带 `core/` 会断引用。README 还提到安装中断可能留下 `.qa-skills.lock` 和 `.qa-skills.txn.*`，要按 RELEASING.md 的恢复说明处理，不要直接删备份。
+
+## 它把复杂度放在哪
+
+复杂度放在「阶段化流水线 + 共享知识库」两层。第一层是流程：`qa` 把需求分析、策略、用例、执行、Bug 分析、回归串起来，每个阶段有完成判据和人工确认点；README 说宿主支持子会话时按阶段隔离上下文，否则用顺序会话和文件衔接。代价是流程比「一句话生成用例」重，第一次跑要走完澄清和策略，不能直接跳到写用例。
+
+第二层是 `core/`。所有 Skill 共用同一套方法、模板和脚本，比如用例可执行性标准放在 `core/executability.md`，每个 Skill 的 SKILL.md 只保留触发边界和工作流，细节按需读取。README 说这样能减少上下文占用，但也意味着单装一个 Skill 而不带 `core/` 会断链。README 未说明 `core/` 的具体文件数量和总体积。
+
+第三层是项目记忆。`qa-memory` 在被测项目里维护 `.qa/INDEX.md` 和主题条目，skill 触发时主动读取；README 给了 AGENTS.md、Claude Code 的 CLAUDE.md、Aider 三种入口配置，并说明入口自举会先展示改动、经确认再写。代价是项目里会多出一套需要维护的知识文件，条目质量靠 `memory_validate.py` 校验。README 未说明多项目共享记忆或团队同步怎么做。
+
+README 还给了一份历史评测：12 个任务的注入式 On/Off 对照，用例规格符合度从 0.26 到 0.98，植入 Bug 检出率 75%，产出质量裁判评分 0.70 到 0.76，API 真实执行通过率 100% 对 99.2%（差距在噪声范围内），token 成本 3.3 倍，弱模型轮最高 9.5 倍。README 明确说这些是历史结果、样本量和任务范围不同、不能合并计算，评测 harness 和原始数据不随仓库分发。编辑判断：3.3 倍 token 成本是采用前必须算的账。
+
+## 什么时候别用它
+
+只需要写几条单元测试或组件测试的人，不适合用它。README 明确说范围是系统级黑盒测试，不提供单元/集成测试、移动真机自动化、前端组件测试、专业渗透/SAST/依赖扫描或混沌工程工具链；这些只能作为风险信号或专项移交，移交不等于执行。
+
+平台和宿主也有边界。README 说安装器支持 Bash 3.2+，公开脚本支持 Python 3.9–3.14，CI 抽测 Linux 3.9/3.12/3.14 与 macOS 3.12；原生 Windows 暂未覆盖，建议 WSL。宿主方面，Claude Code 是主要适配对象，DeepSeek Harness 有端到端实测，Codex 验证过安装与引用路径但尚未系统评测产出效果，其他支持 Agent Skills 的宿主需要自己验证触发、装载和产出质量。README 特别区分「安装成功、触发正确、产出质量」三个验证层次。
+
+成本要提前算。README 的历史数据里 token 成本是 3.3 倍，弱模型轮最高 9.5 倍；流水线还会在多个阶段等人确认，适合愿意投入评审时间的团队，不适合追求一次生成、马上交付的场景。编辑判断：如果只是偶尔写一份用例，直接用一个轻量 Skill 或手工模板更划算。
+
+许可证是 MIT。README 说设计、规划与评测链路由维护者本地维护，不随公开仓库分发，所以无法从仓库复现它的完整评测；README 也明确历史指标不代表当前工作区或每个模型、每个宿主都能获得同样提升。编辑判断：把它当「可审计的流程模板」比当「有保证的提效工具」更稳妥。README 未说明商业支持、SLA 或企业版。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/fishzjp/qa-skills)
+- README sha: 65e44e280beaacc15d42a8aaa18a14653dfb9f7c

@@ -1,0 +1,63 @@
+---
+repo: "thedivergentai/Game-Dev-Agentic-Skills"
+title: "Godot 与 Bevy 双引擎的 184 个游戏开发技能库"
+summary: "Game Dev Agentic Skills 把 Godot 4.7+ 和 Bevy 0.20+ 的开发知识拆成 184 个可单独安装的技能，用两个引擎主技能做路由，要求一次只装一条路径，避免把 Agent 的上下文一次塞满。"
+domains: ["游戏"]
+forms: ["Skill"]
+peers: []
+verdict: watch
+license: "LGPL-3.0"
+featuredAt: 2026-12-06
+readmeSha: "14ab3b450d82963dba4c5f8b6fda25d0c8a8add3"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+Game Dev Agentic Skills（简称 GDAS）是给 AI 编码 Agent 用的游戏开发知识库，README 称它为 agent library，目标引擎是 Godot 4.7+ 和 Bevy 0.20+。它不是单个技能，而是一棵按引擎分开的技能树：Godot 侧有 godot-master 这个总入口，加 99 个 Domain Skills；Bevy 侧有 bevy-master，加 82 个 Domain Skills；另有一个两个引擎共用的 gdas-reader。README 的统计表写总共有 184 个技能。两个引擎各有一组人格技能：Godot 侧的 godot-analyst（Anara）负责架构评分与认证，godot-auditor（Aurelius）负责 never-list 审计，godot-builder 负责无头 CLI 场景搭建。
+
+技能覆盖范围很宽：Godot 侧分成架构与基础、世界/渲染/动画、玩法机制、UI、平台与连接、适配指南、类型蓝图七组，类型蓝图从平台跳跃、Roguelike、RTS 一直排到恋爱模拟和视觉小说；Bevy 侧按 ECS、渲染、玩法、UI、平台、适配和类型组织。给谁用？已经在用 Claude Code、Cursor、Codex 等 Agent 写 Godot 或 Bevy 游戏，又嫌通用模型给的引擎建议太泛、版本太旧的人。
+
+README 特别强调一个产品结构：没有覆盖全库的单一 master，Godot 的工作从 godot-master 开始，Bevy 的工作从 bevy-master 开始，两个引擎的技能不互相路由。这是理解后面所有安装和使用规则的前提。
+
+## 它替掉了什么麻烦
+
+它替掉的是「把整份引擎文档或一堆通用提示词丢给 Agent」的做法。README 的立论是「shipping real games — not AI slop」：通用编码 Agent 对 Godot 4.7 的 API、Bevy 的 ECS 所有权模型往往只有模糊印象，容易写出旧版本语法或看似能跑但架构混乱的代码。GDAS 把知识拆成 Domain Skill，按任务加载，让 Agent 在具体问题上拿到更窄、更深的资料。README 把 Agent 的用法总结成 DIA 循环：先查索引发现技能，再读 `SKILL.md` 摄取知识，最后按依赖链应用。
+
+第二个麻烦是上下文。README 反复警告不要用 `--all` 安装：184 个技能的元数据会永久占用约 1.5 万 token，还会造成指令冲突和推理变慢，README 把这种现象叫 Context Storm 或 Metadata Flood。它给出的解法是「Power of One」：要么装一个引擎 master，要么装一个 Domain Skill，不要两个 master 再加一堆技能。
+
+编辑判断：这套拆分真正解决的是「技能数量」和「上下文预算」的矛盾。技能越多，覆盖面越广，但每个技能都要在会话开始时占一份描述；GDAS 没有把选择权完全交给模型，而是先用引擎把人分成两条路，再用 master 和 Domain Skill 的层级控制加载量。
+
+## 跑起来要几步
+
+核心步骤只有两步：选一条安装路径，然后重启 Agent。README 用 skills CLI 安装，Godot 路径是：
+
+```bash
+npx skills add thedivergentai/Game-Dev-Agentic-Skills/skills/godot-master
+```
+
+Bevy 路径换成 bevy-master；只想要单个功能时，也可以只装一个 Domain Skill，例如 godot-characterbody-2d 或 bevy-ecs-composition。安装后按 README 的规则用 `npx skills list -g -a <agent>` 验证，再重启宿主 Agent，因为多数 Agent 只在会话开始时读一次技能列表。
+
+README 还给了按宿主区分的安装位置表：Cursor 用 `.agents/skills/` 或 `~/.cursor/skills/`，Claude Code 用 `.claude/skills/`，Codex 用 `.agents/skills/`，Windsurf、Gemini CLI、GitHub Copilot、OpenCode 各有自己的目录。README 还说 skills CLI 的共享副本放在 `~/.agents/skills/`，各宿主的发现目录不同，这是设计如此。如果不用 skills CLI，也可以克隆仓库后查 `skills_index.json`，再用文件工具读对应的 `SKILL.md`，README 把这叫 DIA 路径。常见卡点：README 明确禁止 `--all`；只克隆仓库而不在仓库目录里工作时，Agent 不会自动加载技能；装错宿主目录后技能不会出现在列表里，需要重装并重启。
+
+## 它把复杂度放在哪
+
+复杂度主要放在「路由」和「知识分层」上。Godot master 是一个约 1.5 万 token 的编排技能，README 说它包含 100 篇参考文档、982 个生产级 GDScript 脚本、11 种工作流模式、15 条反模式和按移动端/桌面端列出的性能预算；它还用一张「Layer Cake」图规定信号只能向上传，表现层不能直接改数据层。Domain Skill 则是 2000 到 5000 token 的窄技能，负责一个具体 API 或一个玩法系统。README 还配了一张决策图：新项目、架构审计或完整系统走 master，单个功能或单个 API 走 Domain Skill。
+
+第二层复杂度是版本。GDAS 把 Godot 4.7+ 和 Bevy 0.20+ 写进安装前提，README 的 v0.1.1 更新里还有 gdas-reader 和 godot-rea/bevy-rea：前者把源码树、Web 包、资源目录、WASM 模块或 PE/ELF 头读成一份证据账本，后者从账本生成对应引擎的桩项目，未知行为保留为 `pass`，等 Domain Skill 再填。README 说复制资源字节前必须提供真实的许可证说明并加 `--allow-assets`，这是它少见的硬门禁。README 的 v0.0.11 还加了 godot-agent-vision：把 GUI、资源或编辑器视口截成有预算的 WebP，再按一套偏重排版、反 AI 味和品牌一致性的评分表给截图打分，相当于给 Agent 加「眼睛」。
+
+代价也在这里。184 个技能意味着维护面很大，README 的统计数字前后并不完全一致：正文说 Godot master 有 100 篇参考文档，统计表写 99 篇，这类计数会随版本漂移。编辑判断：技能质量也不可能整齐，Godot 侧明显更厚，Bevy 侧到 2026 年 10 月才作为 v0.1.0 上线，深度和验证记录都更少。README 未说明每个技能是否有自动化测试或统一的验收标准。
+
+## 什么时候别用它
+
+如果你的项目还在 Godot 4.6 或更早、或者 Bevy 0.19 及以前，先别装：README 把 Godot 4.7+ 和 Bevy 0.20+ 写成硬前提，技能正文只保留当前 API，旧版本迁移另由 godot-version-migration 处理。用 Unity、Unreal 或其他引擎的项目也不在覆盖范围内，README 没有跨引擎计划。
+
+许可证是 LGPL-3.0，需要分清边界。README 说选择 LGPLv3 是为了让对 GDSkills 库本身的改进保持开源，同时允许用这些技能构建并商业发行闭源游戏。编辑判断：用技能写游戏没有问题，但如果你修改并分发这个技能库本身，就要按 LGPL 处理；企业内部使用前应读一遍 LICENSE 原文。README 未说明是否有商业支持或 SLA。
+
+它也不适合完全不想管上下文的人。README 的整套安装规则、Context Storm 警告和「一次只装一条路径」的要求，意味着使用者要自己做取舍；装全套再抱怨 Agent 变慢，正是它明确反对的用法。README 未说明技能内容的独立第三方评测，也没有给出与其他游戏开发技能库的对比数据，README 未说明技能是否支持离线安装到内网环境。编辑判断：把它当「专家知识库」而不是「一键做游戏」的工具，预期才对得上。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/thedivergentai/Game-Dev-Agentic-Skills)
+- README sha: 14ab3b450d82963dba4c5f8b6fda25d0c8a8add3

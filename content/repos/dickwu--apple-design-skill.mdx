@@ -1,0 +1,77 @@
+---
+repo: "dickwu/apple-design-skill"
+title: "把 Apple HIG 变成 Agent 能查的设计审查员"
+summary: "apple-design-skill 把 123 页 Apple 人机界面指南做成 Agent Skill，能按六层框架审查移动与桌面界面，把 HIG 术语翻译成 Flutter、React Native、Tauri 等框架的说法，并给出带出处的修改建议。"
+domains: ["设计", "前端"]
+forms: ["Skill"]
+peers: []
+verdict: recommend
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "6fa48b4bd3f550e65e8351f1857b406df8246757"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+apple-design-skill 是一个打包成 Agent Skill 的 Apple 设计审查员：它把 Apple 官方 Human Interface Guidelines（HIG）搬进仓库，让 Claude Code、Codex、Cursor 等 Agent 在评审界面时先读规范再给意见。README 称它基于 developer.apple.com 的 123 个 HIG 页面，覆盖移动端和桌面端，还包括 iPhone Duo 的双屏布局。
+
+它不是 Apple 官方项目。README 明确写着与 Apple 无隶属关系、未获背书。它的产出不是设计稿，而是带 What、Why、Fix 三段式的审查报告：问题是什么、违反了哪份 guideline 的哪个标题、在你的框架里怎么改。
+
+它服务的对象很具体：用 Flutter、React Native、Tauri、Electron、SwiftUI、UIKit 或 AppKit 写界面的人。README 说它把 Apple 的术语翻译成这些框架的说法，并额外加了一层 design-craft 视角，目标是让界面像这个平台原生长的，而不是一眼模板。编辑判断：这层翻译是它和直接读 HIG 最大的区别，HIG 假设你在写原生 App，跨框架开发者需要有人把 tab bar、safe area 这些概念对应到自己手里的组件。
+
+仓库由几块组成：SKILL.md 是入口，写立场、索引、原则、报告格式和改进模式；references/hig/ 是 123 个生成的规范页面加 1 份人工整理的 Liquid Glass 指南；references/ 下还有跨平台术语表、代码审计模式、设计传承和 HIG 索引；scripts/pull-hig.mjs 负责从 Apple 官网重抓规范。
+
+## 它替掉了什么麻烦
+
+它替掉的是审 Apple 平台界面时靠记忆翻文档的流程。README 没有描述旧流程，编辑判断：在它之前，要么人工在 123 个 HIG 页面之间跳转，要么直接问通用模型，得到的是增加留白、提高对比度这类放之四海皆准的建议。
+
+通用模型的问题不是不懂设计，而是不知道具体条款。HIG 里大量规则带数字和条件：文字要支持到什么缩放级别、控件最小点击区域多大、对比度要达到多少、什么场景该用 sheet 而不是 modal。README 说这个 skill 的无障碍部分会带上实际数字，并把无障碍设为阻断项。编辑判断：这让审查从审美偏好变成可核对的清单，先过一遍硬指标再谈审美。
+
+第二个麻烦是跨框架的词汇错位。Apple 说 tab bar，Flutter 里可能是 BottomNavigationBar，React Native 里是另一套组件，Web 里是自己画的 div。README 称仓库里的 cross-platform.md 专门做这层映射。编辑判断：如果没有这层映射，模型容易把 HIG 原文照抄给一个根本不存在对应控件的技术栈，建议落不了地。
+
+第三个麻烦是生成感。README 直接点名三种主导生成 UI 的样子，说审查会判断设计有没有自己的观点。编辑判断：这是把 AI 味当成一个可审查项，而不是笼统地说不够好看；它和前面的硬指标互补，一个管底线，一个管辨识度。
+
+## 跑起来要几步
+
+一步装，一句话触发。最省事的是 skills CLI：
+
+```bash
+npx skills add dickwu/apple-design-skill
+```
+
+README 说这条命令对 Claude Code、Codex、Cursor、Antigravity、OpenCode、Windsurf 以及 skills CLI 支持的其他 Agent 都有效。想只装给一个 Agent 加 `-a claude-code`，想装到用户级而不是当前项目加 `-g`，想先看会装什么加 `--list`，以后更新用 `npx skills update apple-design`。
+
+也可以走插件市场。Codex 是 `codex plugin marketplace add dickwu/apple-design-skill` 再 `codex plugin add apple-design@apple-design-skill`；Claude Code 是 `claude plugin marketplace add ...` 再 `claude plugin install ...`。手动安装则把仓库 clone 到 `~/.claude/skills/apple-design`，Claude Code 会从 `.claude/skills/` 或用户目录读取。Cursor、Codex、Antigravity 各有自己的挂载方式，README 分别给了 `.cursorrules`、`AGENTS.md` 子模块、`.agents/skills/` 和 `GEMINI.md` 的接法。
+
+装完不需要配置 API key，也不起服务。直接在 Agent 里说按 Apple 的 HIG 审一下这个 Flutter 首页，或者用 `/apple-design`。README 列了十个提问样例，从无障碍审计、设置页是否符合 macOS 惯例，到这个界面很普通、给它一个观点但别破坏 iOS 模式。预期结果是 Agent 先读相关 guideline 文件，再按六层框架逐项给发现。
+
+常见卡点：README 未说明各 Agent 的最低版本，也未说明 skills CLI 之外的包管理器安装方式；手动 clone 的路径写错，Agent 就找不到 skill。编辑判断：先跑 `--list` 确认目标目录，比装完再排查省事。
+
+## 它把复杂度放在哪
+
+复杂度主要放在把规范变成可检索的本地语料这一层。README 说 123 个页面保留了 Apple 的措辞、标题、表格、注释和变更记录，每页顶部链回原文，平台标题按设备类别重标，只适用于 tvOS、visionOS、watchOS 的部分被省略。另有 35 个其他平台或 Apple 专属服务的页面，被列在索引末尾并注明原因。编辑判断：这让 Agent 不必联网就能引用原文，代价是快照会过期，省略了什么也得心里有数。
+
+第二层是审查框架。README 列了六步：八项设计原则、无障碍、平台惯例、视觉与 craft、交互、内容与文案。每条发现必须带 What、Why、Fix，Why 要引到具体 guideline 文件和标题。编辑判断：这个格式把模型随口评价逼成有出处的判断，但也意味着输出更长，Agent 的上下文压力更大。
+
+第三层是专门模式。README 说有 app icon、无障碍、暗色模式、Liquid Glass、导航结构、iPhone Duo、Apple Pay、代码审计、引导与权限、表单、生成式 AI、小组件与实时活动、单组件等模式。其中代码审计模式读源码而不是截图，会找 Apple 未绘制的 Apple Pay 按钮（README 说这是 App Store 审核 4.9 拒审的常见原因）、用错位置的 Liquid Glass、以及固定宽度、自定义栏、无视折痕的覆盖层，每条给 `path:line` 和违反的条款。iPhone Duo 模式则按外屏、内屏、半折、分屏四种状态检查，要求用 size class 而不是固定宽度。
+
+第四层是维护。README 给了一条命令 `node scripts/pull-hig.mjs`，要求 Node 18 以上、无依赖、约 170 个请求，从 Apple 的 section 索引和站点同款 JSON 重新生成页面，删除已退役页面，支持 `--cache` 和 `--no-prune`。README 说连续跑两次输出完全一致，第二次跑完 `git status` 干净才算通过。编辑判断：这是把文档同步做成了可复现的构建，而不是手工粘贴。
+
+## 什么时候别用它
+
+只做非 Apple 平台产品的团队不需要它。它的判断标准来自 HIG，拿到 Android、Windows 或纯 Web 项目上会水土不服；README 虽然提供跨框架术语翻译，但翻译的是在别的框架里实现 Apple 观感，不是按 Material Design 审。编辑判断：把它当跨平台设计通审工具，是用错了尺子。
+
+许可证要分开看。README 说 skill、人工整理的指南、跨平台笔记和抓取脚本是 MIT；但 `references/hig/` 里的规范文本属于 Apple，从公开 HIG 复制而来，仅供 AI 辅助设计审查，每个文件带源链接，MIT 不适用于这部分。编辑判断：想二次分发或复用 HIG 原文，要先确认 Apple 的授权边界，不能因为仓库是 MIT 就当成全部 MIT。
+
+它不是 Apple 官方工具，README 明确说不隶属、未获背书。审查结论也不等于审核结论：README 提到 Apple Pay 按钮可能触发 App Store 审核问题，但 skill 只能提示风险，不能保证过审。编辑判断：把它的报告当作提交前的自检清单，而不是法务或审核意见。
+
+技术边界同样存在。README 未说明它支持哪些模型、上下文窗口要求、各 Agent 的最低版本，也未给出准确率或误报率数据。编辑判断：LLM 审查仍可能引用不存在的条款或误读截图；关键页面应人工回查它引用的 guideline 文件。README 也未说明 Apple 更新 HIG 后多久需要重抓，只说一年会修订数次，需要手动跑脚本。忽略这一步，语料就会悄悄过期。
+
+最后，它审的是像不像 Apple，不是产品对不对。README 的改进模式会从产品定位出发规划 token、版式和标志性元素，但这仍是设计建议。编辑判断：需求是否成立、信息架构是否合理、真机上的手感如何，都不在它的覆盖范围内，也不能替代真机测试和无障碍工具。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/dickwu/apple-design-skill)
+- README sha: 6fa48b4bd3f550e65e8351f1857b406df8246757

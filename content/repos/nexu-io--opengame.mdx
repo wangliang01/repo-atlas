@@ -1,0 +1,87 @@
+---
+repo: "nexu-io/opengame"
+title: "OpenGame：用本地编码 Agent 和 25 个模板做游戏，从验证管到发布"
+summary: "OpenGame 是一个本地游戏制作工作台：内置 25 个可玩模板，通过 MCP 把本地编码 Agent 接进游戏工程，并用验证、平衡模拟、无头试玩、封面和预告片流水线把关，最后打包到小游戏平台和广告网络。README 自称「第一个超级游戏 Agent」。"
+banner: "https://raw.githubusercontent.com/nexu-io/opengame/HEAD/docs/readme/opengame-hero.webp"
+domains: ["游戏"]
+forms: ["Web 应用", "MCP 服务"]
+peers: []
+verdict: watch
+license: "Apache-2.0"
+featuredAt: 2026-12-06
+readmeSha: "85d0c9e251f3cc5de6f011188992d2c4077f9083"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+OpenGame 是一个在本地运行的游戏制作工作台，核心是把编码 Agent 接进一条「生成、验证、发布」的流水线。README 自称「The First Super Game Agent」，并把它描述为把 DeepSeek（DSH）、Claude Code、Codex 等本地编码 Agent 变成「AI Unreal Engine / Unity 和全栈游戏工作室」。README 说目标是从一个想法直接走到 AAA 级 3D 世界，或者可变现的病毒式小游戏。
+
+它由几块组成。第一块是 OpenGame Studio，一个本地 Web 界面，技术栈是 React 19、TypeScript 5.9、Vite 6、Tailwind CSS 4 和 Zustand，用来浏览模板、Remix、换皮和试玩。第二块是本地 stdio MCP 服务器，提供 12 个 `openmotion_game_*` 工具，外加 `openmotion_media_use` 和 `openmotion_assets_use` 两个资产工具。第三块是 `opengame` 入口 Skill 和 `openmotion-game` 工作流，附带 18 本游戏设计、3C、动画、可玩广告和 QA 参考手册。第四块是 25 个内置可玩模板，覆盖 3D、体素、动漫、像素和 9:16 竖屏品类，每个模板都有可编辑源码和结构化设计文档。
+
+给谁用？想用本地 Agent 做游戏、又不想只停在「生成一堆代码」的独立开发者，是它最直接的目标读者。README 特别强调自带 Agent 和自带 Key（BYOA + BYOK），意思是模型和凭证都由使用者自己选。
+
+需要说明一处 README 里的表述差异。README 开头说它面向 Unreal Engine / Unity，但技术栈表和模板目录显示，实际运行时是 HTML5、Canvas、Three.js 和 Cocos，README 未说明 Unreal 或 Unity 工程如何接入。编辑判断：开头那句话更像愿景描述，当前可用的产出是浏览器游戏，把「AAA 级 3D」理解成 Three.js 场景比理解成 UE 工程更稳妥。
+
+## 它替掉了什么麻烦
+
+它替掉的是「从空白 prompt 让模型一口气生成整个游戏」的做法。README 说，从零开始构建一个精致游戏对任何模型都很难，OpenGame 的解法是把「经过验证的游戏工程」和「主题、美术方向、内容」分开：机制、物理和胜负规则来自可检查的模板源码，换皮只动角色、世界和美术风格。
+
+具体痛点在 README 里列得很清楚：模板每局游戏都有 `index.html`、确定性的 `logic.js`、内置的 Three.js，以及 `design/plan.md`、`design/style.md`、`design/assets.csv`、`design/verification.md` 这类设计文档；Remix 出来的草稿自带控制项、调参旋钮和自动化测试钩子。也就是说，Agent 不是面对一张白纸，而是在一份已经能跑的工程上改。
+
+第二层痛点是「生成完不知道怎么证明它能玩」。README 说 Agent 不应该只输出代码然后祈祷它跑起来，于是 OpenGame 内置了五道检查：静态检查加 50 tick 冒烟测试、三档确定性平衡模拟、无头 Chromium 试玩、游戏画面封面截图、自动游戏预告片。编辑判断：这些检查把「游戏能不能玩」从主观印象变成了可重复执行的流程，但它们验证的是项目自己定义的确定性契约，不是游戏是否好玩，也不等于玩家会买单。
+
+和同类方案的差别，README 没有点名任何竞品，也没有给出横向评测。它提到的 OpenDesign、OpenMotion 是自家项目，Higgsfield AI Skills、HeyGen Hyperframes、GameFactory-3A 是构建来源和灵感，不是竞争对手。编辑判断：它真正的差异点是模板加 QA 流水线的组合，而不是单次生成质量。
+
+## 跑起来要几步
+
+前置条件是 Git、Git LFS、npm 和 Node.js 22.18 以上，README 说 CI 锁的是 Node.js 26.11.1。
+
+第一步，把 README 给的那句提示贴给本地 Agent，让它读 `docs/opengame-setup.md` 完成连接并打开 Game Studio 的模板库。第二步，安装主 Skill：
+
+```sh
+npx skills add https://github.com/nexu-io/opengame/tree/skills --skill opengame
+```
+
+第三步，从源码启动 Studio：
+
+```sh
+git -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false clone --depth 1 --single-branch --branch main https://github.com/nexu-io/opengame.git
+cd opengame
+git lfs install --local --skip-smudge
+npm ci
+npm run build:studio
+npm start
+```
+
+启动后可以立刻浏览模板目录；试玩或 Remix 模板时，资产会在首次使用时下载，README 说 Tidebreaker 可以离线玩。Agent 侧还要接本地 MCP 服务器，README 给了手动 stdio 配置：`command` 指向 node，`args` 是 `--experimental-strip-types` 加仓库里的 `mcp.ts`，环境变量 `MOTION_DATA_DIR` 指向 checkout 之外的目录。README 特别提醒把这个数据目录放在 git 仓库外面，避免游戏、生成资产和 provider key 混进仓库更新里。
+
+常见卡点有四个。第一，模板资产走 Git LFS，首次试玩要等下载。第二，Node 版本不够会在构建阶段失败。第三，MCP 配置里的路径必须是绝对路径，`MOTION_DATA_DIR` 放错位置会污染仓库。第四，不同 Agent 的接入方式不同：Claude Code 手动加 stdio 条目，Codex 跑 `scripts/install-motion.command`，DeepSeek 跑 `integrations/dsh/install.ts`，WorkBuddy 导入连接器或粘贴 `mcp.json`。README 说源码 checkout 默认使用 15 个 `opendesign_*` 工具的 OpenDesign Kernel v2，同时兼容旧的 `openmotion_*` 调用，只有老客户端才需要设置 `OPENDESIGN_MCP_KERNEL=legacy`。
+
+## 它把复杂度放在哪
+
+复杂度主要放在「游戏即代码」和「工具面」两层。第一层是模板工程：每个游戏是干净、可检查的源码，机制和表现分离，Remix 分叉出一份可编辑草稿，测试钩子已经接好。这样换皮不需要重新发明物理和计分规则，代价是模板必须遵守确定性契约，比如 `logic.js` 的导出和 CDN 策略，不是随便一份 HTML 都能进目录。
+
+第二层是 MCP 工具面。12 个工具覆盖创建草稿、读取游戏卡和文件清单、批量写文件、更新元数据、验证、模拟、试玩、截图、预告片、状态流转和发布到本地目录，另外两个工具负责发现和调用多模态模型。README 说这些工具共享 `openmotion_game_*` 命名空间，是为了让已有宿主和适配器保持兼容。代价是 Agent 必须先接上本地 MCP 服务器，只装 Skill 不够；README 也把这一点写进了安装说明。
+
+第三层是多模态模型网关。README 列出可接入的图像、音乐、语音、视频模型，包括 GPT Image 2.6、Seedream 5.5、Nano Banana 2、FLUX、ElevenLabs Music v2、Suno v4、ElevenLabs v3、BytePlus TTS 2、Kokoro、Wan 2.7 和 Seedance 2.5；没有配 Key 时，它退回到程序化 Canvas/SVG 精灵、程序化纹理、Web Audio 合成音乐和程序化 Three.js 几何。README 说 API key 留在本地，并且和游戏源码分开存放。代价是想让美术和音频达到「精致」档位，就要自己准备模型账号和预算。
+
+第四层是发布。README 说支持 8 个游戏平台和 9 个广告网络，TapTap 通过官方 `@taptap/cli` 由 Agent 引导完成建游戏、打包、上传和截图，但协议、资质和最终审核仍由用户负责。README 未说明模拟器的具体平衡规则、工具的内部实现，以及生成资产的质量基准；这些只能从实际使用中判断。
+
+## 什么时候别用它
+
+许可证是 Apache-2.0。README 说本地开源栈不收软件订阅费，但 OpenDesign Go 是可选的多模型订阅，各家 provider 的调用费用也由使用者承担。编辑判断：开源的是软件和模板，不是模型额度，预算要按自己的用量算。
+
+平台依赖是第二个边界。它需要 Node.js 22.18 以上、Git LFS 和本地服务，README 未明确列出支持的操作系统，也未说明磁盘占用和首次资产下载的总体大小。想完全在云端、不装本地环境的人不适合它。
+
+第三，如果你要的是 Unreal 或 Unity 原生工程，要谨慎。README 开头提到了这两个引擎，但可玩模板和工具面都围绕 Web 游戏，README 未说明 UE/Unity 项目的导出或接入路径。编辑判断：现在把它当作浏览器游戏工作台更准确。
+
+第四，营销话术要打折看。README 的标题是「Ship Your First $100K Game」，但正文没有给出任何收入数据、成功案例或平台分成细节。发布到小游戏平台和广告网络不等于变现，平台审核、资质、买量成本都不在仓库里。编辑判断：把它当成一条把游戏做出来并送进发布渠道的流水线，比当成赚钱机器更实际。
+
+第五，22 个本地 Agent 的适配深度并不一致。README 对 Claude Code、Codex、DeepSeek、WorkBuddy 给了专门步骤，其余多数是「手动 MCP 配置」，README 未逐一说明兼容程度和已验证的版本。最后，它对模型能力有隐性要求：README 自己也承认，用便宜快速的模型做换皮比较合适，追求 AAA 级 3D 和着色器效果时要用更强的模型，这意味着成本和效果直接挂钩。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/nexu-io/opengame)
+- README sha: 85d0c9e251f3cc5de6f011188992d2c4077f9083

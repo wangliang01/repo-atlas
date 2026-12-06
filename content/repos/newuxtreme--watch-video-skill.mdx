@@ -1,0 +1,89 @@
+---
+repo: "Newuxtreme/watch-video-skill"
+title: "让 Claude 真正看视频：抽帧、对齐字幕、落成笔记"
+summary: "给 Claude Code / Claude Desktop / Agent SDK 的 Skill：用 yt-dlp 取视频，按长度自动抽帧，把画面和带时间戳的字幕对齐，再让 Claude 写成可留存的 Markdown 笔记；v2 的引擎来自 claude-video。"
+domains: ["视频音频"]
+forms: ["Skill"]
+peers: ["claude-video"]
+verdict: watch
+license: MIT
+featuredAt: 2026-12-06
+readmeSha: "dbc10632d74af61d5fd8a52740ddd8a405081009"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+watch-video 是一个 Claude Skill，目标很直白：Claude 能看图，但不能自己「看」视频，这个 Skill 把视频拆成 Claude 能读的东西。README 说，它先取字幕（没有字幕就把音频送去 Whisper），再按视频长度抽帧，把每一帧和那一刻说的话对齐，最后让 Claude 同时读画面和文字，写出一份结构化 Markdown 笔记，包含一句话总结、TL;DR、时间线、关键引用和视觉备注。
+
+它支持 YouTube，也支持 yt-dlp 能下载的站点（Vimeo、TikTok、X、Twitch、Loom、Instagram），以及本地 mp4、mov、mkv、webm、avi 文件。README 说它适用于任何支持 Skill 格式的 Claude 环境：Claude Code、Claude Desktop 和基于 Claude Agent SDK 的应用。v2 换用了 bradautomates/claude-video 的引擎（MIT），在引擎外再包一层：只响应 `/watch-video` 斜杠命令、把结果写成文件、跑完清理临时目录，并按视频长度规定该看哪些帧。
+
+给谁用？README 列的用例包括：让 Claude 先看懂一个工具或概念再动手规划；把一段教学视频连同聊天截图当作范例喂给 Claude；分析某位创作者的剪辑风格，再配合 Remotion、Hyperframes 这类工具做视频；以及给自己做剪辑类 Skill 时先看 demo。编辑判断：它更像「视频转可检索笔记」的入口，不是视频编辑器，也不是字幕工具。
+
+## 它替掉了什么麻烦
+
+它替掉的是「人看完视频再手写摘要，或把字幕贴给模型」的两头做法。README 的说法是 Claude 能看图片，但不能自己看视频。只贴字幕，画面里的操作步骤、界面变化和演示细节会丢失；只看抽帧，又不知道每一帧对应哪句话。这个 Skill 把两条流按时间戳合在一起，让模型同时拿到「看到了什么」和「当时说了什么」。
+
+和上游 claude-video 的差别，README 写得很具体：Brad 的 Skill 会在任何视频 URL 或「watch this video」这类说法上自动触发，可能在你没打算看的长视频上烧 token；这个 Skill 默认只在输入 `/watch-video` 时触发。Brad 的 Skill 只在对话里回答，这个 Skill 会落一份真实的 Markdown 文件。它还内置清理临时目录，并给 Claude 一份抽帧阅读指南：短视频逐帧看，中等视频每五秒看一帧，长视频每十秒看一帧。README 明确说，如果想要不带外层包装的纯 Brad 流水线，直接装 claude-video。
+
+编辑判断：斜杠命令是这里最重要的取舍。自动触发更省事，但对长视频不可控；slash-only 把「要不要花这笔 token」的决定交回给人。代价是每次都得记得输入命令，不能靠一句自然语言顺手触发。
+
+## 跑起来要几步
+
+前置条件三样：ffmpeg 和 ffprobe、yt-dlp、Python 3.9 或更高，并且都在 PATH 上。没有字幕的视频还需要一个 Whisper API key：README 推荐 Groq（跑 whisper-large-v3，更快更便宜），OpenAI 是备选。
+
+安装是把仓库克隆到 Claude 的 skills 目录。README 给了三行命令，分别对应 macOS/Linux、Windows Git Bash/WSL、Windows PowerShell/cmd：
+
+```bash
+git clone https://github.com/Newuxtreme/watch-video-skill.git ~/.claude/skills/watch-video
+```
+
+macOS/Linux 和 Windows Git Bash/WSL 用同一条；PowerShell 则用 `"$env:USERPROFILE\.claude\skills\watch-video"` 作为目标路径。然后跑一次安装向导，它会生成 `~/.config/watch/.env` 并检查依赖：
+
+```bash
+python scripts/setup.py
+```
+
+向导会留出两个 key 的空行，自己填进去。README 说没有 key 也能用，只要视频自带字幕，而大多数 YouTube 视频都有。
+
+用法就是斜杠命令后面跟 URL 或本地路径，也可以加一句聚焦要求：
+
+```
+/watch-video https://www.youtube.com/watch?v=...
+/watch-video /path/to/local/video.mp4
+/watch-video https://youtu.be/abc123 focus on 2:00 to 3:00
+```
+
+预期结果是 Claude 读帧和字幕，写出笔记文件。常见卡点 README 列了五个：Whisper 返回 403 多半是 key 无效；Windows 上 Microsoft Store 的 `python3` 占位程序不能跑脚本，要从 python.org 装；yt-dlp 对 YouTube Shorts、年龄限制、会员内容和地区锁定可能失败；没有字幕又没有 key 时报告会写 `Transcript: none available`；超过十分钟的视频帧会很稀疏，这是故意的，要用 `--start` 和 `--end` 聚焦某一段。
+
+## 它把复杂度放在哪
+
+复杂度放在「用有限帧数换稳定理解」的采样策略上。README 说帧数按视频长度自动缩放：30 秒视频大约 30 帧，10 分钟大约 80 帧；硬上限 100 帧，帧率最高 2 fps。这样长视频不会把 token 账单炸掉。代价是长视频只能看个大概，细节要靠聚焦模式补：`--start` 和 `--end` 接受 SS、MM:SS、HH:MM:SS，脚本会把更多帧塞进这个窗口。
+
+第二层是转录。有字幕就用字幕；没有字幕就把音频发到 Groq 或 OpenAI 的 Whisper API，而不是本地跑 openai-whisper。README 说 v2 这样更快、更便宜，而且任何有 Python 的机器都能跑。代价是音频离开了本机，这一点在「什么时候别用它」里还会提。
+
+第三层是把两条流对齐，再交给 Claude 按模板写笔记。README 说模板包含标题、TL;DR、时间线、关键引用和视觉备注；脚本只负责抽帧、转录和打印报告，真正的归纳由 Claude 完成。脚本也可以单独跑：
+
+```bash
+python scripts/watch.py "<url-or-path>" [flags]
+```
+
+支持的参数包括 `--start`、`--end`、`--max-frames`、`--resolution`、`--fps`、`--whisper groq|openai`、`--no-whisper`、`--out-dir`。README 说默认分辨率 512 像素宽、默认最多 80 帧。
+
+README 未说明抽帧数量与视频长度的具体公式、对齐用的是字幕时间戳还是词级时间戳、Whisper 转录的准确率，以及单次任务的实际 token 消耗。README 也未说明超长视频（例如几小时）的完整处理时间。编辑判断：这些数字决定了它适合「十分钟级」的视频，而不是整门课程的无损归档。
+
+## 什么时候别用它
+
+没有字幕、又不愿意配 Whisper key 的视频，不适合用它：README 明说这时报告只有帧、没有转录。对隐私敏感的视频也要谨慎：没有字幕时音频会发到 Groq 或 OpenAI，README 未说明数据保留策略和区域限制；编辑判断：内部会议、客户资料、未公开产品演示这类内容，先确认能不能把音频交给第三方 API。
+
+平台边界要看清。README 只给 Python 3.9+、ffmpeg、yt-dlp 这条路径，未说明是否有 Docker 镜像或托管服务；Windows 上要用 PowerShell 的单独命令，且 `python3` 占位程序会踩坑。支持的站点取决于 yt-dlp，README 列举了 YouTube、Vimeo、TikTok、X、Twitch、Loom、Instagram，并说会员内容和地区锁定仍可能失败，未说明 DRM 视频如何处理。
+
+成本上限不等于成本低。README 说最多 100 帧、最高 2 fps，但没有给出一次任务的 token 估算；长视频即使抽帧稀疏，字幕全文和图片仍会进入上下文。编辑判断：如果你只是想知道视频讲了什么，先让模型读字幕往往更便宜；这个 Skill 的价值在于画面本身也重要的时候。
+
+许可证是 MIT，README 说 `scripts/` 下打包的上游脚本保留原 MIT 许可，并指向 THIRD_PARTY_NOTICES.md。README 未说明项目是否有维护者支持渠道、更新频率或商业化计划。编辑判断：它依赖 yt-dlp 和第三方 Whisper API，这两条链路任一变化都可能影响可用性；把它当个人工作流工具合适，当生产管线要先做故障预案。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/Newuxtreme/watch-video-skill)
+- README sha: dbc10632d74af61d5fd8a52740ddd8a405081009

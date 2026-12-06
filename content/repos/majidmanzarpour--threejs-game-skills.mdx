@@ -1,0 +1,78 @@
+---
+repo: "majidmanzarpour/threejs-game-skills"
+title: "十个 Skill 把编码 Agent 变成 Three.js 游戏组：导演负责路由，专家负责产出证据"
+summary: "面向 Codex、Claude Code 和 Antigravity 的 Three.js 游戏技能包：一个导演技能统一路由，九个专家技能分别管玩法、图形、VFX、UI、调试、QA、3D、图像和音频生成；附带 Vite 脚手架、VFX 工具包、确定性测试钩子和 Playwright 验证模板。"
+domains: ["游戏", "前端"]
+forms: ["Skill"]
+peers: []
+verdict: recommend
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "e1c52b2fbb50b0df78dd553d9601aed6ac1801af"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+threejs-game-skills 是一套自包含的 Agent 技能包，目标是让编码 Agent 做出「可玩、精致」的 Three.js 浏览器游戏。README 说同一份技能包服务 Codex、Claude Code 和 Antigravity，安装后只要在提示里点名 `threejs-game-director`，导演技能会自己把任务路由给九个专家技能，用户不需要逐个挑选。
+
+十个技能的分工是：`threejs-game-director` 负责完整游戏的范围、质量标准和阶段路由；`threejs-gameplay-systems` 管可玩循环、架构、输入、相机、物理、计分和手感；`threejs-aaa-graphics-builder` 管视觉记分卡、技术美术预算、材质和光照；`threejs-aaa-vfx-builder` 管战斗、技能、武器、爆炸等实时特效；`threejs-game-ui-designer` 管 HUD、菜单、响应式布局和触控；`threejs-debug-profiler` 管黑屏、报错、移动端 bug 和性能；`threejs-qa-release` 管构建、截图、像素检查、移动端检查和发布风险；另外三个技能分别接 Tripo、Gemini 和 ElevenLabs，生成 3D 模型、图像和音频。
+
+它不是只有 Markdown 的提示词集合。README 说包里带 `SKILL.md`、参考资料、辅助脚本、一个即插即用的 TypeScript VFX 工具包，以及打包在技能目录里的 Vite + TypeScript + Three.js 脚手架。生成的游戏自带确定性测试钩子 `__THREE_GAME_TEST_HOOKS__`、带种子的随机数生成器，以及 Playwright 的冒烟测试、视觉回归基线和机器人试玩模板。给谁用？想让 Agent 从空文件夹起步、又要求拿得出验证证据的 Three.js 开发者。
+
+## 它替掉了什么麻烦
+
+它替掉的是「让 Agent 写游戏代码，然后靠肉眼判断做没做完」的做法。README 的写法是：技能应该先收集证据再声称成功。完整游戏要跑构建、本地浏览器、控制台和页面错误检查、Playwright 截图、画布非空像素检查、桌面和移动端视口检查、主控制路径交互检查，以及性能快照、视觉记分卡和机器人试玩指标；改动小的时候只用相关子集，不做无关的全量发布审计。
+
+这套证据清单回应的是几个具体痛点。第一，Three.js 游戏很容易出现黑屏、运行时错误和加载失败，光看代码看不出来。第二，视觉质量是主观的，README 要求「premium」「AAA」这类说法必须有视觉记分卡和量化证据，不能拿静态场景、默认方块、通用数值卡片 HUD 或未经验证的截图充数。第三，移动端布局、文本溢出、安全区和触控目标容易漏，QA 技能会单独检查。第四，生成资产是异步且花钱的，README 要求把任务 ID、资产路径或凭证探测输出写进证据。
+
+和同类方案的差别，编辑判断在于「编排」而不是「技能数量」：导演技能保留用户的范围和美术方向，按阶段加载专家，独立工作在有委派能力的宿主上并行执行，验证深度跟着改动规模走；小 HUD 修复不会被升级成完整发布审计。README 没有点名任何竞品，也没有给出与其他 Three.js 技能包的对比数据。
+
+## 跑起来要几步
+
+安装一条命令，按宿主三选一：
+
+```bash
+npx skills add majidmanzarpour/threejs-game-skills --skill '*' -a codex -g -y
+npx skills add majidmanzarpour/threejs-game-skills --skill '*' -a claude-code -g -y
+npx skills add majidmanzarpour/threejs-game-skills --skill '*' -a antigravity -g -y
+```
+
+如果 `skills` CLI 不支持目标宿主，README 给了从克隆仓库安装的方式：
+
+```bash
+./install.sh --codex
+./install.sh --claude
+./install.sh --antigravity
+./install.sh --all
+```
+
+本地安装器会把 `skills/` 复制到对应目录，同名技能默认跳过，加 `--force` 才覆盖；除非显式传 `--prune-managed`，它不会删除无关的用户技能。装好后在一个空项目或已有的 Three.js 游戏里，用自然语言描述目标并点名导演技能即可。README 的例子是让导演从零做一款高级未来塔防，自动调用玩法、图形、VFX、UI、资产生成、音频、调试和 QA 技能，先做出可玩循环再迭代。
+
+三个宿主的技能目录不同：Claude Code 读 `~/.claude/skills`，Codex 从 `~/.agents/skills` 发现全局技能，Antigravity 读 `~/.gemini/config/skills` 和工作区的 `.agents/skills`。常见卡点是路径装错或重复安装，README 提醒不要在 Codex 的两个根目录各装一份。核心技能不需要付费 API key；需要外部资产时再配置 `TRIPO_API_KEY`、`GEMINI_API_KEY`、`ELEVENLABS_API_KEY`，README 给了 macOS/Linux 和 Windows PowerShell 的设置命令，并要求重启终端和 Agent 进程。凭证探测脚本只打印 `SET` 或 `MISSING`，不会输出 key 的值。
+
+## 它把复杂度放在哪
+
+复杂度放在三层。第一层是导演的路由和阶段控制：README 说导演先确定范围和质量标准，再按阶段拉专家，把约束、已完成工作、待处理的资产任务和下一步写进一份紧凑的项目笔记，避免一次纠正就让已完成的生成重来。代价是它依赖宿主的委派能力：后台工具、子代理、异步执行和推理设置都由宿主决定，安装技能不会改变模型设置；没有委派时，Agent 只能串行做。
+
+第二层是证据链。README 列了一长串验收项，从 `npm run build`、浏览器截图、画布像素指标（颜色熵、边缘密度、亮度对比、渲染预算行），到视觉记分卡、机器人试玩、运动片段和当前运行清单。`check_evidence.py --manifest` 会校验声明的截图集合和运行 ID，不看历史报告；README 自己也承认，旧的 `--report` 接口无法证明证据的新鲜度和覆盖完整性，而且这两者都不能替代人工视觉检查和实际试玩。编辑判断：这套机制的价值是把「声称完成」变成「拿得出对应证据」，但它不是自动化质量证明。
+
+第三层是打包的运行时材料：脚手架内置确定性测试钩子和带种子的随机数，VFX 工具包提供时间轴曲线、无缝噪声图、参数化几何、面向相机的闪电和拖尾、深度柔化粒子和冲击后处理。这些材料让专家技能有统一的技术底座，代价是包体较大、学习成本高，而且技能之间共享约定，改一处可能牵动多处。
+
+README 未说明十技能之外的模型依赖、技能包对 Three.js 版本的支持范围，以及生成资产在商业项目中的授权细节。Tripo、Gemini、ElevenLabs 的条款由各自 provider 决定，技能包只负责调用和把资产保存进项目。
+
+## 什么时候别用它
+
+许可证是 MIT，代码和技能文件可以自由使用和修改。但它不是给不用 Agent 的人准备的：所有价值都建立在编码 Agent 能读 `SKILL.md`、执行脚本和迭代验证的前提上；如果你习惯手写 Three.js，这套技能只会增加目录和上下文噪音。
+
+引擎边界也很明确。它只做 Three.js 浏览器游戏，不做 Unity、Unreal、Godot 或原生移动游戏；README 的演示都是网页游戏，发布目标是静态托管和浏览器。需要服务器权威多人、原生性能或主机移植的项目不适合它。
+
+付费和外部依赖是第三个边界。核心技能不要求付费 key，README 说缺少 key 或额度耗尽时，导演会用程序化或本地资产继续，并报告受影响的部分；但想要高质量的 3D 模型、贴图和音乐，就得自己开通 Tripo、Gemini、ElevenLabs 并承担费用。README 未说明这些 provider 的价格、配额和内容政策。
+
+第四，质量上限取决于模型和迭代预算。README 给了证据标准和视觉记分卡，但没有给出独立评测或成功率数据；演示游戏的视频在 X 上，可玩版本在 netlify，README 未说明它们的源码是否全部由这套技能生成。编辑判断：把它当成一套「让 Agent 按专业分工和验收清单工作」的方法论更准确，不要期待装完就自动得到 AAA 画面。最后，README 说技能不会改变模型设置，也不会启用 API 特性；如果你的宿主不支持委派，技能包会自动退化为直接执行，这一点要在预期里留出余量。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/majidmanzarpour/threejs-game-skills)
+- README sha: e1c52b2fbb50b0df78dd553d9601aed6ac1801af

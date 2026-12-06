@@ -1,0 +1,70 @@
+---
+repo: "guiguiyan930-source/game-ui-design-workflow"
+title: "把游戏 UI 从策划到引擎交付拆成 7 步的 Cursor 技能工作流"
+summary: "game-ui-design-workflow 用 8 个 Cursor Agent 技能和 Spec-Kit 风格的项目文档，把游戏 UI 的策划、规范、延展、生图、组件拆解、雪碧图切分和引擎交付串成一条带人工门禁的流水线。"
+banner: "https://raw.githubusercontent.com/guiguiyan930-source/game-ui-design-workflow/HEAD/docs/assets/social-preview.png"
+domains: ["游戏", "设计"]
+forms: ["Skill"]
+peers: []
+verdict: watch
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "d1a51a1a3f9130b5448e5e7d96d6fcb006775960"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+game-ui-design-workflow 是一套面向 Cursor Agent 的游戏 UI 设计技能仓库。README 说它用 Spec-Kit 风格的项目文档把能力串起来，从游戏策划方案、PRD 和 UI 交互逻辑开始，一路做到 UI 规范、页面延展、逐页生图、组件拆解、雪碧图切分和引擎资产交付。
+
+它由 8 个技能组成：总控的 `game-ui-workflow`，加上 `game-ui-product-design`、`game-ui-specification`、`game-ui-extension`、`game-ui-page-generator`、`game-ui-component-breakdown`、`game-ui-sprite-sheet-splitter` 和 `game-ui-asset-pipeline`。阶段技能可以单独调用，例如只说「建立这个游戏的 UI 规范」会触发 specification，只说「把这个页面拆成透明背景组件」会触发 component-breakdown。项目事实保存在 `specs/<project>/`，README 明确说这是为了避免只依赖对话上下文。阶段技能也可以独立触发，例如只说「基于现有首页延展完整页面」会触发 extension，只说「生成 9-slice、Atlas 和引擎 JSON」会触发 asset-pipeline。
+
+给谁用？做游戏 UI、需要把概念图变成可交付素材的设计师和技术美术，以及要把 UI 决策沉淀成团队契约、避免连续页面风格漂移的小团队。README 也列了不适合的场景：不能替代游戏客户端实现、服务端接口设计，也不适合未经确认的大批量最终生图。
+
+## 它替掉了什么麻烦
+
+它替掉的是「在聊天窗口里一张张生成 UI 图，然后靠记忆保持风格一致」的做法。README 描述的工作流有一个明确的人工门禁：第 1 步的策划方案和 PRD 未批准时，不会进入原型生图；页面未批准时，不会提前拆解组件。每一步都会说明输入、输出、检查项和可直接复制的下一步调用文本。
+
+第二个麻烦是风格漂移和资产不可追踪。README 把 `spec.md` 定为需求与验收标准的唯一来源，把 `contracts/` 定为跨阶段视觉一致性的唯一来源，并要求所有资源登记到 `contracts/asset-manifest.yaml`。页面和组件的提示词、图片、状态、版本及来源都要可追踪，PNG 还要校验真实尺寸、透明通道和 SVG 尺寸。README 的硬约束还包括：页面生成一次只处理一个页面，批准后才拆组件；修改项目后必须运行校验脚本，失败项修复前不得宣称交付完成。
+
+第三个麻烦是交付环节的重复劳动。雪碧图拆分、单元素 PNG、9-slice、Atlas 和 Godot/Unity/Cocos JSON 这些原本要手工处理的事情，README 都有对应的技能和脚本。编辑判断：这套流程真正的卖点不是「AI 会画 UI」，而是把设计决策和资产状态写进文件，让下一个页面、下一个人或下一个 Agent 不用重新猜。
+
+## 跑起来要几步
+
+README 的 30 秒路径是三步：安装到当前项目、初始化 UI 工作区、在 Cursor 里调用。安装命令：
+
+```bash
+./install.sh --project /path/to/your-game
+```
+
+也可以 `./install.sh --personal` 装成个人技能。README 提醒默认不覆盖同名技能，升级要加 `--force`，并且不要装进 Cursor 内置的 `~/.cursor/skills-cursor/`。初始化用：
+
+```bash
+python3 scripts/init_project.py your-game-id
+```
+
+然后在 Cursor 里贴一段调用文本，让总控技能读取 `@specs/your-game-id` 和参考图，依次执行第 1 步策划与 PRD、原型视觉、风格切换、页面延展、组件拆解、雪碧图拆分打包和 Atlas 交付，每步完成后停下并列出检查项。
+
+预期结果是 `specs/<project>/` 下出现 spec、research、plan、tasks 和 contracts 等文档，以及 `assets/` 下的页面与组件。常见卡点：README 用 `python3` 和 `install.sh`，未说明 Windows 下的等价命令；图片生成工具不可用时，技能会把资源标成 `pending-generation`，不会伪造文件；第 1 步没批准就催生图，流程会卡住，这是设计上的门禁而不是故障。
+
+## 它把复杂度放在哪
+
+复杂度放在「文档契约」和「阶段门禁」上。README 给出了一条明确的数据流：`spec.md` 到 `research.md`，再到 `contracts/style-contract.yaml`，然后是 `plan.md` 加 `contracts/screen-contract.yaml`，接着是 `assets/pages/` 和 `asset-manifest.yaml`，再到 `contracts/component-contract.yaml` 和 `assets/components/`，最后是 `tasks.md`、`quickstart.md` 和验证。每一步的产物都是下一步的输入，契约不允许被后续阶段静默改写。
+
+第二层是校验。README 说仓库带自动化测试和 GitHub Actions，push 和 pull request 时会跑 `python3 -m unittest discover -s tests -v`、`validate_skills.py` 和针对示例项目的 `validate_project.py --strict`；示例包括国风卡牌 RPG、月宫 RPG 和 Factory v2 商店；README 举的 Factory v2 商店示例覆盖了令牌、语义切图、Atlas 与引擎 JSON 的完整链路，云阙列传则是国风卡牌 RPG 的主案例。脚本还负责雪碧图拆分、Atlas 构建和引擎清单导出。编辑判断：这让它比「一堆提示词」更像一个可回归检查的项目，但校验的是文档结构和资源元数据，不是生成图片的美术质量。
+
+代价是流程重量。7 个阶段、每步人工批准、多个 YAML 契约和资产清单，对小项目或一次性的单张图来说明显偏重。README 未说明各阶段大致耗时，也未说明契约字段的完整 schema 说明放在哪里；`schemas/` 目录在结构里出现，但 README 没有展开每个字段的含义。编辑判断：真正用起来时，团队需要先接受这套文档纪律，否则契约会退化成没人维护的附件。
+
+## 什么时候别用它
+
+它不能替代游戏客户端实现和服务端接口设计，README 在「使用场景」里已经写明。只想让 AI 批量出最终图、不想逐步确认的人也不适合：流程要求第 1 步和每个页面都经过批准，未经确认的大批量生图正是它明确排除的用法。
+
+平台边界要提前确认。README 通篇以 Cursor Agent 为宿主，安装脚本是 `install.sh`，初始化脚本用 `python3`；README 未说明 Windows 支持情况，也未说明是否能在 Claude Code、Codex 等其他宿主上运行。编辑判断：如果你的团队以 Windows 为主，先在一台机器上验证脚本能否跑通，再决定是否推广。
+
+图片生成能力是外部依赖。README 说工具可用时应实际生成并保存图片，不可用时保留提示词并把资源标为 `pending-generation`，不能伪造文件；但 README 未说明支持哪些图片生成工具、模型或 API，也未说明生成失败后的重试策略。许可证是 MIT，商用和修改都宽松，但 README 未说明示例中游戏 UI 素材的版权归属，直接把示例资产用于商业项目前应单独确认。README 未说明项目是否提供英文文档，英文团队接入前需要自行评估。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/guiguiyan930-source/game-ui-design-workflow)
+- README sha: d1a51a1a3f9130b5448e5e7d96d6fcb006775960

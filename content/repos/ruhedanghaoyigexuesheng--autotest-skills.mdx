@@ -1,0 +1,75 @@
+---
+repo: "ruhedanghaoyigexuesheng/autotest-skills"
+title: "7 个测试 Skill 串起从 PRD 到性能报告的流水线"
+summary: "面向 Claude Code / Cursor 的自动化测试 Skill 合集：需求分析、用例生成、PRD 转 XMind、Playwright E2E、Appium 移动端、JMeter 脚本和性能报告共 7 个，彼此独立、可组合。"
+domains: ["测试"]
+forms: ["Skill"]
+peers: []
+verdict: watch
+featuredAt: 2026-12-06
+readmeSha: "127b5e4b39588b2f4343c13c13b6c5e5d9ed3259"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+autotest-skills 是一组给 AI 编程助手用的自动化测试 Skill 合集，README 把它定位为「覆盖测试全生命周期」：需求分析 → 用例设计 → 脚本生成 → 执行分析 → 报告输出。它面向 Claude Code 和 Cursor 这类支持 Skill 机制的宿主，README 明确说默认输出中文文档，面向国内测试团队。
+
+合集里一共 7 个 Skill，README 逐个给了定位：`qa-architect-requirement-specialist` 做需求分析与质量架构，以「10 年经验」视角穿透 UI 到数据流、接口和微服务，产出需求分析和开发 Checklist；`doc-based-testcase-generator` 从 PRD 或接口文档生成功能、接口、性能、自动化四类用例，参考 Excel 模板输出；`prd-to-xmind-testcases` 支持 .docx/.pdf/.txt/.md，把 PRD 转成可导入 XMind 的 Markdown 脑图；`playwright-e2e-builder` 分画像、蓝图、落地、验收四阶段交付 Web UI 自动化蓝图，带定位健康度、质量评分卡和运行分诊；`mobile-app-autotest` 面向 Appium 3.x 的 Android、iOS 和混合应用，支持 Java、Python、JS、TS 并含 CI 接入；`jmeter-script-writer` 生成功能和性能 JMeter 脚本，含参数化、关联、断言，输出可执行的 .jmx；`performance-test-report` 从截图加描述生成 HTML 性能分析报告，识别瓶颈并给优化建议。
+
+README 强调这 7 个 Skill 互不依赖，可以单独用，也可以串成流水线。仓库结构是每个 Skill 一个目录，里面有 SKILL.md，以及各自的 references/、assets/、scripts/ 或 docs/。
+
+## 它替掉了什么麻烦
+
+它替掉的是测试工作里反复手写同类文档和脚本的部分：需求评审后手写测试点，再把测试点抄成用例表格；用例写完再手写 Playwright、Appium 或 JMeter 脚本；跑完再把截图和数据整理成报告。README 没有描述此前团队的具体做法，只说目标是让这条链路有「可复现、可评审、可交接的结构化输出」。
+
+编辑判断：这类合集真正的价值不在「让 AI 写测试」，而在把资深测试的判断框架固化成模板。比如 `qa-architect-requirement-specialist` 要求从 UI 往下追到数据流和接口，`playwright-e2e-builder` 要求先做项目画像再出蓝图，`performance-test-report` 要求从指标而非感觉判断瓶颈。这些步骤人本来也会做，只是容易在赶进度时省掉；Skill 把它们变成必须经过的检查点。
+
+和单个「测试用例生成器」相比，合集的差别是覆盖了前后两端：前面接需求文档和 XMind，后面接脚本执行和性能报告。README 没有点名同类项目，也没有给出与手工流程或其他 Skill 的对比数据；这一点属于 README 未说明。
+
+## 跑起来要几步
+
+前置条件是一个支持 Skill 的 AI 编程助手，README 点名 Claude Code 和 Cursor。Playwright、Appium、JMeter 这些运行时依赖是可选的，只有用到对应 Skill 时才需要，README 明确说安装 Skill 不等于装好这些工具。
+
+安装方式以 Claude Code 为例，README 给了克隆加复制两步：
+
+```bash
+git clone https://github.com/ruhedanghaoyigexuesheng/autotest-skills.git
+cp -r autotest-skills/* ~/.claude/skills/
+```
+
+README 还提到另一种方式是「通过 /setup 命令逐个添加」，但没有展开命令细节。在 Cursor 里则是复制到项目的 `.cursor/skills/`：
+
+```bash
+cp -r autotest-skills/* your-project/.cursor/skills/
+```
+
+装好后在宿主里按 Skill 的触发方式使用。README 的典型工作流是：先把 PRD 或 PDF 交给需求分析和用例生成类 Skill，拿到需求分析、结构化用例或 XMind 脑图；再把用例交给 Playwright、Appium 或 JMeter 类 Skill 生成脚本；最后用 `performance-test-report` 把执行截图和描述整理成 HTML 报告。预期结果是每一步都产出一份可评审的文件，而不是只在对话里给建议。
+
+常见卡点：README 未说明每个 Skill 的具体触发词和参数格式，需要打开对应目录的 SKILL.md 查看；`cp -r autotest-skills/*` 会把仓库根目录下的所有内容复制过去，README 未说明是否会覆盖宿主已有的同名 Skill；移动端和 JMeter 类 Skill 还要求本机已经装好 Appium 3.x、JMeter 等环境，README 未给出这些环境的安装步骤。
+
+## 它把复杂度放在哪
+
+复杂度放在「把测试方法拆成可组合的 Skill」这件事上。README 的架构图把输入统一成需求或 PRD，然后分叉到需求分析、用例生成、XMind 三条线，再汇到脚本生成，最后进性能报告。每个 Skill 自己带 references/ 存放标准，带 assets/ 存放模板，带 scripts/ 存放辅助脚本。比如 `doc-based-testcase-generator` 的 references 里放功能、接口、性能、自动化四类用例标准，assets 里放 Excel 模板；`playwright-e2e-builder` 的 scripts 里有画像、蓝图、质量门和分诊脚本。
+
+这样做的代价是知识被分散在 7 个目录里，跨 Skill 的公共约定没有单独抽一层。README 未说明这些 Skill 之间是否共享同一份术语表或输出规范；编辑判断：如果只用其中一个，这无所谓；如果要串完整流水线，产物格式能否顺畅衔接需要自己试一遍。
+
+第二个复杂度是「自适应技术栈」。README 说 `mobile-app-autotest` 和 `playwright-e2e-builder` 会自动检测项目技术栈。README 未说明检测的具体依据、覆盖哪些框架版本，也未说明检测失败时如何降级。编辑判断：自动检测能省掉一部分配置，但也意味着产出质量依赖被测项目的结构是否常规；老项目或自定义构建链要先人工确认。
+
+第三个是语言。README 说所有 Skill 默认输出中文文档，这对国内团队是优点；对需要英文交付物的团队则要多一步翻译，README 未说明是否支持切换输出语言。
+
+## 什么时候别用它
+
+只想让 AI 补几条单元测试的人，不适合用它。README 的 7 个 Skill 面向的是需求分析、用例、Web/移动端自动化、JMeter 和性能报告，没有单元测试或集成测试的专项 Skill；README 未说明它是否覆盖这些层。编辑判断：把它当「系统测试工作流」看更准确，不是全栈测试工具箱。
+
+依赖宿主和运行环境也是门槛。它需要 Claude Code、Cursor 或其他支持 Skill 的助手；Playwright、Appium、JMeter 不会随 Skill 安装，移动端自动化还需要真机或模拟器、驱动和 CI 配置。README 未说明各 Skill 对 Python、Node、Java 版本的要求，也未说明 Windows、macOS、Linux 的兼容性差异。
+
+许可证要留意。README 在徽章和正文里都写 MIT，并说可以自由使用、修改和分发；但 GitHub API 返回的 `license.spdx_id` 是 null，说明仓库没有被识别出许可证文件，README 也未说明 LICENSE 文件放在哪里。编辑判断：这不等于授权不存在，但在公司内复用或二次分发前，最好向作者确认或等仓库补上 LICENSE 文件。
+
+最后，README 未说明这套 Skill 是否有评测数据、更新频率和维护者响应机制，也未说明它与其他测试 Skill 合集如何取舍。编辑判断：7 个 Skill 的目录结构清晰，适合拿来改；但如果需要长期维护的团队级测试平台，单个 Markdown Skill 合集能提供的治理能力有限，版本锁定、评审记录和权限控制都要另建。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/ruhedanghaoyigexuesheng/autotest-skills)
+- README sha: 127b5e4b39588b2f4343c13c13b6c5e5d9ed3259

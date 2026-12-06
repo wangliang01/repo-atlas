@@ -1,0 +1,64 @@
+---
+repo: "jame581/GodotPrompter"
+title: "给 Godot 编码 Agent 装 59 个技能和 9 个专家角色"
+summary: "GodotPrompter 是建立在 Superpowers 之上的 Godot 4.x 技能插件：59 个技能按描述自动加载，SessionStart 钩子识别 Godot 项目后注入路由卡，并用校验脚本和引擎编译检查约束技能内容。"
+domains: ["游戏"]
+forms: ["Skill"]
+peers: ["Superpowers"]
+verdict: recommend
+license: "MIT"
+featuredAt: 2026-12-06
+readmeSha: "1f19b1f3708c3098823a6d4c63d2f6b0883eb9ad"
+readmeFetchedAt: "2026-12-06"
+sources: [github]
+---
+
+## 它是什么
+
+GodotPrompter 是一个面向 Godot 4.x 游戏开发的 Agent 技能插件。README 说它给 AI 编码 Agent 提供 59 个按需加载的技能，覆盖 GDScript 和 C#，目标是让 Agent 在回答「加一个状态机」「配多人联机」这类问题时，先加载对应的 Godot 领域知识，而不是凭通用训练数据写代码。
+
+它由四部分组成：59 个技能、9 个专家 Agent、一个 SessionStart 钩子，以及一套内容校验脚本。9 个专家 Agent 分别负责架构设计、功能实现、代码审查、着色器、性能分析、动画、C#、UI 和编辑器工具。技能范围从项目初始化、架构模式、玩法系统、输入、物理、2D/3D、动画、着色器、音频、UI、多人、Web 服务、本地化、程序生成、XR、原生扩展、多线程、移动与 Web 发布，一直到性能优化和第三方插件（LimboAI、Beehave、Popochiu、Dialogue Manager、Phantom Camera）。README 说所有技能面向 Godot 4.3+，同时给 GDScript 和 C# 示例；Godot 4.5 到 4.8 的新特性以附加小节的形式标注。
+
+给谁用？用 Claude Code、GitHub Copilot CLI、Cursor、Codex、OpenCode、Antigravity 或 Grok Build 写 Godot 项目，希望 Agent 按引擎版本和项目结构给建议的人。README 明确说它受 Superpowers 插件启发并建立在其上，复用后者的技能加载、头脑风暴和工作流基础设施，再补 Godot 领域知识。它还带一个导师模式：在 Godot 项目里说「teach me as we go」，交付会变成概念解释、编辑器设置、带注释的 GDScript 与 C#、运行后该验证什么，以及一个下一步建议；说「just give me the code」可以关掉。
+
+## 它替掉了什么麻烦
+
+它替掉的是「让 Agent 凭记忆写 Godot」的做法。通用模型对 Godot 的知识容易停留在旧版本，README 在 v1.18.0 更新里专门点名 Godot 3 的联机写法：它让 multiplayer-basics 把每个 Godot 3 的 RPC 关键字和网络调用映射到 Godot 4 的替代写法，multiplayer-sync 补上 authority 模式和 Synchronizer 的坑，校验器则直接让使用 Godot 3 RPC 语法的技能示例失败。
+
+第二个麻烦是「每个会话都要重新解释项目约定」。GodotPrompter 注册了一个 SessionStart 钩子，检测到 Godot 项目时注入一张技能路由卡；README 说钩子会从工作目录向上找四层、向下找三层 `project.godot`，跳过 vendored 的 `addons/` 和点目录，因此在 monorepo 根目录开会话也能认出 `source/`、`game/` 或 `godot/` 里的引擎项目。
+
+第三个麻烦是技能本身没人验。README 给出一套规则表：frontmatter、交叉引用、C# 与 GDScript 的示例对齐、技能文件 16KB 上限、会话卡大小、不存在的 API 黑名单等，并说当前基线是 0 错误、57 个有意保留的警告；从 v1.15.1 起每个代码示例都用 Godot 4.7.2 解析或编译过。编辑判断：这是它和多数「提示词仓库」最不一样的地方，它把技能当代码资产来验收。
+
+## 跑起来要几步
+
+Claude Code 是 README 的首选路径，两条命令：
+
+```bash
+claude plugins marketplace add jame581/skillsmith
+claude plugins install godot-prompter@skillsmith
+```
+
+装完开新会话，直接问「我要开一个 Godot 4.3 项目，应该怎么组织目录？」。README 说 Agent 会加载 godot-project-setup，给出目录结构、autoload 和 .gitignore，而不是泛泛而谈。其他宿主的安装方式不同：Copilot CLI 用 `copilot plugin marketplace add` 加 `copilot plugin install`，Grok Build 用 `grok plugin install`，Antigravity 用 `agy plugin install`，Cursor 用 `/add-plugin godot-prompter`，Codex 要克隆后建符号链接，OpenCode 要改 `opencode.json`。
+
+首跑还要注意三件事。第一，钩子只覆盖当前会话，子 Agent 收不到，所以 README 说如果项目里的 Agent 指令文件没有 `## GodotPrompter` 小节，插件会询问一次是否添加；拒绝会记在 `~/.godot-prompter/state/`，不会每次再问。第二，钩子只读项目的 `project.godot` 和自己的状态文件，不发网络请求、不写项目文件；Windows 上没有 bash 时会静默退出。第三，技能按描述匹配加载，装得越多每个会话的固定开销越大，README 专门给了一张「按宿主禁用单个技能」的表。
+
+## 它把复杂度放在哪
+
+复杂度放在「技能路由」和「内容验证」两层。路由层是一个 SessionStart 钩子加一张不超过 3KB 的路由卡：README 说这张卡在每次会话开始和每次压缩时都会注入，所以有大小上限；技能正文则拆成 `SKILL.md` 和 `references/`，`SKILL.md` 有 16KB 硬预算，超了直接让发布失败。这样 Agent 平时只看到一张短卡，需要时才读具体技能。
+
+第二层是技能内容本身。59 个技能里既有通用流程（brainstorming、grill、code review、debugging、testing、mentor），也有具体系统（player-controller、inventory-system、save-load、multiplayer-sync），还有 5 个第三方插件技能，README 把 LimboAI、Beehave、Popochiu、Dialogue Manager、Phantom Camera 的版本钉死，并注明需要项目先装对应插件。设计阶段由 godot-grill 用最多 4 个问题一轮的方式收敛开放决策，每个问题带推荐答案，再交给 godot-brainstorming 出场景树和实现计划。README 还说行为用 `claude plugin eval` 套件衡量，覆盖导师模式、godot-grill、会话卡和一组领域技能，每个都在装与不装插件两种条件下跑，结果记录在 `evals/` 目录。
+
+代价是它和宿主绑定得比较深。不同宿主对技能开关的支持不一样，README 的表格里 Claude Code 用权限 deny、Copilot 用 `copilot skill disable`、Cursor 没有单技能开关，只能手动链部分技能；9 个专家 Agent 也要靠宿主支持。README 未说明技能内容是否经过真实项目产出验证，只说明代码示例做过解析或编译；编辑判断：能编译不等于能教会 Agent 做对架构决策，后者仍要看具体项目的反馈。
+
+## 什么时候别用它
+
+Godot 3 项目不要用。README 的基线是 Godot 4.3+，技能正文只保留当前 API，4.5 到 4.8 的新特性是附加小节，Godot 3 的迁移不在它的职责里。用 Unity、Unreal 或非 Godot 引擎的项目也不适合，它没有跨引擎技能。
+
+宿主支持要按 README 的「Supported Platforms」表看，不能假设都一样：Claude Code 和 GitHub Copilot CLI 是已验证的，Cursor 的注册已随包发布但端到端安装仍待确认，Codex、Antigravity、OpenCode、Grok Build 属于「有文档、未完整验证」；Grok 的钩子支持甚至没有文档。编辑判断：如果你用的是 Cursor 或 Grok，先按文档装一遍再决定是否依赖它，不要把 README 的支持表当成全部实测过。
+
+许可证是 MIT，商用和修改都宽松。隐私边界 README 写得比较清楚：钩子只读 `project.godot` 和 `~/.godot-prompter/state/`，不联网、不写仓库；导师模式的学习偏好也记在这个状态目录，不写进游戏仓库。README 未说明技能是否收集遥测，也未说明第三方插件技能的上游版本更新节奏，README 未说明插件的更新频率承诺。编辑判断：第三方插件技能钉死版本是好事，但也意味着插件升级后技能可能滞后，需要自己核对。
+
+## 来源
+
+- [GitHub 仓库](https://github.com/jame581/GodotPrompter)
+- README sha: 1f19b1f3708c3098823a6d4c63d2f6b0883eb9ad
