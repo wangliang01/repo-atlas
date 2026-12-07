@@ -208,3 +208,68 @@ test("分组按固定类型顺序展示，空组不出现", () => {
   assert.equal(groups[0].label, SEARCH_KIND_LABEL.repo);
   assert.deepEqual(groupSearchResults([]), []);
 });
+
+test("回归：真实正文技术栈与关键信息可被搜索命中", () => {
+  const index = buildSearchIndex();
+  for (const query of ["typescript", "fastapi", "next.js", "tailwind", "vllm", "comfyui", "puppeteer", "视频生成", "代码审查", "命令行工具"]) {
+    const hits = search(index, query, 20);
+    assert.ok(hits.length > 0, `搜「${query}」应命中正文写过的项目或笔记，实际 0 条`);
+  }
+});
+
+test("回归：无空格中文复合词与中英混写无需手动打空格即可命中", () => {
+  const index = buildSearchIndex();
+  assert.ok(
+    search(index, "股票分析", 10).some((e) => e.id === "repo:zhulinsen--daily_stock_analysis"),
+    "搜「股票分析」应命中 daily_stock_analysis",
+  );
+  for (const query of ["记忆助手", "大模型微调", "语音合成", "小红书自动发布", "ai记忆", "agent工作流", "mcp工具", "vue3响应式"]) {
+    assert.ok(search(index, query, 10).length > 0, `搜「${query}」不应返回 0 条`);
+  }
+});
+
+test("回归：仓库名分隔符差异与常见中英同义词可命中", () => {
+  const index = buildSearchIndex();
+  assert.equal(search(index, "speckit", 5)[0]?.id, "repo:github--spec-kit", "搜 speckit 应命中 github/spec-kit");
+  assert.ok(search(index, "claudecode", 10).length > 0, "搜 claudecode 应命中 Claude Code 相关项目");
+  assert.ok(search(index, "nextjs", 10).length > 0, "搜 nextjs 应命中 Next.js 相关项目");
+  assert.ok(search(index, "threejs", 10).length > 0, "搜 threejs 应命中 Three.js 相关项目");
+  assert.ok(
+    search(index, "大模型", 30).some((e) => e.id === "ranking:models"),
+    "搜大模型应命中大模型榜单",
+  );
+});
+
+test("回归：本尊仓库排名优先且英文短词不被无关单词子串误伤", () => {
+  const index = buildSearchIndex();
+  assert.equal(
+    search(index, "playwright", 5)[0]?.id,
+    "repo:microsoft--playwright",
+    "搜 playwright 第一条应是 microsoft/playwright 本尊，而非仅在 peers/summary 提到的其它项目",
+  );
+  assert.equal(
+    search(index, "spec-kit", 5)[0]?.id,
+    "repo:github--spec-kit",
+    "搜 spec-kit 第一条应是 github/spec-kit 本尊",
+  );
+  // 搜 go 时编程语言榜应排在前面，不能被 godot/google 等子串盖过
+  const goTop = search(index, "go", 6);
+  assert.ok(goTop.some((e) => e.id === "ranking:languages"), "搜 go 应命中编程语言榜单");
+  const fakeGoEntries: SearchEntry[] = [
+    { id: "bad", kind: "repo", title: "Godot 与 Google 算法", subtitle: "godot", href: "/picks/bad", keywords: "godot google algorithm" },
+    { id: "good", kind: "ranking", title: "编程语言榜单", subtitle: "TIOBE", href: "/rankings/languages", keywords: "go rust" },
+  ];
+  assert.deepEqual(
+    search(fakeGoEntries, "go").map((e) => e.id),
+    ["good"],
+    "搜 go 不应被 godot/google 子串误命中",
+  );
+  // 搜 react 时不应被 Vue3 ref 摘要里的 reactive 误命中
+  const reactHits = search(index, "react", 20);
+  assert.equal(
+    reactHits.some((e) => e.id === "note:vue3-ref-value"),
+    false,
+    "搜 react 不应靠 reactive 子串误命中 Vue3 ref 笔记",
+  );
+});
+

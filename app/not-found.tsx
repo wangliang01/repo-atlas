@@ -3,7 +3,7 @@ import { NotFoundSearch } from "@/components/not-found-search";
 import { buildSearchIndex } from "@/lib/search-index";
 
 export default function NotFound() {
-  const searchIndex = buildSearchIndex();
+  const searchIndex = buildSearchIndex({ includeBody: false });
   return (
     <div className="wrap py-4 md:py-5">
       <div className="panel px-6 py-16 md:py-24">

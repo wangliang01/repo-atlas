@@ -36,8 +36,8 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  // 索引在构建期生成一次，随每页 HTML 下发；客户端只做匹配，不读 fs
-  const searchIndex = buildSearchIndex();
+  // 随每页 HTML 只下发轻量骨架索引（不含长正文），打开搜索再按需拉取 /search-index.json 升级全文检索
+  const searchIndex = buildSearchIndex({ includeBody: false });
   return (
     <html
       lang="zh-CN"

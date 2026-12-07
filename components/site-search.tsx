@@ -2,16 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { searchGrouped, type SearchEntry } from "@/lib/search";
+import { prefetchFullSearchIndex, useFullSearchIndex } from "@/components/use-full-search-index";
+import { searchGrouped, type SearchEntry, type SearchKind } from "@/lib/search";
+
+const DEFAULT_GROUP_LIMIT = 6;
+const MAX_GROUP_LIMIT = 60;
 
 /**
  * 顶栏搜索：触发器 + 居中模态框。
- * 索引由服务端构建后作为 props 传入，这里只做匹配与交互，不碰 fs。
+ * 首屏随 HTML 携带轻量索引立即可用，打开搜索或悬停时按需升级为含正文的完整静态索引。
  */
 export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
+  const [expanded, setExpanded] = useState<Partial<Record<SearchKind, boolean>>>({});
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -19,8 +24,19 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
   const router = useRouter();
   const listId = useId();
 
-  const groups = open ? searchGrouped(entries, query, 6) : [];
-  const flat = groups.flatMap((group) => group.entries);
+  const activeEntries = useFullSearchIndex(entries, open);
+  const groups = open ? searchGrouped(activeEntries, query, MAX_GROUP_LIMIT) : [];
+  const visibleGroups = groups.map((group) => {
+    const isExpanded = Boolean(expanded[group.kind]);
+    return {
+      ...group,
+      total: group.entries.length,
+      isExpanded,
+      visibleEntries: isExpanded ? group.entries : group.entries.slice(0, DEFAULT_GROUP_LIMIT),
+    };
+  });
+  const totalCount = groups.reduce((sum, group) => sum + group.entries.length, 0);
+  const flat = visibleGroups.flatMap((group) => group.visibleEntries);
 
   function close() {
     setOpen(false);
@@ -40,6 +56,7 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
         } else {
           setQuery("");
           setActive(0);
+          setExpanded({});
           setOpen(true);
         }
       }
@@ -86,9 +103,10 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
     };
   }, [open]);
 
-  // 结果变了以后把高亮拉回第一条，避免停在已经不存在的行号上
+  // 结果变了以后把高亮拉回第一条、收起展开态，避免停在已失效的行号上
   useEffect(() => {
     setActive(0);
+    setExpanded({});
   }, [query]);
 
   // 方向键移动高亮时让当前项滚进可视区，列表长了也能看见选到哪
@@ -105,6 +123,8 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
   }
 
   function onInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    // 中文输入法候选上屏按回车时不能拦截并误跳转
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive((index) => (flat.length === 0 ? 0 : (index + 1) % flat.length));
@@ -122,9 +142,12 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
       <button
         ref={triggerRef}
         type="button"
+        onMouseEnter={prefetchFullSearchIndex}
+        onFocus={prefetchFullSearchIndex}
         onClick={() => {
           setQuery("");
           setActive(0);
+          setExpanded({});
           setOpen(true);
         }}
         aria-label="全站搜索"
@@ -174,29 +197,29 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={onInputKeyDown}
-              placeholder="搜索精选项目、笔记、榜单与测验"
+              placeholder="搜索项目名、技术栈、中文场景、笔记、榜单与测验"
               className="w-full border-b border-line bg-surface px-4 py-3 text-body text-ink placeholder:text-muted focus:outline-none"
             />
 
             <p role="status" className="sr-only">
-              {query.trim() ? `找到 ${flat.length} 条结果` : ""}
+              {query.trim() ? `找到 ${totalCount} 条结果` : ""}
             </p>
 
             <div ref={listRef} id={listId} role="listbox" aria-label="搜索结果" className="max-h-[56vh] overflow-y-auto py-1">
               {!query.trim() ? (
                 <p className="px-4 py-6 text-small text-muted">
-                  输入关键词，检索精选项目、笔记、榜单与测验题。
+                  输入关键词，检索精选项目、正文技术栈、笔记、榜单与测验题。
                 </p>
               ) : flat.length === 0 ? (
                 <p className="px-4 py-6 text-small text-muted">没有匹配的条目，换个关键词试试。</p>
               ) : (
-                groups.map((group) => (
+                visibleGroups.map((group) => (
                   <div key={group.kind} role="group" aria-label={group.label}>
                     {/* 分组名已挂在 group 的 aria-label 上，可见标题对读屏去重 */}
                     <p aria-hidden="true" className="px-4 pb-1 pt-2 text-micro text-muted">
-                      {group.label}
+                      {group.label} · {group.total}
                     </p>
-                    {group.entries.map((entry) => {
+                    {group.visibleEntries.map((entry) => {
                       const index = flat.indexOf(entry);
                       const selected = index === active;
                       return (
@@ -211,10 +234,24 @@ export function SiteSearch({ entries }: { entries: readonly SearchEntry[] }) {
                           className={`cursor-pointer px-4 py-2 ${selected ? "bg-accent-soft" : ""}`}
                         >
                           <span className="block text-small font-medium text-ink">{entry.title}</span>
+                          {entry.meta ? (
+                            <span className="block truncate text-micro text-accent-ink">{entry.meta}</span>
+                          ) : null}
                           <span className="block truncate text-micro text-muted">{entry.subtitle}</span>
                         </div>
                       );
                     })}
+                    {group.total > DEFAULT_GROUP_LIMIT ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpanded((prev) => ({ ...prev, [group.kind]: !prev[group.kind] }))
+                        }
+                        className="w-full px-4 py-1.5 text-left text-micro text-accent-ink transition-colors duration-150 hover:bg-surface-2"
+                      >
+                        {group.isExpanded ? `收起（只看前 ${DEFAULT_GROUP_LIMIT} 条）` : `展开全部 ${group.total} 条`}
+                      </button>
+                    ) : null}
                   </div>
                 ))
               )}
