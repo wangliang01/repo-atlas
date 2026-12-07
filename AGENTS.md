@@ -78,13 +78,22 @@
 - 正文 1500–2000 汉字（不含代码块与「来源」）。
 - `banner` 只从 README 取真实产品截图、demo 或封面；只有徽章、赞助商 logo、应用图标、wordmark 或没有图时留空，不放占位图。
 - 标题是目录锚点：改标题必须同步 `lib/schema.ts` 的 `REPO_DETAIL_SECTIONS`、相关测试与目录组件。
+- MDX 正文禁裸写占位尖括号或花括号路径（如 `<version>`、`{en,ko}`）：`next-mdx-remote` 会把它们当 JSX 标签或 JS 表达式并在静态构建期整站报错。字面量一律包进反引号 `` `<version>` ``；`lib/mdx-prose.test.ts` 已锁死，新增 `content/**/*.mdx` 后必须通过测试并实际跑通 `pnpm build` 才能推 `master`。
+
+## 全站搜索
+
+搜索采用「两档静态索引 + 零依赖混合匹配」，规则同时由 `lib/search.test.ts` 与 `lib/components.test.ts` 锁着：
+
+- **索引分层**：`app/layout.tsx` 与 `app/not-found.tsx` 只允许传 `buildSearchIndex({ includeBody: false })`，防止百万字节正文复制到 140+ 张静态 HTML；打开搜索面板或悬停触发器时再按需拉取并缓存 `/search-index.json`（`app/search-index.json/route.ts` 固定 `dynamic = "force-static"`）。
+- **权重边界**：`snap.language`、`peers`、`description` 和清洗后的正文放低权重 `body`（2 分），绝不放高权重 `keywords`（4 分），避免「Python 项目太多把编程语言榜压到第 47 名」或「别人提一嘴 Playwright 压过 `microsoft/playwright` 本尊」。
+- **匹配与输入保护**：英文词按词边界匹配并用独立词集合做去符号兼容（`speckit` / `nextjs`），禁用整串 `.includes()` 防止 `go` 误伤 `godot`、`react` 误伤 `reactive`；中文长词无空格切分走 `Intl.Segmenter("zh-CN")`；`SiteSearch` 的 `onKeyDown` 必须拦截 `isComposing` 避免输入法上屏误跳转。
 
 ## 工作流
 1. 改完先跑「类型检查 + 本次涉及的测试」，全绿再继续。
 2. 一次只做一个最小改动，做完停下来说明改了什么。
 3. 不许为了让测试通过而修改测试；要改必须先说明理由并获得同意。
 4. 提交前跑 Lint；一个 Ticket 一个提交，单次改动 < 200 行。
-5. 完成的标准是跑过并贴出输出，不是 diff 看起来对。
+5. 完成的标准是跑过并贴出输出，不是 diff 看起来对。新增或修改任何 `content/**/*.mdx` 后，推 `master` 前必须额外跑通一次 `pnpm build`，不能只跑 `node --test`（MDX 编译错在构建阶段才会炸）。
 6. 跑 `pnpm build` 前先确认没有 `next dev` **或 `next start`** 在跑：两者都占用 `.next`，同时构建会写坏产物。踩过的坑：`next start` 还在跑时重建，构建「成功」但 `.next/server/app/notes/` 整个没了，`/notes/why-mdx` 变成 404。`TaskStop` 只杀 pnpm 外壳，`next` 子进程会残留——用 `Get-CimInstance Win32_Process | Where CommandLine -like "*本项目路径*"` 查出来再杀干净；保险起见 `rm -rf .next` 后重建。
 
 ## 部署

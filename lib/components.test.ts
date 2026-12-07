@@ -80,6 +80,41 @@ test("首页组装：只有一个精选 feed，不再拼个人信息和笔记", 
   assert.equal(page.includes("本期"), false, "首页还在用「本期」这个说法");
 });
 
+test("搜索索引两档分层：页面只带轻量骨架，完整正文走静态 JSON", () => {
+  // 139 张页面各塞一份完整正文索引会把导出体积放大上百兆，
+  // 所以 SSR 侧必须显式 includeBody: false，全文只在打开搜索后按需拉取。
+  const layout = read("app/layout.tsx");
+  assert.ok(
+    layout.includes("buildSearchIndex({ includeBody: false })"),
+    "layout 没有降级为轻量索引，完整正文会跟着每页 HTML 下发",
+  );
+  const notFound = read("app/not-found.tsx");
+  assert.ok(
+    notFound.includes("buildSearchIndex({ includeBody: false })"),
+    "404 页没有降级为轻量索引",
+  );
+
+  assert.ok(has("app/search-index.json/route.ts"), "静态搜索索引路由不存在");
+  const route = read("app/search-index.json/route.ts");
+  assert.ok(route.includes('dynamic = "force-static"'), "搜索索引路由不是 force-static");
+  assert.equal(route.includes("force-dynamic"), false, "静态导出禁止 force-dynamic");
+  assert.ok(route.includes("includeBody: true"), "搜索索引路由没有下发完整正文");
+
+  const hook = read("components/use-full-search-index.ts");
+  assert.ok(hook.includes('fetch("/search-index.json")'), "客户端没有拉取静态搜索索引");
+  assert.ok(hook.includes("cachedEntries"), "完整索引没有做客户端单例缓存");
+});
+
+test("搜索交互：输入法候选回车不误跳转，弹窗复用完整索引", () => {
+  const search = read("components/site-search.tsx");
+  assert.ok(search.includes("isComposing"), "搜索框没有 IME 保护，候选上屏的回车会误打开结果");
+  assert.ok(search.includes("useFullSearchIndex"), "弹窗没有升级为完整索引");
+  assert.ok(search.includes("prefetchFullSearchIndex"), "触发器悬停/聚焦没有预取索引");
+
+  const notFound = read("components/not-found-search.tsx");
+  assert.ok(notFound.includes("useFullSearchIndex"), "404 搜索没有复用完整索引");
+});
+
 test("正文插图：img 有懒加载和宽度约束，图注组件已注册", () => {
   const prose = read("components/prose.tsx");
   assert.ok(prose.includes('loading="lazy"'), "img 没有懒加载，长文会一次性拉全部图");
